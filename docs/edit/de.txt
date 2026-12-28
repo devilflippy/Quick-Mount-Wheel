@@ -1,0 +1,30 @@
+Quick Mount Wheel
+Deutsch
+Story-Modus • Anleitung
+Einstellungen
+Angezeigt sind die Standardwerte. 1 schaltet ein, 0 aus. Nach Änderungen neu starten.
+mods/QuickMountWheel.de.txt
+-
+Installation
+Spielstand sichern und Spiel schließen. Nach der Installation von VISE und ViceHook mods + plugins aus dem kompilierten Paket (out) neben vodka.exe kopieren. Das Quellcode-ZIP allein reicht nicht aus.
+Steuerung
+Tab halten und links klicken oder LB/L1 halten und RT/R2 drücken. Mit Maus oder rechtem Stick ein Feld wählen. Mit Q/E (AZERTY A/E) oder Steuerkreuz links/rechts blättern. Mit Leertaste, A oder Kreuz bestätigen. Beim Loslassen des Rads werden die Teile montiert. Für Voreinstellungen 1, 2, 3 oder Y/Dreieck halten. F oder unten holt das letzte Teil zurück. R oder X/Quadrat schaltet den Schalldämpfer um, oben die Lampe. Die Werkstatt erfordert das Waffeninventar im Kofferraum. Die Datei .memoire.txt behalten.
+Sprache
+In QuickMountWheel.ini übernimmt Langue = auto die Spielsprache. Alternativ Langue = de setzen. In der folgenden UTF-8-Datei nur den Text rechts vom Gleichheitszeichen ändern. Spiel neu starten.
+Deinstallation
+Spiel schließen, Einstellungen sichern und nur die Dateien dieser Mod entfernen. Gemeinsame Ordner behalten.
+VerrouViseur|1|Erste Optik bei speziellen Halterungen außerhalb der Werkstatt sperren.
+RetraitViseur|0|Letzte Optik bei diesen Halterungen entfernen dürfen.
+AtelierCoffre|1|Passenden Handschutz nur im Kofferrauminventar wechseln.
+Prereglages|1|Drei Voreinstellungen pro Waffe aktivieren.
+DernierePiece|1|Taste für das letzte Teil aktivieren.
+Direct|1|Teile möglichst ohne Wegstecken montieren.
+ToutesLesPieces|0|Nicht gekaufte Teile beim Anbau freischalten. Kann den Spielstand ändern.
+Statistiques|1|Werte, Änderungen und Symbole anzeigen.
+FicheDissimulee|1|Berechnete Werte verborgener Waffen anzeigen. Benötigt Under Cover Carry und Statistiques.
+Afficher|1|3D-Vorschau anzeigen.
+Nette|1|Vorschau scharf halten.
+Lampe|1|Vorschaumodell beleuchten.
+Souris|1|Feld mit der Maus wählen.
+AntiClignotement|1|Flackern im Rad bei etwa 60 Hz mindern. Andere Skripte können langsamer werden.
+Active|1|Controller für diese Mod aktivieren.

@@ -1,0 +1,1146 @@
+#include "cadence.hpp"
+// QuickMountWheel : essai de la page « Personnaliser » dans la vraie roue du jeu (page.hpp). Le jeu garde son mode Personnaliser : camera, temps,
+// retour (Ctrl), silencieux (R) et lampe restent les siens. Ici : les cartes deviennent les emplacements de l'arme, la souris choisit la
+// carte, A et E la piece. Rien n'est monte avant la fermeture de la roue : tous les choix partent alors ensemble. Rien n'est lu dans le coffre.
+#include <windows.h>
+#include <cstdarg>
+#include "roue.hpp"
+#include "sony.hpp"
+#include "touches.hpp"
+#include "options_roue.hpp"
+#include "memoire.hpp"
+#include "page.hpp"
+#include "dessin.hpp"
+#include "prereglages.hpp"
+#include "tenue.hpp"
+#include "arme3d.hpp"
+#include "effets.hpp"
+#include "jauges.hpp"
+#include "icones.hpp"
+#include "langue.hpp"
+
+namespace {
+struct VhMouse { uint32_t size; float x, y; BOOL inside; uint32_t buttons; int32_t wheel; };
+void (*g_wait)(DWORD);
+void (*g_init)(uint64_t);
+void (*g_push)(uint64_t);
+uint64_t* (*g_call)();
+BOOL (*g_mouse)(VhMouse*);
+BOOL (*g_label)(uint32_t, const char*);
+void (*g_unlabel)(uint32_t);
+int (*g_read_label)(uint32_t, char*, int);
+BOOL (*g_pad_state)(manette::Raw*); // absentes d'un ViceHook trop ancien : pas de manette
+int (*g_pad_kind)();
+void (*g_block_input)(uint32_t);
+manette::Pad g_pad;
+bool g_sony = false; // la manette PlayStation lue par Vodka est la derniere utilisee
+bool g_pad_on = true; // [Manette] Active
+void (*g_block)(int); // garde une touche hors du jeu pendant une image ; absente d'un ViceHook trop ancien
+float (*g_width0)(const char*, float);
+float text_width(const char* s, float size, int) { return g_width0(s, size) * .74f; } // sans la mesure de cette police
+touches::Keys g_keys;
+char g_ini[MAX_PATH + 8] = "";
+FILE* g_log = nullptr;
+roue::Table g_table;
+roue::Wheel g_wheel;
+
+constexpr bool g_detail = false;
+bool useful(const char* t) {
+    for (const char* k : {"ViceHook", "version", "table", "PRET", "LANGUE", "ICONES", "MANETTE", "MEMOIRE", "REFUS", "DIRECT", "PREREGLAGE", "COFFRE",
+        "ROUE DISPARUE"}) if (!strncmp(t, k, strlen(k))) return true;
+    return false;
+}
+void say(const char* text, ...) {
+    if (!g_log || (!g_detail && !useful(text))) return;
+    SYSTEMTIME t; GetLocalTime(&t);
+    fprintf(g_log, "%02u:%02u:%02u.%03u ", t.wHour, t.wMinute, t.wSecond, t.wMilliseconds);
+    va_list a; va_start(a, text); vfprintf(g_log, text, a); va_end(a);
+    fputc('\n', g_log); fflush(g_log);
+}
+bool native(uint64_t id, const uint64_t* args, int n, uint64_t out[2]) {
+    g_init(id);
+    for (int i = 0; i < n; ++i) g_push(args[i]);
+    const uint64_t* r = g_call();
+    if (r) out[0] = r[0], out[1] = r[1];
+    return r != nullptr;
+}
+constexpr uint64_t kPlayerPed = 0x6471F11FF69D8A77;
+constexpr float kInner = .035f, kOuter = .10f;
+
+montage::Ped me() {
+    g_init(kPlayerPed);
+    const uint64_t* p = g_call();
+    return p ? montage::Ped{p[0], p[1]} : montage::Ped{};
+}
+
+uint64_t g_items_at = 0; bool g_items_pad = false, g_items_new = false;
+bool front(HWND& window) {
+    window = GetForegroundWindow();
+    DWORD pid = 0;
+    GetWindowThreadProcessId(window, &pid);
+    return pid == GetCurrentProcessId();
+}
+bool down(int vk) { return GetAsyncKeyState(vk) & 0x8000; }
+
+// Notre pointeur. La couche clavier-souris de Vodka cache le curseur et le tient au centre : sa place ne dit alors rien. Les
+// deplacements demandes a Windows sont donc additionnes ici, par un guet pose seulement pendant que la roue est ouverte.
+volatile LONG g_watch = 0, g_dx = 0, g_dy = 0;
+LRESULT CALLBACK on_mouse(int code, WPARAM what, LPARAM l) {
+    if (code == HC_ACTION && what == WM_MOUSEMOVE) {
+        POINT now;
+        const auto* m = (const MSLLHOOKSTRUCT*)l;
+        if (GetCursorPos(&now)) { InterlockedAdd(&g_dx, m->pt.x - now.x); InterlockedAdd(&g_dy, m->pt.y - now.y); }
+        HWND w; if (tenue::aim_ours() && tenue::cursor_held() && front(w)) return 1; // comptee pour nous, jamais donnee au jeu
+    }
+    if (code == HC_ACTION && (what == WM_MOUSEWHEEL || what == WM_MOUSEHWHEEL) && tenue::wheel_ours()) { // comptee ici, jamais donnee au jeu
+        HWND w;
+        if (front(w)) { if (what == WM_MOUSEWHEEL) InterlockedAdd(&tenue::g_wheel_turn, (short)HIWORD(((const MSLLHOOKSTRUCT*)l)->mouseData)); return 1; }
+    }
+    return CallNextHookEx(nullptr, code, what, l);
+}
+DWORD WINAPI watch(void*) {
+    HHOOK hook = nullptr;
+    for (;; MsgWaitForMultipleObjects(0, nullptr, FALSE, g_watch ? 10 : 50, QS_ALLINPUT)) {
+        if (g_watch && !hook) hook = SetWindowsHookExW(WH_MOUSE_LL, on_mouse, GetModuleHandleW(nullptr), 0);
+        if (!g_watch && hook) { UnhookWindowsHookEx(hook); hook = nullptr; }
+        MSG m;
+        while (PeekMessageW(&m, nullptr, 0, 0, PM_REMOVE)) DispatchMessageW(&m);
+    }
+}
+
+// Une touche gardee hors du jeu l'est aussi pour GetAsyncKeyState (ViceHook le detourne) : elle est alors lue dans les messages de la fenetre.
+volatile LONG g_pressed[256] = {}, g_heard = 0;
+volatile LONG g_keyed = 0; // le clavier vient de servir
+volatile LONG g_typed = 0; // une touche vient de bouger
+struct Letter { DWORD key; BYTE scan; bool shift; };
+volatile LONG g_listen = 0; // un nom de prereglage est en train d'etre ecrit
+Letter g_letters[32]; LONG g_letter_in = 0, g_letter_out = 0; // le jeu de touches et la page tournent sur le meme fil
+void on_key(DWORD key, WORD, BYTE scan, BOOL, BOOL, BOOL, BOOL up) {
+    if (manette::is((int)key)) return; // les boutons sont lus par g_pad
+    InterlockedExchange(&g_typed, 1); InterlockedExchange(&g_keyed, 1);
+    if (g_listen && !up && g_letter_in - g_letter_out < 32) g_letters[g_letter_in++ & 31] = {key, scan, g_pressed[VK_SHIFT] || g_pressed[VK_LSHIFT] || g_pressed[VK_RSHIFT]};
+    if (key < 256) InterlockedExchange(&g_pressed[key], !up); InterlockedExchange(&g_heard, 1); }
+bool keep_from_game(int action) { // rend vrai si la touche est tenue ; sans messages recus, rien n'est garde
+    bool held = false;
+    for (const int vk : g_keys.of[action]) if (vk > 6 && vk < 0x100) { if (g_block && g_heard) g_block(vk), held |= g_pressed[vk] != 0; }
+    return held;
+}
+tenue::Keeper g_keeper;
+void read_pad() { // une fois par image
+    static bool heard = false; if (!heard && sony::g_reports > 0) heard = true, say("MANETTE PlayStation : premiere lecture recue");
+    manette::Raw r{};
+    {
+        const auto used = [](const manette::Raw& x) { return x.buttons || x.lt > 60 || x.rt > 60 || std::abs(x.lx) > 12000 || std::abs(x.ly) > 12000 || std::abs(x.rx) > 12000 || std::abs(x.ry) > 12000; };
+        manette::Raw s{};
+        const bool one = g_pad_on && g_pad_state && g_pad_state(&r), two = g_pad_on && sony::read(s);
+        const bool before = g_sony;
+        if (two && (used(s) || !one)) g_sony = true; else if (one && (used(r) || !two)) g_sony = false; // la derniere manette touchee
+        if (g_sony != before) g_keys.on_pad = false; // les symboles suivent
+        g_pad.read(g_sony ? two ? &s : nullptr : one ? &r : nullptr);
+        if (g_sony != before && (g_pad.held || g_pad.x != 0 || g_pad.y != 0)) g_pad.moved = true;
+    }
+    const bool keyed = InterlockedExchange(&g_keyed, 0);
+    const bool was = g_keys.on_pad;
+    if (g_pad.moved) g_keys.on_pad = true; else if (keyed || !g_pad.there) g_keys.on_pad = false;
+    if (g_keys.on_pad && !was) {
+        char t[8]; GetPrivateProfileStringA("Manette", "Symboles", "auto", t, sizeof t, g_ini);
+        const int kind = g_sony ? 2 : g_pad_kind ? g_pad_kind() : 0; // 2 : PlayStation
+        dessin::g_playstation = _strnicmp(t, "ps", 2) == 0 || (_strnicmp(t, "xbox", 4) && kind == 2);
+        static int told = 0; if (told++ < 20) say("MANETTE en main, sorte %d, boutons %05X", kind, g_pad.held);
+    }
+}
+void let_go() { g_keeper.keep = false; tenue::drop(); tenue::give_wheel(); tenue::give_aim(); }
+bool any(int action) {
+    if (action == touches::tenir && tenue::on()) return true; for (const int vk : g_keys.of[action]) if (vk < 0x100 && down(vk)) return true; for (const int b : g_keys.pad[action]) if (g_pad.down(b)) return true; return false; }
+bool has(int action, int vk) { for (const int k : g_keys.of[action]) if (k == vk) return true; return false; }
+HKL layout() { return GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWindow(), nullptr)); }
+
+
+// place de chaque genre sur la roue : 0 en haut, puis dans le sens des aiguilles
+constexpr int kSeat[roue::kKinds] = {0, 7, 1, 3, 2, 4}; // le chargeur en bas au centre : la gauche est a l'arme 3D
+// deux textes du jeu empruntes (des noms de courses), rendus au retour : l'un puis l'autre, pour que l'ecran relise
+constexpr uint32_t kBlank = 0x4D136C41;
+// le jeu n'a qu'une icone de visee, celle de la lunette ; celle des mires est dessinee par nous
+page::View g_view;
+page::Card g_normal[8], g_last[8]; // la roue avant Personnaliser ; ce qui est ecrit
+bool g_have = false, g_on = false;
+int g_focus = 0;
+uint32_t g_category = 0;
+std::map<uint32_t, montage::Guid> g_seen; // les armes vues en main
+
+void tell(uint64_t address) { const uint64_t a[2] = {page::kRoot, address}; uint64_t out[2]; native(page::kNotify, a, 2, out); }
+void redraw(uint64_t card) { const uint64_t a[2] = {page::kRoot, card}; uint64_t out[2]; native(page::kObject, a, 2, out); }
+arme3d::Preview g_gun3d;
+// releve des notes : le panneau tel que le jeu l'a rempli, puis les effets de l'arme, des pieces portees et de chaque choix ; une fois par arme
+void tell_effects(const std::vector<montage::Record>& all) {
+    for (const auto& m : effets::panel(g_view.root)) say("NOTE %08X %s : %.3f sur %.1f, jauge %.4f", m.label, g_table.name(m.label).c_str(), m.value, m.high, m.shown);
+    static std::vector<uint32_t> done;
+    const auto one = [](const char* what, uint32_t item) {
+        for (const auto& e : effets::of(item)) { float f; memcpy(&f, &e.w[3], 4); say("EFFET %s %08X %s : %08X %08X %08X %.4f %08X %08X %08X", what, item, g_table.name(item).c_str(), e.w[0], e.w[1], e.w[2], f, e.w[4], e.w[5], e.w[6]); }
+    };
+    std::string on;
+    for (const auto& r : all) if (r.fitted()) { char t[24]; snprintf(t, sizeof t, " %08X", r.item()); on += t; }
+    say("PORTE %08X :%s", g_wheel.weapon, on.c_str());
+    if (std::find(done.begin(), done.end(), g_wheel.weapon) != done.end()) return;
+    done.push_back(g_wheel.weapon);
+    one("arme", g_wheel.weapon);
+    for (const auto& r : all) if (r.fitted()) one("porte", r.item());
+    for (const auto& s : g_wheel.spots) for (const uint32_t c : s.choices) if (c && c != s.on) one("choix", c);
+}
+void settle() { for (auto& s : g_wheel.spots) s.kept = s.on, s.want(s.on); } // on part de la piece montee
+// Nos reticules seulement si notre mod de viseurs les met vraiment dans le jeu ; sinon ceux du jeu d'origine
+bool g_our_dots = false, g_our_scopes = false;
+void whose_reticles() {} // la roue seule : toujours les noms et les reticules du jeu
+int icon_of(const roue::Spot& s, uint32_t item) {
+    const auto name = [](uint32_t i) { const auto it = g_table.names.find(i); return it == g_table.names.end() ? std::string() : it->second; };
+    const bool ours = s.kind || (name(item).find("×") != std::string::npos ? g_our_scopes : g_our_dots);
+    return item ? icones::of(s.kind, name(item), name(g_wheel.weapon), !ours) : -1;
+}
+// Nos viseurs vus du tireur ; sans nos images, une lunette montre le reticule de l'armurier (ttdb_ui)
+uint64_t picture_of(const roue::Spot& s, uint32_t item) {
+    if (icon_of(s, item) >= 0) return 0; // la notre est dessinee par-dessus
+    if (const auto it = g_table.names.find(item); s.kind == 0 && it != g_table.names.end()) {
+        const auto has_ = [&](const char* t) { return it->second.find(t) != std::string::npos; };
+        if (has_("Flexor 2×")) return 0x77F90F565FB609EE;
+        if (has_("Flexor 3×")) return 0xC0B7035347B596C0;
+        if (has_("3-9") || has_("3–9")) return 0x697930189205A34F;
+    }
+    return 0; // le symbole sur rond est dessine par nous
+}
+// Le grossissement, ecrit en bas a gauche de la carte de la lunette (maquette de DevilFlippy)
+std::string zoom_of(uint32_t item) { // « ×1 » pour un point rouge, sinon ce que dit le nom de la lunette
+    const auto it = g_table.names.find(item);
+    if (it == g_table.names.end()) return "";
+    const std::string& n = it->second;
+    const size_t x = n.find("×");
+    if (x == std::string::npos) return "×1";
+    const size_t a = n.rfind(' ', x), from = a == std::string::npos ? 0 : a + 1;
+    return "×" + n.substr(from, x - from);
+}
+memoire::Memory g_memory;
+prereglages::Panel g_panel; // le prereglage ouvert ; l'arme, les notes et les cases le montrent avant qu'il soit charge
+uint32_t kept_of(const roue::Spot& s) { uint32_t part; return g_panel.preview(g_memory, g_wheel, s, part) ? part : s.kept; }
+uint32_t looked_at(const roue::Spot& s) { if (g_panel.open()) return kept_of(s); return s.pick < s.choices.size() ? s.choices[s.pick] : s.on; }
+
+// Le panneau des notes : les chiffres suivent les pieces retenues, l'ecart de la piece regardee se montre en vert ou en rouge.
+std::vector<uint32_t> g_worn; // toutes les pieces montees sur l'arme, au moment ou la page l'a lue
+std::array<float, 4> g_off{}; // ce que le jeu compte en plus ou en moins de notre calcul (silencieux range par R)
+bool g_notes = false;         // notre calcul redonne bien les chiffres du jeu pour cette arme
+std::array<jauges::Line,4> g_lines{};
+uint64_t g_sheet_root{}, g_sheet_data{};
+bool g_trunk_screen = false;   // la page est ouverte dans l'inventaire du coffre
+std::vector<uint32_t> with(bool looking) { // les pieces portees, choix de la page compris
+    std::vector<uint32_t> all = g_worn;
+    for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
+        const roue::Spot& s = g_wheel.spots[i];
+        const uint32_t part = looking && i == g_wheel.hover ? looked_at(s) : looking ? kept_of(s) : s.kept;
+        if (part == s.on) continue;
+        if (const auto at = std::find(all.begin(), all.end(), s.on); at != all.end()) all.erase(at);
+        if (part) all.push_back(part);
+    }
+    for (const auto& b : g_wheel.swaps([&](const roue::Spot& s) { return !looking ? s.kept : &s - g_wheel.spots.data() == g_wheel.hover ? looked_at(s) : kept_of(s); }))
+        if (const auto at = std::find(all.begin(), all.end(), b.was); at != all.end()) *at = b.part;
+    return all;
+}
+void read_worn(const std::vector<montage::Record>& all) { g_worn.clear(); for (const auto& r : all) if (r.fitted()) g_worn.push_back(r.item()); }
+bool g_stats = true; // [Options] Statistiques : barres, ecarts et pastilles suivent la roue
+bool g_hiddenSheet = false;
+qmw::Options g_optionsRoue{};
+bool g_ready = false;
+void check_notes() { // avant d'ecrire quoi que ce soit : le calcul doit redonner les chiffres du jeu
+    g_lines = {};
+    g_sheet_root = g_view.root;
+    g_sheet_data = page::peek<uint64_t>(g_view.root + 0x168);
+    const auto rows = effets::panel(g_view.root);
+    const auto sum = effets::total(g_wheel.weapon, g_worn);
+    int same = 0, known = 0;
+    for (const auto& m : rows) if (const int k = effets::kind_of(m.label); k >= 0) ++known, same += std::fabs(m.value - sum[k]) < .06f;
+    g_notes = g_stats && known && same == known;
+    g_off = {};
+    say("NOTES calculees %.1f %.1f %.1f %.1f : %d justes sur %d", sum[0], sum[1], sum[2], sum[3], same, known);
+}
+// Les pastilles MODIF suivent les pieces retenues : le jeu laisse la lampe grisee alors qu'elle est montee (essais 7 et 8)
+const std::vector<uint64_t> kChipIcons{page::kSight, page::kMuzzle, page::kGrip, page::kAccessory, page::kMagazine};
+int g_state_at = 0;
+void follow_notes() { // l'arme relue en route : le panneau du jeu fait foi
+    if (!g_notes) return;
+    const auto sum = effets::total(g_wheel.weapon, g_worn);
+    for (const auto& m : effets::panel(g_view.root)) if (const int k = effets::kind_of(m.label); k >= 0) g_off[k] = std::fabs(m.value - sum[k]) < .06f ? 0 : m.value - sum[k];
+}
+std::map<uint64_t, uint32_t> g_state_was; // image -> etat du jeu a l'ouverture
+struct Mod { int kind, from_right; bool on; };
+std::vector<Mod> g_mods; // pastilles MODIF a redessiner : le jeu garde celles de l'ouverture, meme si leur etat change (captures du 27/12)
+void read_chips() {
+    const auto all = effets::chips(g_view.root, kChipIcons);
+    g_state_at = all.empty() ? 0 : effets::kState; g_state_was.clear();
+    static int told = 0;
+    if (told++ < 6) {
+        say("MODIF %u pastilles, etat en +%X", (unsigned)all.size(), g_state_at);
+        for (const auto& c : all) {
+            uint32_t w[14]; char t[160]; int n = 0;
+            if (page::copy(c.at + 8, w, sizeof w)) for (const uint32_t v : w) n += snprintf(t + n, sizeof t - n, " %08X", v);
+            t[n] = 0; say("  %016llX :%s", c.icon, t);
+        }
+    }
+    if (g_state_at) for (const auto& c : all) g_state_was[c.icon] = page::peek<uint32_t>(c.at + g_state_at);
+}
+void show_chips(bool back) {
+    if (!g_stats) { g_mods.clear(); return; }
+    if (!g_state_at) return;
+    static uint64_t next = 0; static std::vector<uint32_t> last; // la recherche coute des centaines de lectures : sur changement, sinon deux fois par seconde
+    std::vector<uint32_t> set{g_wheel.weapon, back};
+    for (const auto& s : g_wheel.spots) set.push_back(back ? s.on : kept_of(s));
+    if (set == last && GetTickCount64() < next) return;
+    last = set; next = GetTickCount64() + 500;
+    g_mods.clear();
+    if (back) return;
+    constexpr uint64_t of[] = {page::kSight, page::kSight, page::kMuzzle, page::kGrip, page::kAccessory, page::kMagazine};
+    for (const auto& c : effets::chips(g_view.root, kChipIcons)) {
+        const auto was = g_state_was.find(c.icon);
+        if (was == g_state_was.end() || c.icon == page::kAccessory) continue; // la lampe : le jeu la montre grisee meme montee
+        int kind = -1; bool fitted = false; // un silencieux range par R reste monte ici, comme pour le jeu
+        for (const auto& s : g_wheel.spots) if (of[s.kind] == c.icon) kind = s.kind, fitted |= kept_of(s) != 0;
+        if (kind < 0) continue;
+        const uint32_t want = fitted ? 2 : c.icon == page::kGrip ? was->second : 1; // la poignee : le jeu l'allume meme sans poignee avant ; releve a l'essai 9 : 2 allumee, 1 grisee
+        if (want == was->second) continue;
+        int after = 0; // les pastilles se suivent en memoire, la derniere est a droite
+        const uint64_t type = page::peek<uint64_t>(c.at);
+        while (after < 7 && type && page::peek<uint64_t>(c.at + 0x20ull * (after + 1)) == type) ++after;
+        if (after < 7) g_mods.push_back({kind, after, want == 2});
+    }
+}
+void show_notes(bool back = false) { // back : les pieces vraiment montees, en quittant la page
+    if (g_hiddenSheet) return;
+    show_chips(back);
+    if (!g_notes || !g_sheet_data || g_view.root != g_sheet_root ||
+        page::peek<uint64_t>(g_view.root + 0x168) != g_sheet_data) return;
+    if (back || page::peek<int>(g_view.root + page::kFocus) != g_focus) {
+        for (const auto& m : effets::panel(g_view.root))
+            if (const int k=effets::kind_of(m.label); k>=0 && g_lines[k].address==m.at)
+                g_lines[k].set(m,m.value,m.value,tell,redraw);
+        return;
+    }
+    const auto now = effets::total(g_wheel.weapon, with(false)), next = effets::total(g_wheel.weapon, with(true));
+    int row = 0;
+    for (const auto& m : effets::panel(g_view.root)) {
+        const int k = effets::kind_of(m.label), at = row++;
+        if (k < 0) continue;
+        const float a = now[k] + g_off[k], b = next[k] + g_off[k];
+        g_lines[k].set(m,a,b,tell,redraw);
+        (void)at;
+    }
+}
+
+// Ce que la page a choisi : une ligne par emplacement change. Montees une fois la roue fermee, puis l'arme est reprise en main une seule fois.
+// Un prereglage ou « la piece d'avant » changent seulement les pieces retenues : ils passent aussi par ici.
+struct Order { montage::Guid gun; uint32_t weapon, slot, part, was; }; // was : la piece montee avant, a enlever du modele
+std::vector<Order> g_orders, g_done;
+uint64_t g_run_at = 0;
+int g_again = 0;
+bool g_showing = false;
+void commit() { // la page se ferme : ses choix remplacent ceux deja en attente pour cette arme
+    std::erase_if(g_orders, [](const Order& o) { return o.gun == g_wheel.gun; });
+    for (const auto& b : g_wheel.swaps([](const roue::Spot& s) { return s.kept; })) { // d'abord le garde-main, puis ce qu'il porte
+        g_orders.push_back({g_wheel.gun, g_wheel.weapon, b.slot, b.part, b.was});
+        say("CHOIX garde-main : %08X -> %08X", b.was, b.part);
+        for (const auto& s : g_wheel.spots) if (s.kept && s.kept == s.on) for (const auto& r : g_wheel.parts_) if (r.fitted() && r.slot() == s.slot && r.parent() == b.old)
+            g_orders.push_back({g_wheel.gun, g_wheel.weapon, s.slot, s.kept, 0}), say("CHOIX %s remontee sur le nouveau garde-main", roue::kKindName[s.kind]);
+    }
+    for (const auto& s : g_wheel.spots) if (s.kept != s.on) {
+        g_orders.push_back({g_wheel.gun, g_wheel.weapon, s.slot, s.kept, s.on});
+        say("CHOIX %s : %08X -> %08X", roue::kKindName[s.kind], s.on, s.kept);
+    }
+    if (memoire::note(g_memory, g_wheel) && !g_memory.save()) say("MEMOIRE pas enregistree");
+    g_run_at = 0; g_again = 0;
+}
+
+// Uniquement pour la transparence du modele 3D ou le robot. Aucun droit ne depend de la voiture trouvee.
+montage::Ped open_trunk_near(montage::Ped p, arme3d::Vec at, bool any = false) {
+    alignas(16) uint64_t out[4] = {}; arme3d::call(0x05DEF27D30079634, {p.a, p.b, (uint64_t)out}); // GET_PED_NEARBY_VEHICLES
+    uint8_t head[0x28] = {}; uint64_t all[2 * 32] = {};
+    if (out[0] < 0x10000 || !page::copy(out[0], head, sizeof head)) return {};
+    uint32_t n, size; memcpy(&n, head + 8, 4); memcpy(&size, head + 16, 4);
+    if (!n || n > 32 || size != 16 || !page::copy(out[0] + 0x28, all, n * 16)) return {};
+    montage::Ped best; float least = any ? 60.f : 6.f;
+    for (uint32_t i = 0; i < n; ++i) {
+        const uint64_t a = all[2 * i], b = all[2 * i + 1]; if (!(a | b)) continue;
+        const auto w = arme3d::vec(0x6C660BB25792A0F9, {a, b, 1}); const float d = std::hypot(w.x - at.x, w.y - at.y);
+        if (!(d < least)) continue;
+        uint64_t r[2] = {}; arme3d::call(0x098A5D55219FEBD4, {a, b, 5}, r); const float open = arme3d::number(r[0]);
+        if (any || (open > .3f && open < 2)) best = {a, b}, least = d;
+    }
+    say("COFFRE %u voiture(s) autour, coffre ouvert %s", n, best.a | best.b ? "trouve" : "aucun");
+    return best;
+}
+void load_mounts(int screen = 0) { // hors de Personnaliser, aucun acces atelier
+    g_wheel.shop.clear();
+    g_trunk_screen = screen == page::kTrunkScreen;
+    g_wheel.workshop = page::workshop(screen, touches::option(g_ini, "Options", "AtelierCoffre", true));
+    g_wheel.everything = touches::option(g_ini, "Options", "ToutesLesPieces", false);
+    g_wheel.can_remove = touches::option(g_ini, "Options", "RetraitViseur", false);
+    if (!touches::option(g_ini, "Options", "VerrouViseur", true)) return; // aucun verrou : chaque arme comme « terrain »
+    for (const auto& m : regles::kMounts) {
+        const auto it = g_table.names.find(m.gun); const char* const key = it == g_table.names.end() ? "?" : it->second.c_str();
+        char t[24]; GetPrivateProfileStringA("Adaptateurs", key, m.shop ? "armurerie" : "terrain", t, sizeof t, g_ini);
+        if (_strnicmp(t, "armurerie", 9) == 0) g_wheel.shop.push_back(m.gun);
+    }
+}
+void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le reglage d'origine
+    const auto real = [](const char* name, float usual, float low, float high) {
+        char t[24]; GetPrivateProfileStringA("Arme3D", name, "", t, sizeof t, g_ini);
+        char* end = t; const float v = strtof(t, &end);
+        while (*end == ' ') ++end;
+        return end == t || (*end && *end != ';') || !(v >= low && v <= high) ? usual : v;
+    };
+    static const arme3d::Setup first = arme3d::g_setup;
+    auto& a = arme3d::g_setup;
+    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true);
+    a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
+    g_stats = touches::option(g_ini, "Options", "Statistiques", true);
+    g_pad_on = touches::option(g_ini, "Manette", "Active", true);
+}
+bool g_direct = true; // les pieces changees sur l'arme tenue, sans la ranger ; non : elle est rangee puis reprise
+montage::Ped gun_object(montage::Ped p, montage::Guid gun);
+bool dress_held(montage::Ped p, const montage::Record& gun) { // comme l'arme de l'apercu : enlever l'ancienne piece, ajouter la nouvelle
+    const montage::Ped o = gun_object(p, gun.guid());
+    if (!(o.a | o.b)) { say("DIRECT arme tenue introuvable"); return false; }
+    const auto box = [&](const char* when) {
+        alignas(16) float a[4] = {}, b[4] = {};
+        arme3d::call(0x5BEB396E809C3855, {o.a, o.b, (uint64_t)a, (uint64_t)b});
+        say("DIRECT %s : x %.3f a %.3f, z %.3f a %.3f", when, a[0], b[0], a[2], b[2]);
+    };
+    bool good = true;
+    box("avant");
+    for (const Order& d : g_done) if (d.gun == gun.guid() && d.was != d.part) {
+        uint64_t off[2] = {}, on[2] = {};
+        if (d.was) arme3d::call(0x097C22FBD51D88D4, {o.a, o.b, d.was}, off);
+        if (d.part) arme3d::add_to(o.a, o.b, {d.part}, on);
+        say("DIRECT %08X : %08X retiree %d, %08X ajoutee %d", d.slot, d.was, (int)(off[0] & 0xFF), d.part, (int)(on[0] & 0xFF));
+        if (d.part && !(on[0] & 0xFF)) good = false;
+    }
+    box("apres");
+    return good;
+}
+bool waiting() { return !g_orders.empty() || !g_done.empty() || g_showing || g_wheel.busy(); }
+void run(montage::Ped p, uint64_t now) { // roue fermee, aucun montage en cours : le suivant
+    if (!g_run_at) g_run_at = now;
+    montage::Record r;
+    const bool hand = montage::in_hand(p, r);
+    if (!g_orders.empty()) {
+        const Order o = g_orders.front();
+        const bool held = hand && r.guid() == o.gun;
+        if (now - g_run_at < (held ? 250u : 1500u)) return; // le jeu finit de sortir l'arme
+        g_orders.erase(g_orders.begin()); g_done.push_back(o);
+        g_wheel.job.redraw = false;
+        g_wheel.job.only_bought = !g_wheel.everything;
+        g_wheel.job.start(o.slot, o.part, held ? nullptr : &o.gun);
+        return;
+    }
+    if (g_showing) { // l'arme est revenue : le jeu a pu sortir un autre exemplaire, qui recoit les memes pieces
+        g_showing = false;
+        const int inv = montage::inventory(p);
+        if (hand && g_again++ < 3) for (const Order& o : g_done)
+            if (o.weapon == r.item() && !(o.gun == r.guid()) && montage::fitted(inv, r.guid(), o.slot) != o.part) g_orders.push_back({r.guid(), o.weapon, o.slot, o.part, montage::fitted(inv, r.guid(), o.slot)});
+        g_done.clear();
+        if (!g_orders.empty()) say("AUTRE exemplaire en main, %u piece(s) a y mettre", (unsigned)g_orders.size());
+        return;
+    }
+    if (hand && std::any_of(g_done.begin(), g_done.end(), [&](const Order& o) { return o.gun == r.guid(); })) {
+        if (g_direct && dress_held(p, r)) { g_done.clear(); return; }
+        g_showing = true;
+        g_wheel.job.show_again(r.guid(), r.item());
+    } else g_done.clear();
+}
+template <class T> void set(page::Card& c, int at, T v) { memcpy(c.b + at, &v, sizeof v); }
+
+// Le jeu ne propose Personnaliser que si l'arme a une lampe ou un silencieux (essai 4 : les deux retires, plus de page). La page s'ouvre alors
+// d'elle-meme : le mode est ecrit par nous, et retire par nous.
+bool g_mine = false;
+bool g_lamp_touched = false, g_lamp_want = false;   // lampe basculee dans la page, a verifier une fois la roue fermee
+uint64_t g_lamp_at = 0;
+montage::Guid g_lamp_gun;
+void mode(uint8_t on) { page::put(g_view.root + page::kModify, &on, 1, tell); g_mine = on != 0; }
+uint32_t weapon_of(uint64_t picture) {
+    for (const auto& w : g_table.places) if (page::shows(w.first, picture)) return w.first;
+    return 0;
+}
+montage::Ped gun_object(montage::Ped p, montage::Guid gun) {
+    alignas(16) uint64_t guid[4] = {gun.a, gun.b, 0, 0}, out[2] = {};
+    const uint64_t args[2] = {(uint32_t)montage::inventory(p), (uint64_t)guid};
+    native(0x6C2584EC05513F56, args, 2, out);
+    return {out[0], out[1]};
+}
+int lamp_on(montage::Ped p, montage::Guid gun) { // -1 : arme non sortie
+    const montage::Ped o = gun_object(p, gun);
+    return o.a | o.b ? montage::native_true(0x0EDAF24C4F42011D, o) : -1;
+}
+int seat(int spot) { return kSeat[g_wheel.spots[spot].kind]; } // toujours la meme place, quelle que soit l'arme (demande de DevilFlippy, 26/12)
+// Une case sans emplacement sur cette arme, ou sans rien a y mettre, reste affichee mais verrouillee
+bool locked(int kind) { for (const auto& s : g_wheel.spots) if (s.kind == kind && !s.nothing()) return false; return true; }
+int first_open() { for (int i = 0; i < (int)g_wheel.spots.size(); ++i) if (!g_wheel.spots[i].nothing()) return i; return 0; }
+// La piece regardee ou retenue, et celle dont la carte montre l'image : « retirer » montre la piece montee, ou la premiere possedee, sous une croix
+uint32_t now_on(int k) { const roue::Spot& s = g_wheel.spots[k]; return k == g_wheel.hover ? looked_at(s) : kept_of(s); }
+bool lit(int k) { return now_on(k) && (g_panel.open() || k != g_wheel.hover || now_on(k) == kept_of(g_wheel.spots[k])); } // la lueur : une piece montee ou retenue, jamais une case vide
+uint32_t pictured(int k) {
+    const roue::Spot& s = g_wheel.spots[k];
+    if (const uint32_t item = now_on(k)) return item;
+    if (s.on) return s.on;
+    for (const uint32_t x : s.choices) if (x) return x;
+    return 0;
+}
+void aim(float x, float y) { // la carte occupee la plus proche de la direction de la souris
+    if (std::sqrt(x * x + y * y) < kInner) return;
+    const float a = std::atan2(x, -y);
+    float best = 9;
+    for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
+        if (g_wheel.spots[i].nothing()) continue;
+        const float d = std::fabs(std::remainder(a - seat(i) * .78539816f, 6.2831853f));
+        if (d < best) best = d, g_wheel.hover = i;
+    }
+}
+// Notre cadre sur la carte choisie, aux mesures relevees sur les captures (fractions de la hauteur de l'image) ; la roue du jeu dessine le reste
+// Sous la roue : nos deux aides, ou ce qui vient d'etre fait pendant deux secondes. Place a verifier en jeu.
+int g_hold = -1; float g_hold_part = 0; // la touche de prereglage maintenue, et depuis quelle part du temps voulu
+std::string g_notice; uint64_t g_notice_until = 0;
+void notice(const char* what, uint64_t now, int number = 0) { g_notice = dessin::say(what); if (number) g_notice += " (" + std::to_string(number) + ")"; g_notice_until = now + 2000; }
+void draw_memory() {
+    using namespace dessin;
+    constexpr float y = .395f, size = .017f;
+    if (!g_panel.open() && GetTickCount64() < g_notice_until) { text(capitals(g_notice).c_str(), 0, y - .0105f, size + .003f, kWhite); return; }
+    if (g_panel.open()) { prereglages::draw(g_panel, g_memory, g_wheel, g_table, g_keys); return; }
+    prereglages::list(g_memory, g_wheel, g_table, g_keys, g_hold, g_hold_part);
+}
+std::string g_title; // le nom de l'arme comme le jeu l'ecrivait au centre
+uint32_t g_name_label = 0;
+void hiddenSheet() {
+    using namespace dessin;
+    const auto now = effets::total(g_wheel.weapon, with(false));
+    const auto next = effets::total(g_wheel.weapon, with(true));
+    constexpr const char* labels[] = {"Damage","Accuracy","Handling","Range"};
+    const float x = g_ratio * .5f - .43f;
+    box(x,.126f,.4f,.054f,0x191925EB);
+    fit(capitals(g_title),x+.2f,.137f,.026f,.37f,kTeal,false);
+    box(x,.18f,.4f,.24f,0x222231B0);
+    for (int i=0;i<4;i++) {
+        const float y=.186f+i*.06f;
+        char number[16]; snprintf(number,sizeof number,"%.1f",next[i]);
+        text(g_table.say(labels[i]).c_str(),x+.012f,y,.022f,kWhite,0,false);
+        text(number,x+.366f,y,.022f,kWhite,1,false);
+        const float a=now[i]*.0376f,b=next[i]*.0376f;
+        box(x+.011f,y+.029f,.378f,.012f,0x171724FF);
+        box(x+.012f,y+.030f,.376f,.010f,0x797985FF);
+        box(x+.012f,y+.030f,std::min(a,b),.010f,kWhite);
+        if (std::fabs(b-a)>.0001f)
+            box(x+.012f+std::min(a,b),y+.030f,std::fabs(b-a),.010f,b>a?0x59E899FF:0xFA5454FF);
+        box(x+.010f+a,y+.026f,.004f,.018f,0x141420FF);
+        box(x+.011f+a,y+.027f,.002f,.016f,kWhite);
+    }
+}
+void draw_choice(LONG width, LONG height) {
+    if (g_wheel.hover < 0 || height <= 0) return;
+    using namespace dessin;
+    static bool loaded = false;
+    if (!loaded) loaded = true, say("ICONES %d image(s)", icones::load()); else icones::again();
+    g_ratio = arme3d::g_setup.ratio = (float)width / height;
+    if (g_hiddenSheet && g_stats && g_optionsRoue.fiche) hiddenSheet();
+    const bool sheet = page::peek<int>(g_view.root + page::kFocus) == g_focus; // au coffre, le jeu passe a une autre place et retire la fiche : nos barres flottaient seules
+    const float up = g_trunk_screen ? 16.f / 2160 : 0.f; // la fiche du coffre a 120 de marge sous elle, celle de la roue 104
+    if (sheet) for (const Mod& m : g_mods) badge(m.kind, g_ratio / 2 - .0574f - .0398f * m.from_right, .4031f - up - kCenter, .0149f, m.on);
+    constexpr float at[8][2] = {{0, -.2517f}, {.2142f, -.1502f}, {.2702f, 0}, {.2142f, .1502f}, {0, .2517f}, {-.2142f, .1502f}, {-.2702f, 0}, {-.2142f, -.1502f}};
+    constexpr float w = .1752f, h = .1120f, t = .0036f;
+    for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
+        const roue::Spot& m = g_wheel.spots[i];
+        if (m.nothing()) continue;
+        const uint32_t item = pictured(i);
+        const bool shown = now_on(i) != 0; // retiree, ou emplacement vide : icone eteinte, la case reste choisissable
+        const int id = shown ? icon_of(m, item) : -1;
+        const float px = at[seat(i)][0], py = at[seat(i)][1];
+        const bool ours = seat(i) == g_focus; // la carte de l'arme : le jeu la cache, tout est a nous
+        if (ours) card(at[seat(i)][0], at[seat(i)][1], lit(i));
+        if (i == g_wheel.hover) for (int j = 0; j < 16; ++j) box(px - w / 2, py + .001f - h / 2 + h * .6f * j / 16, w, h * .6f / 16, 0xFFFFFF00u | (uint32_t)(0x70 * (16 - j) / 16));
+        if (id >= 0) { // case choisie : entre le nom et le compteur, sans les toucher
+            const bool named = i == g_wheel.hover; const float k = icones::side(m.kind) * (named ? .90f : 1), y = py + (named ? .0025f : 0);
+            icones::g_draw(id, sx(px - k / 2), sy(y - k / 2), k / g_ratio, k, 1);
+        }
+        else if (ours || !shown || !picture_of(m, item)) badge(m.kind, px, py, .030f, shown, false);
+        if (m.kind == 0 && shown) if (const std::string z = zoom_of(item); !z.empty()) text(z.c_str(), px - w / 2 + .007f + dessin::width(z.c_str(), .023f) / 2, py + h / 2 - .030f, .023f, kWhite);
+    }
+    for (int kind = 0; kind < roue::kKinds; ++kind) if (locked(kind)) {
+        const float* p = at[kSeat[kind]];
+        if (kSeat[kind] == g_focus) card(p[0], p[1], false);
+        badge(kind, p[0], p[1], .030f, false, false);
+    }
+    if (!g_title.empty()) dessin::fit(capitals(g_title), 0, -.3560f, .0360f, .40f, kTeal);
+    const roue::Spot& s = g_wheel.spots[g_wheel.hover];
+    const float cx = at[seat(g_wheel.hover)][0], cy = at[seat(g_wheel.hover)][1] + .001f, x = cx - w / 2, y = cy - h / 2;
+    frame(x - t, y - t, w + 2 * t, h + 2 * t, t, kWhite);
+    const int n = (int)s.choices.size(), pick = (int)s.pick;
+    if (n && !g_panel.open()) { // sous la case (maquette de DevilFlippy, 27/12) : la touche qui retient la piece regardee, sinon celle de la piece d'avant
+        const bool other = looked_at(s) != s.kept;
+        const auto& keys = g_keys.now(other ? touches::valider : touches::derniere);
+        if (!keys.empty() && (other || memoire::can_back(g_memory, g_wheel))) {
+            static float kw = .045f;
+            const std::string word = capitals(dessin::say(!other ? "Last part used" : looked_at(s) ? "Choose" : "Remove"));
+            const float tw = dessin::width(word.c_str(), .017f), all = kw + .006f + tw, left = cx - all / 2, ky = y + h + t + .018f;
+            box(left - .006f, ky - .0150f, all + .012f, .0300f, 0x15151CB8);
+            kw = key(keys[0], left, ky, true);
+            text(word.c_str(), left + kw + .006f + tw / 2, ky - .0105f, .017f, kWhite);
+        }
+    }
+    { const uint32_t item = looked_at(s); dessin::fit(capitals(item ? g_table.name(item) : g_table.say(s.nothing() ? "None owned" : "Empty")), cx, y + .004f, .0200f, w - .008f, kWhite); }
+    draw_memory();
+    if (n < 2) return;
+    if (!g_keys.now(touches::piece_avant).empty()) key(g_keys.now(touches::piece_avant)[0], cx - w / 2 - t - .0128f, cy);
+    if (!g_keys.now(touches::piece_apres).empty()) key(g_keys.now(touches::piece_apres)[0], cx + w / 2 + t + .0128f, cy, true);
+    char count[24]; snprintf(count, sizeof count, "%d / %d", pick + 1, n);
+    text(count, cx, y + h - .0265f, .021f, kWhite);
+}
+int show() { // les cartes telles qu'on les veut ; rend le nombre de champs changes
+    int n = 0;
+    for (int i = 0; i < 8; ++i) {
+        page::Card c = g_normal[i];
+        for (const page::Field& f : page::kWritten) memset(c.b + f.at, 0, f.size);
+        // une carte sans emplacement reste cachee : ni fond ni cadre vide
+        set<uint8_t>(c, page::kEmpty, 1);
+        if (i == g_focus) {
+            // La carte de l'arme reste celle que le jeu a choisie : son nom, son panneau, R et la lampe restent alors les siens. Eteinte, l'ecran
+            // passerait a la voisine et refuserait les autres (essais 2 et 3). Elle est seulement videe ; notre cadre est dessine par nous.
+            set<uint8_t>(c, page::kEnabled, 1);
+            // et cachee, avec le cadre du jeu : R et la lampe marchent quand meme (essai 4)
+            page::copy(g_view.card[i] + 0x60, c.b + 0x60, 12);
+            if (g_mine) set<uint8_t>(c, 0x62, 1); // « Retour »
+        }
+        for (int k = 0; k < (int)g_wheel.spots.size(); ++k) {
+            const roue::Spot& s = g_wheel.spots[k];
+            if (seat(k) != i) continue;
+            if (i == g_focus) continue; // celle-la reste cachee, nous la dessinons en entier
+            const uint32_t item = pictured(k);
+            set<uint8_t>(c, page::kVisible, 1);
+            set<uint8_t>(c, page::kEnabled, item != 0);
+            set<uint8_t>(c, page::kOwned, 1);
+            set<uint8_t>(c, page::kEmpty, 0);
+            set<uint8_t>(c, page::kTeal, lit(k));
+            set<uint64_t>(c, page::kPicture, now_on(k) ? picture_of(s, item) : 0);
+        }
+        for (int kind = 0; kind < roue::kKinds; ++kind) if (kSeat[kind] == i && i != g_focus && locked(kind)) {
+            set<uint8_t>(c, page::kVisible, 1); set<uint8_t>(c, page::kEnabled, 1); set<uint8_t>(c, page::kOwned, 1); set<uint8_t>(c, page::kEmpty, 0);
+            set<uint8_t>(c, page::kTeal, 0); set<uint64_t>(c, page::kPicture, 0); // l'icone est dessinee par nous, eteinte
+        }
+        n += page::put(g_view.card[i], c, redraw);
+        g_last[i] = c;
+    }
+    const uint8_t yes = 1;
+    for (const int at : page::kTabs) n += page::put(g_view.root + at, &yes, 1, tell);
+    // Plus rien au centre, la place est a l'arme : les deux lignes du jeu montrent une etiquette blanche
+    n += page::put(g_view.root + page::kCategory, &kBlank, 4, tell) + page::put(g_view.root + page::kName, &kBlank, 4, tell);
+    return n;
+}
+void give_back(const char* why, bool keep = true) {
+    if (!g_on) return;
+    g_on = false; let_go();
+    g_panel.close(); InterlockedExchange(&g_listen, 0);
+    g_gun3d.close(any(touches::tenir));
+    if (keep) commit();
+    int n = 0, kept = 0;
+    if (g_view.find()) {
+        show_notes(true);
+        if (g_mine) mode(0);
+        if (g_lamp_touched) {
+            g_lamp_touched = false;
+            g_lamp_want = page::peek<uint8_t>(g_view.card[g_focus] + 0x65) != 0;
+            g_lamp_gun = g_wheel.gun; g_lamp_at = GetTickCount64() + 1200;
+        }
+        for (int i = 0; i < 8; ++i) {
+            page::Card back = g_normal[i];
+            for (const page::Field& f : page::kWritten) { // ce que le jeu a deja remis reste
+                uint8_t now[8];
+                if (page::copy(g_view.card[i] + f.at, now, f.size) && memcmp(now, g_last[i].b + f.at, f.size)) ++kept, memcpy(back.b + f.at, now, f.size);
+            }
+            n += page::put(g_view.card[i], back, redraw);
+        }
+        n += page::put(g_view.root + page::kCategory, &g_category, 4, tell);
+        if (g_name_label) n += page::put(g_view.root + page::kName, &g_name_label, 4, tell);
+    }
+    g_wheel.close();
+    say("RENDU %s, %d champs, %d deja remis par le jeu", why, n, kept);
+}
+// l'exemplaire de cette arme : porte, vu en main, ou range a cote des armes portees
+bool find_gun(montage::Ped p, uint32_t item, montage::Record& gun) {
+    std::vector<montage::Record> all;
+    montage::on_body(p, all, true);
+    for (const auto& r : all) if (r.item() == item) { gun = r; say("  arme portee"); return true; }
+    const int inv = montage::inventory(p);
+    if (const auto it = g_seen.find(item); it != g_seen.end() && montage::read(inv, it->second, gun) && gun.item() == item) { say("  arme vue en main"); return true; }
+    std::vector<montage::Guid> done;
+    for (const auto& r : all) {
+        montage::Record top;
+        const montage::Guid g = r.parent();
+        if (std::any_of(done.begin(), done.end(), [&](const montage::Guid& d) { return d == g; }) || !montage::read(inv, g, top)) continue;
+        done.push_back(g);
+        say("  porteur %08X, %u objets", top.item(), top.kids());
+        for (uint32_t i = 0; i < top.kids() && i < 400; ++i) if (montage::child(inv, g, i, gun) && gun.item() == item) { say("  arme rangee, rang %u", i); return true; }
+    }
+    return false;
+}
+bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
+    g_focus = page::peek<int>(g_view.root + page::kFocus);
+    if (!g_have || g_focus < 0 || g_focus > 7) { say("REFUS carte %d", g_focus); return false; }
+    for (int i = 0; i < 8; ++i) if (!page::copy(g_view.card[i], g_last[i].b, page::kSize)) return false;
+    uint64_t shown; memcpy(&shown, g_last[g_focus].b + page::kPicture, 8);
+    const uint32_t item = weapon_of(shown);
+    say("CARTE %d, image %016llX, arme %08X %s", g_focus, shown, item, item ? g_table.name(item).c_str() : "non reconnue");
+    const int screen = page::screen_id();
+    load_options(); load_mounts(screen); whose_reticles();
+    say("ECRAN id %d coffre %d atelier %d", screen, g_trunk_screen, g_wheel.workshop);
+    say("NOMS des viseurs %s", g_table.true_sights ? "reels" : "du jeu");
+    say("RETICULES points %s, lunettes %s", g_our_dots ? "du mod" : "du jeu", g_our_scopes ? "du mod" : "du jeu");
+    montage::Record gun;
+    const auto carry = GetModuleHandleW(L"UnderCoverCarry.asi");
+    const auto hidden = carry ? reinterpret_cast<BOOL(*)(int,uint32_t,montage::Guid*)>(GetProcAddress(carry,"QmwHiddenGuid")) : nullptr;
+    alignas(16) montage::Guid id{};
+    g_hiddenSheet = item && screen==4 && hidden && hidden(g_focus,item,&id);
+    if (g_hiddenSheet) {
+        if (!montage::read(montage::inventory(p),id,gun) || gun.item()!=item || !(gun.guid()==id)) return false;
+        say("FICHE dissimulee %08X guid=%016llX%016llX",item,id.a,id.b);
+    } else if (!item || !find_gun(p, item, gun)) { say("REFUS exemplaire non trouve"); return false; }
+    if (!g_wheel.show(p, gun)) { say("REFUS arme %08X sans emplacement", gun.item()); return false; }
+    settle();
+    for (const Order& o : g_orders) if (o.gun == g_wheel.gun) for (auto& s : g_wheel.spots) if (s.slot == o.slot && std::find(s.choices.begin(), s.choices.end(), o.part) != s.choices.end()) s.kept = o.part, s.want(o.part); // choisi juste avant, pas encore monte
+    for (const auto& s : g_wheel.spots) say("  %s %08X : monte %08X, %u choix", roue::kKindName[s.kind], s.slot, s.on, (unsigned)s.choices.size());
+    if (std::find(g_wheel.shop.begin(), g_wheel.shop.end(), item) != g_wheel.shop.end()) say("ADAPTATEUR armurerie");
+    g_wheel.hover = first_open();
+    g_lamp_touched = false; g_lamp_at = 0;
+    { // le nom de l'arme, tel que le jeu l'affiche ; notre table en secours
+        char name[128] = {};
+        const uint32_t label = page::peek<uint32_t>(g_view.root + page::kName);
+        const uint32_t from = label && label != kBlank ? label : g_name_label;
+        if (!g_hiddenSheet && g_read_label && from) g_read_label(from, name, sizeof name);
+        g_title = name[0] && name[0] != ' ' && _stricmp(name, g_table.say("Empty").c_str()) ? name : g_table.name(item); // au coffre, l'etiquette du jeu est « Vide »
+        say("TITRE %08X « %s », texte direct %016llX", from, name, (unsigned long long)page::peek<uint64_t>(g_view.root + page::kName + 8));
+        if (from) g_name_label = from;
+    }
+    const auto all = montage::parts(montage::inventory(p), g_wheel.gun);
+    tell_effects(all);
+    read_worn(all);
+    if (g_hiddenSheet) { g_notes=false; g_mods.clear(); g_state_at=0; }
+    else { check_notes(); read_chips(); }
+    arme3d::Parts fitted;
+    for (const auto& s : g_wheel.spots) fitted[s.slot] = s.on;
+    if (g_wheel.workshop) for (const auto& r : all) if (r.fitted() && std::any_of(std::begin(regles::kBases), std::end(regles::kBases), [&](const regles::Base& b) { return b.part == r.item(); })) fitted[r.slot()] = r.item();
+    g_gun3d.car = {};
+    if (g_trunk_screen && arme3d::g_setup.on)
+        g_gun3d.car = open_trunk_near(p, arme3d::vec(0x6C660BB25792A0F9, {p.a, p.b, 1}));
+    g_gun3d.open(p, g_wheel.gun, g_wheel.weapon, g_worn, fitted);
+    return g_on = true;
+}
+
+// La langue, relue a chaque ouverture de la page : un traducteur voit son fichier sans relancer le jeu
+std::wstring g_words_at; // le chemin du module, sans son extension
+void speak() {
+    static std::string told;
+    char set[24]; GetPrivateProfileStringA("Langue", "Langue", "auto", set, sizeof set, g_ini);
+    std::string code = set;
+    uint32_t number = 0;
+    if (!langue::plain(code) || !_stricmp(set, "auto")) {
+        uint64_t out[2] = {};
+        if (native(langue::kGame, nullptr, 0, out)) number = (uint32_t)out[0];
+        code = langue::of_game(number, langue::of_windows(GetUserDefaultUILanguage()));
+    }
+    int count = 0;
+    std::string used = "en";
+    g_table.words.clear();
+    for (const std::string& c : langue::files(code)) {
+        FILE* w = _wfopen((g_words_at + L"." + std::wstring(c.begin(), c.end()) + L".txt").c_str(), L"r");
+        if (!w) continue;
+        count = g_table.speak(w); fclose(w); used = c;
+        break;
+    }
+    dessin::g_font = langue::wide(used) ? 0 : 2;
+    const std::string now = code + ", jeu " + std::to_string(number) + " : " + (count ? used + ", " + std::to_string(count) + " textes" : std::string("textes en anglais"));
+    if (now != told) say("LANGUE %s", now.c_str()), told = now;
+}
+// Stabilisation du HUD ViceHook sur le Bench RDNA. Limiter uniquement
+// pendant la roue, sans rattrapage, attente active ni thread supplementaire.
+void script() {
+    g_wait(2000);
+    g_optionsRoue = qmw::Options::depuisIni(g_ini);
+    const bool all = tenue::install_raw();
+    say("SOURIS : lecture brute %s", all ? "filtree pour tous" : tenue::install_wheel(GetModuleHandleW(nullptr)) ? "filtree pour Vodka seul" : "introuvable, seul le guet garde la molette");
+    if (!montage::start(native, [](const char* t) { say("%s", t); }) || !page::start(montage::g_base)) { say("version du jeu inconnue : pas de page"); return; }
+    if (!arme3d::start()) say("ARME3D : code du jeu different, pas d'arme au centre");
+    say("PRET %u armes dans la table", (unsigned)g_table.places.size());
+    speak();
+    g_wheel.table = &g_table;
+    g_ready = true;
+    if (HANDLE h = CreateThread(nullptr, 0, watch, nullptr, 0, nullptr)) CloseHandle(h);
+    bool was[touches::kActions] = {}, refused = false, seen_modify = false;
+    float px = 0, py = 0;
+    int wheel_was = 0, rewrites = 0, lines = 0;
+    uint64_t refill = 0, looked = 0;
+    CadenceRoue cadence;
+    for (;; g_wait(0)) {
+        read_pad();
+        HWND window;
+        const uint64_t now = GetTickCount64();
+        g_gun3d.step(now);
+        const montage::Ped p = g_wheel.busy() || g_on || any(touches::tenir) ? me() : montage::Ped{};
+        if (g_on && (!(p.a | p.b) || montage::native_true(0x7736AFC7CCE82124, p, true))) { give_back("joueur mort ou absent"); continue; }
+        if (!g_on) g_gun3d.close(any(touches::tenir)); // jamais d'arme laissee dans le monde, quelle que soit la sortie
+        if (g_wheel.busy()) {
+            g_wheel.step(p, now);
+            if (!g_wheel.busy()) say("MONTAGE %s %s", g_wheel.job.state == montage::Job::done ? "fini" : "en echec :", g_wheel.job.why);
+            if (g_wheel.job.state == montage::Job::failed && g_wheel.job.slot && !g_done.empty()) g_done.pop_back(); // pas montee : le modele tenu ne la montre pas non plus
+        }
+        static uint64_t used_at = 0; // vingt secondes sans la page : nos images quittent la memoire
+        if (g_on) used_at = now; else if (used_at && now - used_at > 20000) { used_at = 0; if (icones::drop()) say("ICONES rendues"); }
+        // Tab lache : la roue du jeu se ferme ; rien n'est lu en dehors
+        if (!g_on && (!any(touches::tenir) || !front(window))) {
+            InterlockedExchange(&g_watch, 0); refused = seen_modify = g_have = false;
+            if (g_mine) { if (g_view.find()) mode(0); g_mine = false; } // jamais laisse ouvert
+            if (waiting()) {
+                if (!any(touches::tenir) && !g_wheel.busy()) if (const montage::Ped m = me(); m.a | m.b) run(m, now);
+                if (g_lamp_at) g_lamp_at = std::max(g_lamp_at, now + 800);
+                continue;
+            }
+            if (g_lamp_at && now > g_lamp_at && !any(touches::tenir)) { // le jeu a-t-il vraiment allume ou eteint la lampe ?
+                g_lamp_at = 0;
+                const montage::Ped m = me();
+                const int is = lamp_on(m, g_lamp_gun);
+                if (is >= 0 && is != (int)g_lamp_want) montage::invoke_native(0xF293FF178DF6CD4B, gun_object(m, g_lamp_gun), g_lamp_want);
+                say("LAMPE voulue %d, lue %d, ensuite %d", g_lamp_want, is, lamp_on(m, g_lamp_gun));
+            }
+            if (now - looked > 1000 && !g_wheel.busy() && front(window)) { // l'arme en main, a retenir pour la roue
+                looked = now;
+                montage::Record r;
+                if (const montage::Ped me_ = me(); (me_.a | me_.b) && montage::in_hand(me_, r)) g_seen[r.item()] = r.guid();
+            }
+            continue;
+        }
+        if (!g_view.find()) { if (g_on) { g_on = false; let_go(); g_gun3d.close(any(touches::tenir)); g_panel.close(); InterlockedExchange(&g_listen, 0); commit(); g_wheel.close(); say("ROUE DISPARUE"); } continue; }
+        static int g_items_step = 0; // le clic droit du jeu, qui ouvre OBJETS dans la roue normale : redonne une fois la page rendue
+        if (g_items_at && now >= g_items_at) {
+            DWORD owner = 0; GetWindowThreadProcessId(GetForegroundWindow(), &owner);
+            const bool ok = (g_items_pad || owner == GetCurrentProcessId()) && any(touches::tenir); // jamais un clic dans une autre fenetre
+            // Le jeu voit parfois lui-meme l'appui d'origine quand la page est rendue (essai de 23 h 52 : OBJETS, puis retour aussitot). On attend donc
+            // que le bouton soit relache, on regarde l'onglet, et l'appui n'est redonne que si le jeu est encore sur les armes.
+            static uint64_t up_at = 0;
+            if (g_items_step == 0) {
+                if (g_items_new) g_items_new = false, up_at = 0;
+                const bool still = g_items_pad ? g_pad.down(manette::RB) : down(VK_RBUTTON);
+                if (still) up_at = 0; else if (!up_at) up_at = now;
+                if (ok && !g_view.modify() && !page::peek<uint8_t>(g_view.root + page::kTabWeapon)) { say("OBJETS ouvert par l'appui du joueur"); g_items_at = 0; continue; }
+                if (ok && now - g_items_at < 3000 && (!up_at || now - up_at < 250)) continue;
+            }
+            INPUT i{}; i.type = INPUT_MOUSE;
+            if (g_items_step == 0 && (!ok || g_view.modify())) { if (!ok || now - g_items_at > 3000) say("OBJETS abandonne, mode %d", g_view.modify()), g_items_at = 0; }
+            else if (g_items_pad) { // la manette : RB cache, puis donne comme enfonce
+                if (g_items_step == 0) rejoue::ask(rejoue::hidden), g_items_step = 1, g_items_at = now + 90;
+                else if (g_items_step == 1) rejoue::ask(rejoue::pressed), g_items_step = 2, g_items_at = now + 120;
+                else if (g_items_step == 2) rejoue::ask(rejoue::none), g_items_step = 3, g_items_at = now + 500;
+                else { say("OBJETS demande a la manette, onglet armes %d, mode %d", page::peek<uint8_t>(g_view.root + page::kTabWeapon), g_view.modify()); g_items_step = 0; g_items_at = 0; }
+            }
+            else if (g_items_step == 0) { i.mi.dwFlags = MOUSEEVENTF_RIGHTUP; SendInput(1, &i, sizeof i); g_items_step = 1; g_items_at = now + 60; }
+            else if (g_items_step == 1) { i.mi.dwFlags = MOUSEEVENTF_RIGHTDOWN; if (ok) SendInput(1, &i, sizeof i); g_items_step = ok ? 2 : 0; g_items_at = ok ? now + 80 : 0; }
+            else if (g_items_step == 2) { i.mi.dwFlags = MOUSEEVENTF_RIGHTUP; SendInput(1, &i, sizeof i); g_items_step = 3; g_items_at = now + 500; } // toujours relache
+            else { say("OBJETS demande, onglet armes %d, mode %d", page::peek<uint8_t>(g_view.root + page::kTabWeapon), g_view.modify()); g_items_step = 0; g_items_at = 0; }
+        }
+        if (g_optionsRoue.stabiliser && page::peek<uint8_t>(g_view.root + page::kTabWeapon) && any(touches::tenir) && front(window)){
+            cadence.image();
+            // Revalider les cartes mobiles du jeu apres l'attente.
+            if(!g_view.find())continue;
+        }
+        const bool modify = g_view.modify();
+        if (!modify) { give_back("fin de Personnaliser"); refused = seen_modify = false; InterlockedExchange(&g_watch, 0);
+            if (page::peek<uint8_t>(g_view.root + page::kTabWeapon)) { // la roue normale, a rendre plus tard
+                g_have = true;
+                for (int i = 0; i < 8; ++i) g_have &= page::copy(g_view.card[i], g_normal[i].b, page::kSize);
+                g_category = page::peek<uint32_t>(g_view.root + page::kCategory);
+                g_name_label = page::peek<uint32_t>(g_view.root + page::kName);
+                static bool blank = false; if (!blank) blank = true, say("ETIQUETTE blanche : %d", g_label(kBlank, " ")); // posee d'avance : le jeu la lit avec un peu de retard
+                static int focus = -1; static uint64_t picture = 0; static uint32_t weapon = 0; static bool prompt = false;
+                static uint64_t held = 0; static bool fired = false;
+                const int f = page::peek<int>(g_view.root + page::kFocus);
+                const uint64_t pic = f >= 0 && f < 8 ? page::peek<uint64_t>(g_view.card[f] + page::kPicture) : 0;
+                if (f != focus || pic != picture) {
+                    focus = f; picture = pic; weapon = weapon_of(pic); held = 0;
+                    static int told = 0;
+                    if (told++ < 40) say("  roue normale, carte %d, arme %08X, invites %d %d", f, weapon, page::peek<uint8_t>(g_view.root + page::kBackPrompt), page::peek<uint8_t>(g_view.root + page::kModifyPrompt));
+                }
+                const uint8_t want = weapon != 0;
+                if (want ? !page::peek<uint8_t>(g_view.root + page::kModifyPrompt) : prompt) page::put(g_view.root + page::kModifyPrompt, &want, 1, tell), prompt = want;
+                VhMouse m{sizeof m}; g_mouse(&m);
+                const bool click = any(touches::ouvrir) || ((m.buttons & 1) && has(touches::ouvrir, VK_LBUTTON));
+                if (!click) held = 0, fired = false;
+                else if (!held) held = now;
+                else if (weapon && !fired && now - held > 700) fired = true, mode(1), say("MODE ouvert par nous"); // le jeu ne l'a pas fait
+            }
+            continue;
+        }
+        if (!g_on) {
+            if (refused || g_wheel.busy()) continue; // un montage commence va au bout avant que la page relise l'arme
+            if (!seen_modify) { seen_modify = true; continue; } // une image de plus : le jeu finit d'ecrire ses cartes
+            if (!(p.a | p.b) || !take(p)) { refused = true; if (g_mine) mode(0); continue; }
+            g_keys.load(g_ini, layout()); speak();
+            InterlockedExchange(&g_dx, 0); InterlockedExchange(&g_dy, 0); InterlockedExchange(&g_watch, 1);
+            px = py = 0; rewrites = 0; refill = 0;
+            wheel_was = 0; InterlockedExchange(&tenue::g_wheel_turn, 0);
+            for (bool& b : was) b = true;
+            { const uint32_t none = 0; page::put(g_view.root + page::kCategory, &none, 4, tell); page::put(g_view.root + page::kName, &none, 4, tell); } // rouverte au coffre, l'etiquette est deja la blanche mais l'ecran garde l'ancien nom : ecrite deux fois, il la relit
+            say("PAGE ouverte, %d champs ecrits", show());
+            continue;
+        }
+        RECT rc{};
+        if (!front(window) || !any(touches::tenir)) { give_back("touche lachee"); continue; }
+        // Si le jeu change de sous-ecran sans sortir du mode, fermer avant toute nouvelle selection.
+        if (g_trunk_screen && page::screen_id() != page::kTrunkScreen) {
+            give_back("sortie inventaire coffre"); refused = true; continue;
+        }
+        tenue::take_aim();
+        tenue::take_wheel(); // tant que la page est ouverte, la molette ne va qu'a elle
+        GetClientRect(window, &rc);
+        px += (float)InterlockedExchange(&g_dx, 0) / std::max<LONG>(rc.bottom, 1);
+        py += (float)InterlockedExchange(&g_dy, 0) / std::max<LONG>(rc.bottom, 1);
+        if (const float d = std::sqrt(px * px + py * py); d > kOuter) { px *= kOuter / d; py *= kOuter / d; }
+        if (px != 0 || py != 0) if (static float mx = 0, my = 0; px != mx || py != my) { if (std::fabs(px - mx) + std::fabs(py - my) > .004f && g_pad.x == 0 && g_pad.y == 0) g_keys.on_pad = false; mx = px; my = py; }
+        if (g_pad.x != 0 || g_pad.y != 0) px = g_pad.x * kOuter, py = g_pad.y * kOuter; // le stick droit montre la case, comme dans la roue du jeu
+        const int hover = g_wheel.hover;
+        static float py_was = 0;
+        if (g_panel.open()) g_panel.mouse(g_keys.on_pad ? 0 : py - py_was), px = py = 0; else aim(px, py); // la souris choisit alors dans le panneau
+        py_was = py;
+        if (hover != g_wheel.hover && hover >= 0 && hover < (int)g_wheel.spots.size()) g_wheel.spots[hover].want(g_wheel.spots[hover].kept); // seulement regardee : oubliee
+        bool taken[touches::kActions] = {}; // nos touches a nous : sinon le jeu les recoit aussi
+        for (const int a : {touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3}) taken[a] = keep_from_game(a);
+        static bool linger = false; // tant qu'une touche du panneau est tenue, elle reste hors du jeu, panneau ferme ou non
+        const bool writing = g_panel.state == prereglages::naming;
+        if (g_panel.open() || linger) {
+            taken[touches::fermer] = keep_from_game(touches::fermer);
+            linger = taken[touches::fermer];
+            static bool wrote = false; // un nom : tout le clavier sauf la touche qui tient la roue
+            if (writing) wrote = true;
+            for (int vk = 8; g_block && g_heard && vk < 256; ++vk) {
+                if (manette::is(vk)) continue;
+                if (vk != VK_ESCAPE && vk != VK_RETURN && !wrote) continue;
+                if (has(touches::tenir, vk) || vk == VK_SHIFT || vk == VK_LSHIFT || vk == VK_RSHIFT || vk == VK_CAPITAL) continue;
+                g_block(vk); linger |= g_pressed[vk] != 0;
+            }
+            if (!writing && !linger) wrote = false;
+        }
+        g_panel.pad = g_keys.on_pad;
+        static bool pad_linger = false; // panneau ouvert : fleches, A et B restent a lui, jusqu'a ce qu'ils soient relaches
+        const bool pad_nav = g_pad.down(manette::A) || g_pad.down(manette::B) || g_pad.down(manette::Up) || g_pad.down(manette::Down) || g_pad.down(manette::Left) || g_pad.down(manette::Right);
+        pad_linger = g_panel.open() || (pad_linger && pad_nav);
+        if (pad_linger) sony::block();
+        if (pad_linger && g_block_input) g_block_input(2); // VH_BLOCK_PAD_NAV
+        static uint32_t pad_was = 0;
+        const uint32_t pad_new = g_pad.held & ~pad_was; pad_was = g_pad.held;
+        const auto pressed = [&](int b) { return (pad_new >> (b - manette::A) & 1) != 0; };
+        VhMouse m{sizeof m};
+        g_mouse(&m);
+        int turn = 0;
+        wheel_was += InterlockedExchange(&tenue::g_wheel_turn, 0);
+        for (; wheel_was >= 120; wheel_was -= 120) ++turn;
+        for (; wheel_was <= -120; wheel_was += 120) --turn;
+        bool hit[touches::kActions];
+        for (int i = 0; i < touches::kActions; ++i) {
+            const bool d = any(i) || ((m.buttons & 1) && has(i, VK_LBUTTON)) || ((m.buttons & 2) && has(i, VK_RBUTTON)) || taken[i];
+            hit[i] = (d && !was[i]) || (!g_panel.open() && ((turn > 0 && has(i, touches::kWheelUp)) || (turn < 0 && has(i, touches::kWheelDown))));
+            was[i] = d;
+        }
+        bool ours = hover != g_wheel.hover;
+        const auto after = [&](prereglages::Panel::Done done) { // ce que le panneau vient de faire
+            using P = prereglages::Panel;
+            if (done == P::saved || done == P::renamed) say("PREREGLAGE %d %s, fichier %d", g_panel.n + 1, done == P::saved ? "enregistre" : "renomme", g_memory.save());
+            if (done == P::loaded || done == P::partly) say("PREREGLAGE %d charge%s", g_panel.n + 1, done == P::partly ? " en partie" : "");
+            if (done == P::nothing && g_panel.state == prereglages::problem) for (const auto& x : g_panel.missing) say("PREREGLAGE %d, %08X impossible, raison %d, avec %08X", g_panel.n + 1, x.part, x.why, x.base);
+            if (done == P::saved) notice("Preset saved", now, g_panel.n + 1);
+            if (done == P::loaded) notice("Preset loaded", now, g_panel.n + 1);
+            if (done == P::partly) notice("Preset loaded, parts missing", now, g_panel.n + 1);
+            if (done == P::renamed) notice("Preset renamed", now, g_panel.n + 1);
+            ours = true;
+        };
+        if (writing) { // le nom, lettre par lettre ; aucune touche de la page ne compte pendant ce temps
+            while (g_letter_out < g_letter_in && g_panel.state == prereglages::naming) {
+                const Letter l = g_letters[g_letter_out++ & 31];
+                if (l.key == VK_RETURN) after(g_panel.named(g_memory, g_wheel));
+                else if (l.key == VK_ESCAPE) g_panel.back(g_memory, g_wheel);
+                else if (l.key == VK_BACK) g_panel.type(8);
+                else if (!has(touches::tenir, (int)l.key)) {
+                    BYTE keys[256] = {}; if (l.shift) keys[VK_SHIFT] = 0x80;
+                    wchar_t c[8]; const int got = ToUnicodeEx(l.key, l.scan, keys, c, 8, 4, layout()); // 4 : sans toucher aux accents en attente
+                    for (int i = 0; i < got; ++i) g_panel.type(c[i]);
+                }
+            }
+            for (bool& b : hit) b = false;
+        } else if (g_panel.open() && g_keys.on_pad) { // a la manette : gauche et droite le prereglage, haut et bas le choix, A valide, B revient
+            if (g_panel.state == prereglages::menu && (pressed(manette::Left) || pressed(manette::Right)))
+                g_panel.show(g_memory, g_wheel, (g_panel.n + (pressed(manette::Right) ? 1 : memoire::kPresets - 1)) % memoire::kPresets), ours = true;
+            else if (pressed(manette::Up)) g_panel.turn(-1);
+            else if (pressed(manette::Down)) g_panel.turn(1);
+            else if (hit[touches::valider]) after(g_panel.accept(g_memory, g_wheel));
+            else if (hit[touches::preset1]) after(g_panel.again(g_memory, g_wheel));
+            else if (pressed(manette::B)) g_panel.back(g_memory, g_wheel), ours = true;
+            for (bool& b : hit) b = false;
+        } else if (g_panel.open()) {
+            for (int i = 0; i < memoire::kPresets; ++i) if (hit[touches::preset1 + i]) {
+                if (i == g_panel.n) after(g_panel.again(g_memory, g_wheel)); // deux fois la meme touche : charge
+                else g_panel.show(g_memory, g_wheel, i), ours = true;
+                break;
+            }
+            if (g_panel.open()) {
+                if (turn) g_panel.turn(-turn); // la molette parcourt le menu, meme sans etre une touche des pieces
+                if (hit[touches::piece_avant]) g_panel.turn(-1);
+                if (hit[touches::piece_apres]) g_panel.turn(1);
+                if (hit[touches::valider]) after(g_panel.accept(g_memory, g_wheel));
+                else if (hit[touches::fermer]) g_panel.back(g_memory, g_wheel), ours = true;
+            }
+            for (bool& b : hit) b = false;
+        } else for (int i = 0; i < memoire::kPresets; ++i) { // maintenir la touche propose le chargement
+            constexpr uint64_t kHold = 350;
+            static uint64_t since = 0;
+            if (hit[touches::preset1 + i]) g_hold = i, since = now;
+            if (g_hold != i) continue;
+            g_hold_part = std::min(1.f, (float)(now - since) / kHold);
+            if (!was[touches::preset1 + i]) { g_hold = -1; continue; }
+            if (now - since < kHold) continue;
+            g_hold = -1;
+            for (auto& s : g_wheel.spots) s.want(s.kept); // une piece seulement regardee est oubliee
+            g_panel.show(g_memory, g_wheel, i); say("PREREGLAGE %d ouvert", i + 1); ours = true;
+            break;
+        }
+        const bool named = g_panel.state == prereglages::naming;
+        if (named && !g_listen) g_letter_out = g_letter_in;
+        InterlockedExchange(&g_listen, named);
+        { // le nom s'ecrit sans tenir la touche de la roue
+            bool really = false; int wheel_key = 0;
+            for (const int vk : g_keys.of[touches::tenir]) if (vk < 0x100) { really |= down(vk); if (!wheel_key) wheel_key = vk; }
+            static float seen_x = 0, seen_y = 0;
+            const bool moved = InterlockedExchange(&g_typed, 0) || turn || px != seen_x || py != seen_y; seen_x = px; seen_y = py;
+            const bool was_kept = g_keeper.keep, kept = tenue::ready() && wheel_key && g_keeper.step(named, g_panel.open(), really, moved, now);
+            if (kept) tenue::hold(wheel_key); else tenue::drop();
+            if (kept != was_kept) say("TOUCHE de la roue %s", kept ? "gardee tenue" : really ? "rendue au clavier" : "lachee");
+        }
+        { // l'etat du silencieux et de la lampe, tel que le jeu le tient sur la carte de l'arme
+            static uint8_t seen[12] = {}; uint8_t b[12] = {}; page::copy(g_view.card[g_focus] + 0x60, b, 12);
+            if (memcmp(seen, b, 12)) { memcpy(seen, b, 12); char t[40]; for (int i = 0; i < 12; ++i) snprintf(t + 3 * i, 4, "%02X ", b[i]); const int k = g_wheel.muzzle(); say("DRAPEAUX 60 a 6B : %s, bouche %08X", t, k < 0 ? 0u : g_wheel.spots[k].on); }
+        }
+        // R, lampe et retour : touches du jeu, sur la carte de l'arme
+        if (hit[touches::silencieux] || hit[touches::lampe] || hit[touches::fermer]) {
+            uint8_t b[12] = {}; page::copy(g_view.card[g_focus] + 0x60, b, 12);
+            say("TOUCHE du jeu, silencieux %d lampe %d, carte du jeu %d, drapeaux %02X %02X %02X %02X %02X %02X %02X %02X", hit[touches::silencieux], hit[touches::lampe],
+                page::peek<int>(g_view.root + page::kFocus), b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
+        }
+        if (hit[touches::lampe]) g_lamp_touched = true;
+        if (hit[touches::objets]) { // clic droit : l'onglet OBJETS du jeu, par sa propre touche, une fois la page rendue
+            if (!g_mine) mode(0);
+            give_back("onglet OBJETS"); refused = true; g_items_at = now + 200; g_items_pad = g_keys.on_pad; g_items_new = true; continue;
+        }
+        if (hit[touches::fermer] && g_mine) { give_back("retour"); continue; }
+        static uint32_t buttons = 0;
+        if (m.buttons != buttons) { if (m.buttons & ~buttons) say("CLIC %u, carte %d", m.buttons, g_wheel.hover); buttons = m.buttons; }
+        static int focus_was = -1;
+        if (const int got = page::peek<int>(g_view.root + page::kFocus); got != focus_was) say("CARTE du jeu %d (arme %d)", focus_was = got, g_focus);
+        if (hit[touches::piece_avant]) g_wheel.scroll(-1), ours = true;
+        if (hit[touches::piece_apres]) g_wheel.scroll(1), ours = true;
+        if (hit[touches::valider] && g_wheel.hover >= 0) {
+            roue::Spot& s = g_wheel.spots[g_wheel.hover];
+            if (s.pick < s.choices.size() && s.kept != s.choices[s.pick]) say("RETENU %s : %08X -> %08X", roue::kKindName[s.kind], s.kept, s.choices[s.pick]), s.kept = s.choices[s.pick], g_wheel.agree(s), ours = true;
+        }
+        if (hit[touches::derniere]) {
+            const bool done = memoire::back(g_memory, g_wheel);
+            say("PIECE D'AVANT %s : %d", g_wheel.hover >= 0 ? roue::kKindName[g_wheel.spots[g_wheel.hover].kind] : "", done);
+            if (done) g_wheel.agree(g_wheel.spots[g_wheel.hover]), ours = true; else notice("No previous part", now);
+        }
+        // R est une touche du jeu dans ce mode : on relit l'arme un peu apres
+        if (hit[touches::silencieux]) refill = now + 600;
+        if (refill && now > refill && !g_wheel.busy()) {
+            refill = 0;
+            montage::Record r;
+            const int keep = g_wheel.hover;
+            std::vector<std::pair<uint32_t, uint32_t>> chosen; // les choix des autres emplacements restent
+            for (const auto& s : g_wheel.spots) if (s.kept != s.on && s.kind != 2) chosen.push_back({s.slot, s.kept});
+            if (montage::read(montage::inventory(p), g_wheel.gun, r) && g_wheel.show(p, r)) {
+                g_wheel.hover = keep; settle(); say("ARME relue");
+                for (const auto& [slot, part] : chosen) for (auto& s : g_wheel.spots) if (s.slot == slot) s.kept = part, s.want(part);
+                read_worn(montage::parts(montage::inventory(p), g_wheel.gun)); follow_notes();
+            } else { give_back("arme perdue", false); continue; }
+            ours = true;
+        }
+        if (!g_wheel.open) { give_back("arme changee", false); refused = true; continue; }
+        const int f = page::peek<int>(g_view.root + page::kFocus);
+        const bool stowed = page::peek<uint8_t>(g_view.card[g_focus] + 0x68) && !page::peek<uint8_t>(g_view.card[g_focus] + 0x69); // silencieux range par R : le jeu le tient la
+        for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
+            const roue::Spot& s = g_wheel.spots[i];
+            const uint32_t part = i == g_wheel.hover ? looked_at(s) : kept_of(s);
+            g_gun3d.choose(s.slot, stowed && s.kind == 2 && part == s.on && g_wheel.is_suppressor(part) ? 0 : part);
+        } // la piece regardee, comme les barres de la fiche
+        if (g_wheel.workshop) { // et le garde-main qu'elle demande
+            static std::map<uint32_t, uint32_t> put; static montage::Guid of;
+            if (!(of == g_wheel.gun)) put.clear(), of = g_wheel.gun;
+            for (const auto& [slot, previousPart] : put) g_gun3d.choose(slot, previousPart);
+            put.clear();
+            for (const auto& b : g_wheel.swaps([](const roue::Spot& s) { return &s - g_wheel.spots.data() == g_wheel.hover ? looked_at(s) : kept_of(s); })) put[b.slot] = b.was, g_gun3d.choose(b.slot, b.part);
+        }
+        g_gun3d.silenced = g_gun3d.sighted = false;
+        for (const auto& s : g_wheel.spots) if (const auto it = g_gun3d.shown.find(s.slot); it != g_gun3d.shown.end() && it->second) {
+            if (s.kind == 2) g_gun3d.silenced = g_wheel.is_suppressor(it->second);
+            if (s.kind == 0) g_gun3d.sighted = true;
+        }
+        const int n = show();
+        show_notes();
+        draw_choice(rc.right, rc.bottom);
+        if (n && !ours && ++rewrites < 40) say("REECRIT par le jeu : %d champs, carte du jeu %d", n, f);
+        if (ours && lines++ < 200) say("  carte %d, %s, choix %u/%u, %d champs", seat(g_wheel.hover), roue::kKindName[g_wheel.spots[g_wheel.hover].kind],
+            (unsigned)g_wheel.spots[g_wheel.hover].pick + 1, (unsigned)g_wheel.spots[g_wheel.hover].choices.size(), n);
+    }
+}
+} // namespace
+
+BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
+    if (reason != DLL_PROCESS_ATTACH) return TRUE;
+    DisableThreadLibraryCalls(self);
+    wchar_t path[MAX_PATH + 32];
+    const DWORD n = GetModuleFileNameW(self, path, MAX_PATH);
+    wchar_t* dot = n && n < MAX_PATH ? wcsrchr(path, L'.') : nullptr;
+    if (!dot) return TRUE;
+    icones::g_folder.assign(path, dot);
+    wcscpy(dot, L".log"); g_log = _wfopen(path, L"w");
+    wcscpy(dot, L".memoire.txt"); g_memory.path = path;
+    if (FILE* f = _wfopen(path, L"r")) { g_memory.load(f); fclose(f); }
+    wcscpy(dot, L".ini");
+    BOOL lost = FALSE;
+    if (WideCharToMultiByte(CP_ACP, 0, path, -1, g_ini, sizeof g_ini, nullptr, &lost) <= 0 || lost) g_ini[0] = 0; // les touches d'origine alors
+    g_keys.load(g_ini, GetKeyboardLayout(0));
+    load_options();
+    g_direct = touches::option(g_ini, "Montage", "Direct", true);
+    icones::g_photos = touches::option(g_ini, "Icones", "Photos", false);
+    tenue::swap(GetModuleHandleW(nullptr), "XInputGetState", (void*)&rejoue::get, (void**)&rejoue::g_get);
+    g_words_at.assign(path, dot);
+    wcscpy(dot, L".txt");
+    FILE* f = _wfopen(path, L"r");
+    const bool ok = f && g_table.load(f);
+    if (f) fclose(f);
+    if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
+    HMODULE hook = GetModuleHandleW(L"ViceHook.dll");
+    if (!hook) hook = LoadLibraryW(L"ViceHook.dll"); // aucun autre mod ne l'a amene avant nous
+    const auto from = [hook](auto& to, const char* name) { to = hook ? (std::remove_reference_t<decltype(to)>)(void*)GetProcAddress(hook, name) : nullptr; return to != nullptr; };
+    void (*add)(HMODULE, void (*)()) = nullptr;
+    if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
+        !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") || !from(g_unlabel, "textLabelClear") || !from(g_read_label, "textLabelGet") ||
+        !from(dessin::g_poly, "drawPoly") || !from(dessin::g_text, "drawTextFont") || !from(g_width0, "getTextWidth")) { say("ViceHook absent ou trop ancien : pas de page"); return TRUE; }
+    void (*listen)(void (*)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL)) = nullptr;
+    if (from(g_block, "blockGameKey") && from(listen, "keyboardHandlerRegister")) listen(on_key); else g_block = nullptr;
+    g_panel.free = tenue::install(GetModuleHandleW(nullptr)); say("TOUCHE de la roue : %s", g_panel.free ? "peut etre gardee tenue" : "lecture du jeu introuvable, il faudra la tenir");
+    from(g_pad_state, "getPadState"); from(g_pad_kind, "getPadKind"); from(g_block_input, "blockGameInput");
+    say("MANETTE PlayStation : lectures de Vodka %s", sony::install(GetModuleHandleW(nullptr)) ? "suivies" : "introuvables");
+    say("MANETTE : lecture %s", g_pad_state ? "prete" : "absente de ce ViceHook");
+    from(icones::g_create, "createTexture"); from(icones::g_draw, "drawImage"); from(icones::g_preload, "preloadTextures"); from(icones::g_release, "releaseTexture");
+    if (!from(dessin::g_width, "getTextWidthFont")) dessin::g_width = text_width;
+    dessin::g_words = &g_table;
+    add(self, script);
+    return TRUE;
+}
+
+// Optional coordination with Under Cover Carry. No dependency at load time.
+extern "C" __declspec(dllexport) BOOL QmwPacesWheel() {
+    return g_ready && g_optionsRoue.stabiliser;
+}

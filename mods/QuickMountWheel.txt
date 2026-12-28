@@ -1,0 +1,1239 @@
+ARME D20C3144 AdB FRA
+E 3 565486D5
+P B94FA45A Treadbound Tactical
+P 6FB59127 Treadbound Compact
+P 7AB68482 Aftermath Tactical
+P 88822019 Alpha Defense Compact
+E 1 9592A4EF
+P 02B6274C Standard
+P 867AC650 Folding
+P F8ACF68E Aftermarket
+E 4 2DFE0234
+P 57890374 Brighthour Tactical
+P 6C462CEE Aftermath Tactical
+E 5 101FE2BE
+P BEFBA407 20-Round
+P 856D321E 10-Round
+P AB6499DC 30-Round
+E 2 8F2BFA46
+P FB5EE0D6 Flash Hider
+P E16A3BAB LAB Compensator
+P D33F9F56 Aftermath Muzzle Brake
+P FCDCF290 Deever Tech Muzzle Brake
+P 45CB688C Aftermath Suppressor
+P 37B0CC57 Deever Tech Suppressor
+E 0 B610AD61
+P B0AC5103 Stiff Tip Micro
+P A2BEB528 Flexor Micro
+P 54E99652 Brighthour Micro
+P 633032DF Convert Micro
+P 1686AEBF Stiff Tip Red Dot
+P 04280A02 Stiff Tip Ranger
+P E7ADD0FE Flexor Red Dot
+P 7B3D4A9F Convert Holo
+P 8CDDEDE0 Brighthour Holo
+P 725DF018 Flexor 2× Fixed Zoom
+P 1763698F Flexor 3× Fixed Zoom
+ARME D1882243 AdB M350
+E 3 D84DCC82
+P A3CBBD1F Treadbound Tactical
+P ED9250AB Treadbound Compact
+P 95B43716 Aftermath Tactical
+P 7E8508B8 Alpha Defense Compact
+E 4 C1E239D1
+P E24E4970 Brighthour Tactical
+P 94602D95 Aftermath Tactical
+E 5 5BF461BD
+P D24B3AA5 100-Round
+P 09F9D96C 200-Round
+E 2 23670BAE
+P C0BDD838 AdB Flash Hider
+P A109B554 Duke Flash Hider
+P 8F4411C9 LAB Compensator
+P C4697C13 Aftermath Muzzle Brake
+P 47ED8325 Deever Tech Muzzle Brake
+P 9633BD93 Aftermath Suppressor
+P 83F1190E Deever Tech Suppressor
+E 0 129E6131
+P C5170D1E Stiff Tip Red Dot
+P 37F7F2DA Stiff Tip Ranger
+P 096A15BF Flexor Red Dot
+P DA252D52 Convert Holo
+P C90B8B1F Brighthour Holo
+P 499F8C76 Stiff Tip Micro
+P B7DDE8F1 Flexor Micro
+P 7E74BEAD Brighthour Micro
+P 8C335A2A Convert Micro
+P 18ACBE3F Flexor 2× Fixed Zoom
+P 45F9B013 Flexor 3× Fixed Zoom
+ARME 78F78BAD AdB PD-90
+E 3 2B99CEE9
+P 52B9BAA4 Standard
+P 14F20FAC Aftermath Tactical
+P 1F342430 Alpha Defense Compact
+E 1 A57AA164
+P FB877597 Standard
+P 099C11C0 Aftermarket
+E 4 96782F63
+P 8A62B7E3 Brighthour Tactical
+P 64E96CF1 Aftermath Tactical
+E 5 6CB52305
+P FD54E5A5 30-Round
+P 907ACD59 40-Round
+E 2 11DF8310
+P 76C78D85 Flash Hider
+P 79AE92FF Muzzle Brake
+P F9AC5A7E Deever Tech Suppressor
+P 085E77E2 Aftermath Suppressor
+E 0 4B8C477A
+P 5AD9592B Stiff Tip Micro
+P 6C65FC44 Flexor Micro
+P F3024398 Brighthour Micro
+P 2744AC1C Convert Micro
+P 7245024F Stiff Tip Red Dot
+P 6FAE7D22 Flexor Red Dot
+P BD02787A Convert Holo
+P 23E84644 Brighthour Holo
+ARME A13BCF8E Assault Rifle (Story Version)
+E 3 0762CAE7
+P DAAE91F8 Treadbound Tactical
+P 246BA571 Treadbound Compact
+P BFB9DCEE Aftermath Tactical
+P E968304A Alpha Defense Compact
+E 1 07EF6CF5
+P 98AE8990 Standard
+P AA6E2D0F Folding
+E 4 4C3512CF
+P 83D521A5 Brighthour Tactical
+P B1157C25 Aftermath Tactical
+E 5 FF1A8F7C
+P 57FB9924 30-Round Metal
+P 6A573DDB 30-Round Polymer
+P 1A860E8D 40-Round Metal
+P 24782271 40-Round Polymer
+P F08BD2B2 20-Round Metal
+P 0E1F0E30 20-Round Polymer
+E 2 EB26E538
+P EA18E520 Flash Hider
+P DC56C99C Vom Feuer Muzzle Brake
+P B78CB290 LAB Compensator
+P 6EB1A0DB Aftermath Muzzle Brake
+P 64FE8D75 Deever Tech Muzzle Brake
+P E6F7AF55 Aftermath Suppressor
+P D1B184C9 Deever Tech Suppressor
+E 0 F208C2F0
+P 54A56563 Stiff Tip Micro
+P EF669AE7 Flexor Micro
+P 162DBE45 Brighthour Micro
+P 205952A4 Convert Micro
+P F019B910 Stiff Tip Red Dot
+P D4BD8258 Stiff Tip Ranger
+P 0B99700F Flexor Red Dot
+P A774730F Convert Holo
+P 910AC650 Brighthour Holo
+P C7D07A01 Flexor 2× Fixed Zoom
+P E421A649 Flexor 3× Fixed Zoom
+ARME 5EA6E528 BZI Vatra
+E 4 3C7F65B9
+P 257183AC Brighthour Tactical
+P 4324BF12 Aftermath Tactical
+E 4 C9D50F23
+P 8FF858A5 Brighthour Compact
+P A1BAFC2A Convert Compact
+P 04069870 Aftermath Tactical
+P 1AC7C5F2 Alpha Defense Compact
+P DDF4344B Treadbound Compact
+E 5 30CF1788
+P 242BE9F9 20-Round
+P 33572918 36-Round
+P 29FE1666 50-Round
+E 0 9ADAE7B0
+P BB392B7A Stiff Tip Micro
+P 0D7B4FFD Flexor Micro
+P F6E2CCBC Brighthour Micro
+P E4A12839 Convert Micro
+P D9BAC15C Stiff Tip Red Dot
+P 9CFB47DA Flexor Red Dot
+P 63052D27 Convert Holo
+P C703F56B Brighthour Holo
+ARME 3B209582 Deever Tech DSG
+E 3 943031FA
+P E7B0FB0A Treadbound Compact
+P 750E4D52 Aftermath Tactical
+P A844B3C6 Alpha Defense Compact
+P 998F165B Deever Tech Tactical
+P 65CA1937 Deever Tech Handstop
+E 4 20DC7C72
+P 04DEDF11 Brighthour Tactical
+P AEB232B5 Aftermath Tactical
+E 5 38D5CDEF
+P 545A541E 30-Round
+P 66CC463E 20-Round
+P CD01394C 40-Round
+E 2 64BE7F46
+P ACC192B1 Suppressor
+E 0 4F65D71B
+P 85E75ED4 Stiff Tip Micro
+P 05FBDEFF Flexor Micro
+P D915F0C2 Brighthour Micro
+P EEE71C64 Convert Micro
+P BAB3BC99 Stiff Tip Red Dot
+P D7287582 Flexor Red Dot
+P C231D23C Convert Holo
+P D109EFEC Brighthour Holo
+ARME 7115D13A Deever Tech GLR40
+E 3 20D21CDC
+P E03724F3 Aftermath Tactical
+P D5840F8D Alpha Defense Compact
+ARME 63701876 Duke 1922
+E 1 C2ECD281
+P A500EB8E Standard
+P E5C06049 Night Glow
+E 4 C81B0D17
+P 38F5754C Brighthour Compact
+P 134E29FE Convert Compact
+E 5 C5B5BC6F
+P 08AC41C7 8-Round
+P 6F27DDD5 10-Round
+P 2F68482C 15-Round
+E 2 F7503AE7
+P 4DC6B051 Thread Cap
+P AC896DD5 Fugazi Compensator
+P 7245794E Muzzle Brake
+P 40FA16B8 Duke Compensator
+P 91F589DF Deever Tech Suppressor
+P 68553697 Aftermath Suppressor
+E 0 E31B4727
+P 895DF602 Stiff Tip Micro
+P 79C256CF Flexor Micro
+P EB644A7B Brighthour Micro
+P 669A40E5 Convert Micro
+ARME 298D4E30 Duke 556
+E 3 57515B88
+P 9308FFA4 Treadbound Tactical
+P 1C371202 Treadbound Compact
+P 53F74B88 Aftermath Tactical
+P 82A128DB Alpha Defense Compact
+E 1 0B2C9AD2
+P 87B76FAD Standard
+P E33D26B3 Aftermarket
+P D102823E Folding
+E 4 908FD4AE
+P 77D431B1 Brighthour Tactical
+P 8D265C55 Aftermath Tactical
+E 5 DFC84584
+P 2B2BF784 30-Round Metal
+P 4FE8C0F5 30-Round Polymer
+P E353389D 40-Round Metal
+P D5149C20 40-Round Polymer
+P 58E0FEDB 20-Round Metal
+P 468E5A36 20-Round Polymer
+E 2 9D37D1A6
+P 9BA8A4F5 Flash Hider
+P 89FA0198 LAB Compensator
+P C0256DEE Aftermath Muzzle Brake
+P D87C9E58 Deever Tech Muzzle Brake
+P F70AEB6B Aftermath Suppressor
+P DCC9B6E9 Deever Tech Suppressor
+E 0 A801CF6D
+P 7D4DEF8C Stiff Tip Micro
+P FB226B37 Flexor Micro
+P DA9C96B2 Brighthour Micro
+P 43FA6974 Convert Micro
+P BAC978DE Stiff Tip Red Dot
+P 8D379DBB Stiff Tip Ranger
+P D05623F7 Flexor Red Dot
+P 799A1CB0 Convert Holo
+P E3D4F124 Brighthour Holo
+P C46E2FAE Flexor 2× Fixed Zoom
+P CEFBB8B9 Flexor 3× Fixed Zoom
+ARME 63900E61 Duke Mustang .357
+E 1 42FF17F1
+P 6F9BD0BC Standard
+P 7BD095F6 Night Glow
+E 0 DE429D2D
+P B0AC74F1 Stiff Tip Micro
+P 7E669066 Flexor Micro
+P 33ABBB3F Brighthour Micro
+P 055ADE9A Convert Micro
+ARME F6F083A9 Fairview FF-50
+E 3 9A37E24F
+P F268089D Treadbound Tactical
+P 20A7651B Treadbound Compact
+P 9E322129 Aftermath Tactical
+P FCC1DE4F Alpha Defense Compact
+E 2 F169C2C6
+P 449BB9D2 Flash Hider
+P 565D5D55 Muzzle Brake
+P 5AF60ACD Suppressor
+E 0 7DEBEF7D
+P 1129278F Aftermath 3-9× Variable Zoom
+P 517353FC Convert 4-12× Variable Zoom
+ARME 2F824957 Fairview FF-SR
+E 3 1BD14ADC
+P 166FBA7B Treadbound Tactical
+P C89D9ED4 Treadbound Compact
+P 4B70CABC Aftermath Tactical
+P 79BD2758 Alpha Defense Compact
+E 2 100CB60C
+P 41559EC9 Flash Hider
+P C434F4E4 Suppressor
+E 0 56270167
+P FA933EE2 Convert 4-12× Variable Zoom
+P DC1E3E4B Aftermath 3-9× Variable Zoom
+E 0 D8985C8C
+ARME 29EB8AE0 Fairview Kalinga .50
+E 1 C2CE5BCB
+P 896CEA4D Standard
+P 03BEC53F Aftermarket
+E 4 73103FB5
+P 2A0726BC Brighthour Compact
+P F7BA4217 Convert Compact
+E 5 59BEEB31
+P 2C987931 7-Round
+P BC5BAAD3 10-Round
+E 0 ACF86385
+P 4F279F29 Stiff Tip Micro
+P 5D6D3BB4 Flexor Micro
+P 926A6E30 Brighthour Micro
+P 68959A87 Convert Micro
+ARME 73C0E6BD Fortune & Son Gorse 425
+E 3 5B2F1205
+P 7CD2468C Treadbound Tactical
+P AE90AA08 Treadbound Compact
+P 20595BA2 Aftermath Tactical
+P 3216FF1D Alpha Defense Compact
+E 1 7BED779F
+P C0C11257 Standard
+P 7E6C9BA8 Night Glow
+E 4 91D5115B
+P 3331A592 Brighthour Tactical
+P 9C49F7C1 Aftermath Tactical
+E 2 F52CD30E
+P 13E3192F Modified Choke
+P EAAFF938 Suppressor
+E 0 126441A5
+P 221ECE68 Stiff Tip Micro
+P 2EFD6825 Flexor Micro
+P 866B8B8C Brighthour Micro
+P 7859EF69 Convert Micro
+P C4945EFB Stiff Tip Red Dot
+P 87BF6552 Flexor Red Dot
+P 45E3C0DC Convert Holo
+P 2086F623 Brighthour Holo
+ARME 13A8DC79 Fortune & Son Laird 350
+E 2 3272EEDB
+P EEAD0309 Aftermath Suppressor
+P 246E6E8B Deever Tech Suppressor
+E 0 1360B058
+P C9A22553 Aftermath 3-9× Variable Zoom
+P 77B7FB86 Convert 4-12× Variable Zoom
+ARME F238661C Fortune & Son Moreland 850
+E 3 5B2F1205
+P 7CD2468C Treadbound Tactical
+P AE90AA08 Treadbound Compact
+P 20595BA2 Aftermath Tactical
+P 3216FF1D Alpha Defense Compact
+E 1 7BED779F
+P C0C11257 Standard
+P 7E6C9BA8 Night Glow
+E 4 91D5115B
+P 3331A592 Brighthour Tactical
+P 9C49F7C1 Aftermath Tactical
+E 5 13B596CF
+P 07CA98B8 5-Round
+P 3187151C 8-Round
+P 64C8511F 10-Round
+E 2 F52CD30E
+P 13E3192F Modified Choke
+P EAAFF938 Suppressor
+E 0 126441A5
+P 221ECE68 Stiff Tip Micro
+P 2EFD6825 Flexor Micro
+P 866B8B8C Brighthour Micro
+P 7859EF69 Convert Micro
+P C4945EFB Stiff Tip Red Dot
+P 87BF6552 Flexor Red Dot
+P 45E3C0DC Convert Holo
+P 2086F623 Brighthour Holo
+ARME 2E40179C Girardi AZ1200
+E 3 64F33302
+E 1 08666F6B
+P 133F2640 Standard
+P 150E12CB Night Glow
+E 4 32ABEC53
+P 0FC225CC Brighthour Tactical
+P 39FB7A3E Aftermath Tactical
+E 2 7A03BC8C
+P 433E203A Modified Choke
+P 153ADEB3 Suppressor
+E 0 1CBB0A19
+P 48C419AE Stiff Tip Micro
+P 5D09423C Flexor Micro
+P 1164DE7A Brighthour Micro
+P 1F2C7A09 Convert Micro
+P F414BF6D Stiff Tip Red Dot
+P 4660E404 Flexor Red Dot
+P 5B2282C2 Convert Holo
+P 7168AF4E Brighthour Holo
+ARME B46F4EFE Girardi ES18
+E 1 FCD39FE0
+P 629F205A Standard
+P D9E83DC4 Aftermarket
+E 5 155872EB
+P 3C7FCAB1 15-Round
+P 94A6BC7F 20-Round
+P 5F5BC59F 30-Round
+E 2 386173CC
+P A95914E4 Thread Cap
+P B7F4B227 Fugazi Compensator
+P AA86174A Muzzle Brake
+P 9377E92E Girardi Compensator
+P 42B2465F Deever Tech Suppressor
+P 50C0E27C Aftermath Suppressor
+E 0 7E6AC7CC
+P 78DCC30C Stiff Tip Micro
+P 8DB9ECC6 Flexor Micro
+P A4226C5F Brighthour Micro
+P 92DBC9D2 Convert Micro
+ARME 362C337E Girardi ES9
+E 1 FCD39FE0
+P 629F205A Standard
+P D9E83DC4 Aftermarket
+E 4 669AEEEE
+P 01F12461 Brighthour Compact
+P 1032C0E4 Convert Compact
+E 5 155872EB
+P 3C7FCAB1 15-Round
+P 94A6BC7F 20-Round
+P 5F5BC59F 30-Round
+E 2 386173CC
+P A95914E4 Thread Cap
+P B7F4B227 Fugazi Compensator
+P AA86174A Muzzle Brake
+P 9377E92E Girardi Compensator
+P 42B2465F Deever Tech Suppressor
+P 50C0E27C Aftermath Suppressor
+E 0 7E6AC7CC
+P 78DCC30C Stiff Tip Micro
+P 8DB9ECC6 Flexor Micro
+P A4226C5F Brighthour Micro
+P 92DBC9D2 Convert Micro
+ARME A4C51AAE Girardi Super400
+E 3 5FE04E87
+P FD8AAE9B Treadbound Tactical
+P 068AC0CF Treadbound Compact
+P 807D0A04 Aftermath Tactical
+P EBE3E0D0 Alpha Defense Compact
+E 4 BA065FBC
+P 2B787839 Brighthour Tactical
+P 3D091B62 Aftermath Tactical
+E 2 CC7F06B8
+P 6804493C Modified Choke
+P 44FB9C6F Suppressor
+E 0 D76422F8
+P E2FF7975 Stiff Tip Micro
+P B3B79AE6 Flexor Micro
+P 575FFEE9 Brighthour Micro
+P 691A225D Convert Micro
+P A2F43154 Stiff Tip Red Dot
+P C64FF80B Flexor Red Dot
+P 68159061 Convert Holo
+P 79AB338C Brighthour Holo
+ARME 218CBD7D Girardi Verro
+E 3 64F33302
+E 1 08666F6B
+P 133F2640 Standard
+P 150E12CB Night Glow
+E 4 32ABEC53
+P 0FC225CC Brighthour Tactical
+P 39FB7A3E Aftermath Tactical
+E 2 7A03BC8C
+P 433E203A Modified Choke
+P 153ADEB3 Suppressor
+E 0 1CBB0A19
+P 48C419AE Stiff Tip Micro
+P 5D09423C Flexor Micro
+P 1164DE7A Brighthour Micro
+P 1F2C7A09 Convert Micro
+P F414BF6D Stiff Tip Red Dot
+P 4660E404 Flexor Red Dot
+P 5B2282C2 Convert Holo
+P 7168AF4E Brighthour Holo
+ARME 8A47693C Goodwin Comshot 12
+E 4 6269CE3F
+P 1246F617 Brighthour Tactical
+P 395FC448 Aftermath Tactical
+E 2 86540947
+P 8FF7A1F3 Modified Choke
+P 402D509C Suppressor
+E 0 1FD7EFE6
+P 6284A2E1 Stiff Tip Micro
+P 509A7F05 Flexor Micro
+P C68531B3 Brighthour Micro
+P BBBB1C1F Convert Micro
+P C0C350A4 Stiff Tip Red Dot
+P EE582BCD Flexor Red Dot
+P EB51E1F7 Convert Holo
+P E234CFBD Brighthour Holo
+ARME F2FB85F4 Goodwin LMG 6
+E 3 5BEA2223
+P 95E830F0 Treadbound Tactical
+P B40E6D3C Treadbound Compact
+P 64F77195 Aftermath Tactical
+P 3A331C01 Alpha Defense Compact
+E 4 FC5EEACA
+P 68C8A6A0 Brighthour Tactical
+P 820BD926 Aftermath Tactical
+E 2 40844537
+P 7F096F90 Goodwin Flash Hider
+P D9E8A024 Duke Flash Hider
+P 26E83A1E LAB Compensator
+P FD93E77A Aftermath Muzzle Brake
+P 4239F0C1 Deever Tech Muzzle Brake
+P 00E351C7 Aftermath Suppressor
+P 133CF67A Deever Tech Suppressor
+E 0 52816AA4
+P EAADC212 Flexor 2× Fixed Zoom
+P C7489E2B Stiff Tip Red Dot
+P 8D5EAA54 Stiff Tip Ranger
+P 9C7FC896 Flexor Red Dot
+P 9638EAB0 Stiff Tip Micro
+P 8EFA1EB4 Brighthour Micro
+P 7CA879D1 Convert Micro
+P 87D64DEB Flexor Micro
+P 0E64BAEC Convert Holo
+P E122606C Brighthour Holo
+P AC971C8D Flexor 3× Fixed Zoom
+ARME B0942FB7 Hawk & Little .38
+E 1 E95FF760
+P 98063D05 Standard
+P 5D8CBB9C Aftermarket
+E 0 1A288661
+P 977DDC41 Stiff Tip Micro
+P C1C930D7 Flexor Micro
+P 12D2EDE0 Brighthour Micro
+P 3899B971 Convert Micro
+ARME E685E32F Hawk & Little Mediator
+E 3 11B0C37F
+P B4812AE8 Treadbound Tactical
+P A6728ECB Treadbound Compact
+P 9FD9A601 Aftermath Tactical
+P AF6C4526 Alpha Defense Compact
+E 4 B7F4F6F4
+P 549A5DD8 Brighthour Compact
+P 04F63E8D Convert Compact
+P 403651DC Brighthour Tactical
+P 309CB2A9 Aftermath Tactical
+E 5 BB4493FA
+P F51C614F 17-Round
+P D600518E 24-Round
+P 02D02F85 33-Round
+E 2 39016E3E
+P A563F4ED Thread Cap
+P B157AA81 Flash Hider
+P 9CA5811D LAB Compensator
+P D0D6E977 Aftermath Muzzle Brake
+P BF98C6FB Deever Tech Muzzle Brake
+P 7718131B Deever Tech Suppressor
+P D4E0CEAB Aftermath Suppressor
+E 0 F51853B1
+P 456E08DB Stiff Tip Micro
+P 98442E86 Flexor Micro
+P E29493A0 Brighthour Micro
+P 0FACEDD0 Convert Micro
+P FBAD0F34 Stiff Tip Red Dot
+P 663CE452 Stiff Tip Ranger
+P 5723461F Flexor Red Dot
+P 914C31DC Convert Holo
+P A31BD57B Brighthour Holo
+P FDFF618B Flexor 2× Fixed Zoom
+P 4A914336 Flexor 3× Fixed Zoom
+P 04FB457E Aftermath 3-9× Variable Zoom
+ARME 1CDD313E Hillinger Heathen
+E 3 5F7B9511
+P 7E1DBE09 Treadbound Tactical
+P 8C775ABC Treadbound Compact
+P 88829F8D Aftermath Tactical
+P 712A70D9 Alpha Defense Compact
+E 4 C51809BB
+P 5EDC310E Brighthour Tactical
+P 6929C5A9 Aftermath Tactical
+E 5 DBD3CA8F
+P 3AF0DCB8 30-Round Metal
+P 858771E4 30-Round Polymer
+P 06B773C3 40-Round Metal
+P 98901776 40-Round Polymer
+P 92526567 20-Round Metal
+P 841B48F9 20-Round Polymer
+E 2 480546E9
+P 70092165 Hillinger Flash Hider
+P E5884DEA Duke Flash Hider
+P 12D2287D LAB Compensator
+P 010404E1 Aftermath Muzzle Brake
+P 30256323 Deever Tech Muzzle Brake
+P 23EA9F82 Aftermath Suppressor
+P 31C13B2F Deever Tech Suppressor
+E 0 1CE22F73
+P 2C0F0689 Stiff Tip Micro
+P 56B95BDD Flexor Micro
+P 63CFF8D5 Brighthour Micro
+P 5190D457 Convert Micro
+P F63E76D3 Stiff Tip Red Dot
+P E821DA9A Stiff Tip Ranger
+P 7DC805E8 Flexor Red Dot
+P E7574F43 Convert Holo
+P A822D0DB Brighthour Holo
+P 88D2D81B Flexor 2× Fixed Zoom
+P 61141D6E Flexor 3× Fixed Zoom
+ARME ACBF3E81 Hillinger M306
+E 5 E1A080E9
+P 23BE111D 20-Round
+P 12F8EFAB 10-Round
+P 00AD4B14 30-Round
+E 2 14E01E0C
+P E060BE6E Hillinger Flash Hider
+P CE9C1AE5 Duke Flash Hider
+P E1D54157 LAB Compensator
+P 17FAADA1 Aftermath Muzzle Brake
+P 0548083C Deever Tech Muzzle Brake
+P 047BB728 Aftermath Suppressor
+P 0F16CC5E Deever Tech Suppressor
+E 0 0C099F66
+P EAF1F643 Stiff Tip Micro
+P D415C88B Flexor Micro
+P E6CC2AA6 Brighthour Micro
+P B87F4E0D Convert Micro
+P 916FAD3A Stiff Tip Red Dot
+P 36C5F7E8 Stiff Tip Ranger
+P 00078A6C Flexor Red Dot
+P 73C8C3F9 Convert Holo
+P 68DDAE1F Brighthour Holo
+P AC021A7D Flexor 2× Fixed Zoom
+P D51E03B0 Flexor 3× Fixed Zoom
+P F37E5781 Aftermath 3-9× Variable Zoom
+ARME CF339C0D Hillinger M306 TMR
+E 3 C3689853
+P 1735499B Treadbound Tactical
+P DE06D73F Treadbound Compact
+P 224ADFE6 Aftermath Tactical
+P D00FBB71 Alpha Defense Compact
+E 4 E83ED135
+P 3CD7654B Brighthour Tactical
+P D8219BCD Aftermath Tactical
+E 5 E1A080E9
+P 23BE111D 20-Round
+P 12F8EFAB 10-Round
+P 00AD4B14 30-Round
+E 2 14E01E0C
+P E060BE6E Hillinger Flash Hider
+P CE9C1AE5 Duke Flash Hider
+P E1D54157 LAB Compensator
+P 17FAADA1 Aftermath Muzzle Brake
+P 0548083C Deever Tech Muzzle Brake
+P 047BB728 Aftermath Suppressor
+P 0F16CC5E Deever Tech Suppressor
+E 0 0C099F66
+P EAF1F643 Stiff Tip Micro
+P D415C88B Flexor Micro
+P E6CC2AA6 Brighthour Micro
+P B87F4E0D Convert Micro
+P 916FAD3A Stiff Tip Red Dot
+P 36C5F7E8 Stiff Tip Ranger
+P 00078A6C Flexor Red Dot
+P 73C8C3F9 Convert Holo
+P 68DDAE1F Brighthour Holo
+P AC021A7D Flexor 2× Fixed Zoom
+P D51E03B0 Flexor 3× Fixed Zoom
+P F37E5781 Aftermath 3-9× Variable Zoom
+ARME 5875B5DC Klose K17
+E 1 A22589B9
+P 3BFF743D Standard
+P DAB26DD0 Night Glow
+E 4 2BED60DF
+P 7FDAFDBC Brighthour Compact
+P 8D899919 Convert Compact
+E 5 D1A2BAF4
+P 82896332 17-Round
+P C341B5D9 20-Round
+P 14A423CE 24-Round
+P 8E1FB9A2 33-Round
+E 2 548C62F1
+P FA359386 Thread Cap
+P 185FCFDA Fugazi Compensator
+P DE1ADB51 Muzzle Brake
+P E8E1F0DF Klose Compensator
+P A789560F Deever Tech Suppressor
+P 4CDD20B8 Aftermath Suppressor
+E 0 1D0EFF0C
+P 4D521C5E Stiff Tip Micro
+P 00F483A4 Flexor Micro
+P 51E8FD87 Brighthour Micro
+P 3FB2591A Convert Micro
+ARME 58A6DAA2 Klose K17 MCD
+E 1 A22589B9
+P 3BFF743D Standard
+P DAB26DD0 Night Glow
+E 4 2BED60DF
+P 7FDAFDBC Brighthour Compact
+P 8D899919 Convert Compact
+E 5 B5BAC46E
+P 14A423CE 24-Round
+P 8E1FB9A2 33-Round
+P 7E5E1A1F 40-Round
+E 2 548C62F1
+P FA359386 Thread Cap
+P 185FCFDA Fugazi Compensator
+P DE1ADB51 Muzzle Brake
+P E8E1F0DF Klose Compensator
+P A789560F Deever Tech Suppressor
+P 4CDD20B8 Aftermath Suppressor
+E 0 1D0EFF0C
+P 4D521C5E Stiff Tip Micro
+P 00F483A4 Flexor Micro
+P 51E8FD87 Brighthour Micro
+P 3FB2591A Convert Micro
+ARME 01B42DD9 Kozlov Hind
+E 5 A06E8236
+P D34CB9CA 30-Round Metal
+P 8C30AB93 30-Round Polymer
+P 9B29FE0B 40-Round Metal
+P 5376EE76 40-Round Polymer
+P D10E1B60 20-Round Metal
+P 7F9C1EE8 10-Round Metal
+E 2 A0FF9C8C
+P FDA206A2 Flash Hider
+P 2BDCE317 LAB Compensator
+P 224DCFF9 Aftermath Muzzle Brake
+P C460141B Deever Tech Muzzle Brake
+P BF1579AD Aftermath Suppressor
+P AF9EDAC0 Deever Tech Suppressor
+E 0 5D7CE839
+P D91FD546 Stiff Tip Micro
+P E76971D9 Flexor Micro
+P 6D9B07DD Brighthour Micro
+P 9B60E368 Convert Micro
+P EBB3A3BE Stiff Tip Red Dot
+P DD660723 Stiff Tip Ranger
+P CEE0EA19 Flexor Red Dot
+P 06F68DE5 Convert Holo
+P 18C1B17B Brighthour Holo
+P 9D4BE927 Flexor 2× Fixed Zoom
+P D08776A7 Flexor 3× Fixed Zoom
+ARME 62315124 Kozlov KVGA-12
+E 3 89F4038B
+P CCB5C7C8 Treadbound Tactical
+P DC62E722 Treadbound Compact
+P 441BE010 Aftermath Tactical
+P C386DEEC Alpha Defense Compact
+E 1 97AEF7D1
+P A082F909 Standard
+P 32F39DEC Aftermarket
+E 4 291954C4
+P 91DFFC24 Brighthour Tactical
+P 201D98A1 Aftermath Tactical
+E 5 3A0220BC
+P 1FA0DF46 8-Round
+P 0E4E3CA1 12-Round
+E 2 23B49915
+P D2E3FFEC Standard Choke
+P 634D20C0 Muzzle Brake
+P D0517E67 Suppressor
+E 0 97E4AA6B
+P 568DE695 Stiff Tip Micro
+P E9D40D23 Flexor Micro
+P 520B7BAF Brighthour Micro
+P E749A62D Convert Micro
+P D0653D95 Stiff Tip Red Dot
+P 608F5DE7 Flexor Red Dot
+P CB806816 Convert Holo
+P 4A4B65AE Brighthour Holo
+ARME 5DD5E66D Kozlov KZ-59
+E 3 B48F3761
+P 8AF15AEE Treadbound Tactical
+P 45634FD3 Treadbound Compact
+P 6EE41779 Aftermath Tactical
+P 30E39B81 Alpha Defense Compact
+E 1 2015FC8A
+P A3C8248D Standard
+P 6FC18602 Aftermarket
+P E3CC556F Tactical
+E 4 9356FDC3
+P C5495D25 Brighthour Tactical
+P EECAB033 Aftermath Tactical
+E 5 A06E8236
+P D34CB9CA 30-Round Metal
+P 8C30AB93 30-Round Polymer
+P 9B29FE0B 40-Round Metal
+P 5376EE76 40-Round Polymer
+P D10E1B60 20-Round Metal
+P 7F9C1EE8 10-Round Metal
+E 2 39ADFA62
+P 68F95D4F Flash Hider
+P 173639CA Kozlov Muzzle Brake
+P 2BDCE317 LAB Compensator
+P 224DCFF9 Aftermath Muzzle Brake
+P C460141B Deever Tech Muzzle Brake
+P BF1579AD Aftermath Suppressor
+P AF9EDAC0 Deever Tech Suppressor
+E 0 5D7CE839
+P D91FD546 Stiff Tip Micro
+P E76971D9 Flexor Micro
+P 6D9B07DD Brighthour Micro
+P 9B60E368 Convert Micro
+P EBB3A3BE Stiff Tip Red Dot
+P DD660723 Stiff Tip Ranger
+P CEE0EA19 Flexor Red Dot
+P 06F68DE5 Convert Holo
+P 18C1B17B Brighthour Holo
+P 9D4BE927 Flexor 2× Fixed Zoom
+P D08776A7 Flexor 3× Fixed Zoom
+ARME 6EE185AC Mason & Keen Longshot
+E 1 A8CEF847
+P 3B9E8AEE Standard
+P 77250ECF Night Glow
+E 2 944F088F
+P 74664FD4 Modified Choke
+P C7EAA549 Suppressor
+E 0 1AC39994
+P C5EDD58D Stiff Tip Micro
+P B71337D8 Flexor Micro
+P A9DACC64 Brighthour Micro
+P B41CE0E8 Convert Micro
+P B932301A Stiff Tip Red Dot
+P 97B06D17 Flexor Red Dot
+P 626E17A2 Convert Holo
+P 9020F307 Brighthour Holo
+ARME DD26FA33 Mason & Keen Shortstraw
+E 0 1AC39994
+P C5EDD58D Stiff Tip Micro
+P B71337D8 Flexor Micro
+P A9DACC64 Brighthour Micro
+P B41CE0E8 Convert Micro
+P B932301A Stiff Tip Red Dot
+P 97B06D17 Flexor Red Dot
+P 626E17A2 Convert Holo
+P 9020F307 Brighthour Holo
+ARME 7F0243FE Pistol (Story Version)
+E 1 C2CE5BCB
+P 896CEA4D Standard
+P 03BEC53F Aftermarket
+E 4 73103FB5
+P 2A0726BC Brighthour Compact
+P F7BA4217 Convert Compact
+E 5 59BEEB31
+P 2C987931 7-Round
+P BC5BAAD3 10-Round
+E 0 ACF86385
+P 4F279F29 Stiff Tip Micro
+P 5D6D3BB4 Flexor Micro
+P 926A6E30 Brighthour Micro
+P 68959A87 Convert Micro
+ARME 9FCAD864 Schlamm DRX
+E 1 835411AC
+P 4B27E3B3 Standard
+P 5C76B3AD Night Glow
+E 4 B4E331E4
+P E9B02634 Brighthour Compact
+P D87983C7 Convert Compact
+E 5 567AB941
+P 54B980CF 17-Round
+P 5C94611C 19-Round
+P D1E4AFC3 21-Round
+E 2 CD6D48B3
+P 732A8F72 Thread Cap
+P BCE722EE Fugazi Compensator
+P CE7CC619 Muzzle Brake
+P 4A8B0948 Schlamm Compensator
+P 2CFFE32A Deever Tech Suppressor
+P BD2C032C Aftermath Suppressor
+E 0 FFA045CD
+P 2A496CE7 Stiff Tip Micro
+P B88E0972 Flexor Micro
+P C18F7831 Brighthour Micro
+P 7BD36CBA Convert Micro
+ARME 42A2194A Schlamm DW-9
+E 3 0D6177DA
+P 4194B149 Treadbound Tactical
+P 4E07CA2F Treadbound Compact
+P 114BDF5F Aftermath Tactical
+P 1F847BD0 Alpha Defense Compact
+E 4 1BFC5D88
+P D2943D8A Brighthour Tactical
+P E06ED93F Aftermath Tactical
+E 5 361267D8
+P 714B5153 30-Round
+P A0D56963 20-Round
+P F85866C0 40-Round
+E 0 9858187F
+P C392CCED Stiff Tip Micro
+P 76863305 Flexor Micro
+P BEF9001E Brighthour Micro
+P F0C0E3AD Convert Micro
+P EE8220AD Stiff Tip Red Dot
+P 0C13DBD0 Flexor Red Dot
+P 0A128596 Convert Holo
+P 8F2F8FAE Brighthour Holo
+ARME A96D4140 Scorpio Akulus
+E 1 8504D67A
+P 464AC00A Standard
+P 5DB7DDD0 Night Glow
+E 2 CB84BCB7
+P 52EF805E Scorpio Muzzle Brake
+E 0 F41937A8
+P 3E8E8C0C Stiff Tip Micro
+P 2FC5EE7B Flexor Micro
+P CB378A7C Brighthour Micro
+P DD622ED1 Convert Micro
+ARME A0F6D6A7 Scorpio Nipper .38
+E 1 9649F2DF
+P 2D2BE48E Standard
+P 8D410361 Night Glow
+E 5 8A374CC4
+P FA32DEC2 8-Round
+P D65EEC71 15-Round
+E 2 13588BF1
+P 80D5437C Thread Cap
+P CBAAD926 Compensator
+P BDE03D91 Muzzle Brake
+P FAC599CF Deever Tech Suppressor
+P 510E465F Aftermath Suppressor
+E 0 72B78039
+P B652EDC8 Stiff Tip Micro
+P 801F8162 Flexor Micro
+P 37290385 Brighthour Micro
+P 4802A538 Convert Micro
+ARME E33BF980 Shotgun (Story Version)
+E 4 6269CE3F
+P 1246F617 Brighthour Tactical
+P 395FC448 Aftermath Tactical
+E 2 86540947
+P 8FF7A1F3 Modified Choke
+P 402D509C Suppressor
+E 0 1FD7EFE6
+P 6284A2E1 Stiff Tip Micro
+P 509A7F05 Flexor Micro
+P C68531B3 Brighthour Micro
+P BBBB1C1F Convert Micro
+P C0C350A4 Stiff Tip Red Dot
+P EE582BCD Flexor Red Dot
+P EB51E1F7 Convert Holo
+P E234CFBD Brighthour Holo
+ARME 3A7F4DE1 Shrewsbury Drifter
+E 1 F9B1712A
+P 45D2DDA5 Standard
+P 6CA6EF41 Night Glow
+E 2 8A4B2EAB
+P A360CDC3 Modified Choke
+E 0 FE733DBC
+P F4CB297C Stiff Tip Micro
+P 067CCCDF Flexor Micro
+P F65CA880 Brighthour Micro
+P E39A82FC Convert Micro
+P 20905EE8 Stiff Tip Red Dot
+P 4E333AA1 Flexor Red Dot
+P 532474F4 Convert Holo
+P 78E74079 Brighthour Holo
+ARME F6A49C8C Shrewsbury Hobo
+E 0 FE733DBC
+P F4CB297C Stiff Tip Micro
+P 067CCCDF Flexor Micro
+P F65CA880 Brighthour Micro
+P E39A82FC Convert Micro
+P 20905EE8 Stiff Tip Red Dot
+P 4E333AA1 Flexor Red Dot
+P 532474F4 Convert Holo
+P 78E74079 Brighthour Holo
+ARME 3DB03763 Shrewsbury SM-69
+E 5 508DDB81
+P 5DBF1DB8 5-Round Internal
+P A18BC3B1 5-Round External
+E 2 A2738E95
+P CE1A61FF Muzzle Brake
+P 5CAB5062 Suppressor
+E 0 B15A34AD
+P DFB3D1E8 Aftermath 3-9× Variable Zoom
+P 022E369B Convert 4-12× Variable Zoom
+ARME C4E9D4ED Shrewsbury SMS-01
+E 5 1C2A61E1
+P 76E95185 10-Round External
+P A18BC3B1 5-Round External
+E 2 A2738E95
+P CE1A61FF Muzzle Brake
+P 5CAB5062 Suppressor
+E 0 B15A34AD
+P DFB3D1E8 Aftermath 3-9× Variable Zoom
+P 022E369B Convert 4-12× Variable Zoom
+ARME B371B958 Vom Feuer VF-G1
+E 3 0762CAE7
+P DAAE91F8 Treadbound Tactical
+P 246BA571 Treadbound Compact
+P BFB9DCEE Aftermath Tactical
+P E968304A Alpha Defense Compact
+E 1 07EF6CF5
+P 98AE8990 Standard
+P AA6E2D0F Folding
+E 4 4C3512CF
+P 83D521A5 Brighthour Tactical
+P B1157C25 Aftermath Tactical
+E 5 FF1A8F7C
+P 57FB9924 30-Round Metal
+P 6A573DDB 30-Round Polymer
+P 1A860E8D 40-Round Metal
+P 24782271 40-Round Polymer
+P F08BD2B2 20-Round Metal
+P 0E1F0E30 20-Round Polymer
+E 2 EB26E538
+P EA18E520 Flash Hider
+P DC56C99C Vom Feuer Muzzle Brake
+P B78CB290 LAB Compensator
+P 6EB1A0DB Aftermath Muzzle Brake
+P 64FE8D75 Deever Tech Muzzle Brake
+P E6F7AF55 Aftermath Suppressor
+P D1B184C9 Deever Tech Suppressor
+E 0 F208C2F0
+P 54A56563 Stiff Tip Micro
+P EF669AE7 Flexor Micro
+P 162DBE45 Brighthour Micro
+P 205952A4 Convert Micro
+P F019B910 Stiff Tip Red Dot
+P D4BD8258 Stiff Tip Ranger
+P 0B99700F Flexor Red Dot
+P A774730F Convert Holo
+P 910AC650 Brighthour Holo
+P C7D07A01 Flexor 2× Fixed Zoom
+P E421A649 Flexor 3× Fixed Zoom
+ARME 9B877501 Vom Feuer VF5
+E 3 3BF0F8D3
+P F3A382F8 Treadbound Tactical
+P 6A8AF0CD Treadbound Compact
+P DEC7852C Aftermath Tactical
+P 16C7752B Alpha Defense Compact
+E 4 A13895F5
+P D28899AB Brighthour Tactical
+P 9C85ADA2 Aftermath Tactical
+E 5 9ED73A92
+P FA3C2134 30-Round
+P F111BDC7 40-Round
+P AAAA9AF9 15-Round
+E 2 B77890EE
+P EE1562E6 Deever Tech Suppressor
+P E08CC7D5 Aftermath Suppressor
+E 0 FF43F038
+P 43ADD3E3 Stiff Tip Micro
+P E67F1983 Flexor Micro
+P E50A1916 Brighthour Micro
+P F434376A Convert Micro
+P 7DCDE75B Stiff Tip Red Dot
+P 5ED6296C Flexor Red Dot
+P 7579A82D Convert Holo
+P 6372841F Brighthour Holo
+ARME EDDA1BF8 Vom Feuer VF5C
+E 3 351DA01B
+P 6A8AF0CD Treadbound Compact
+P DEC7852C Aftermath Tactical
+P 16C7752B Alpha Defense Compact
+E 4 A13895F5
+P D28899AB Brighthour Tactical
+P 9C85ADA2 Aftermath Tactical
+E 5 9ED73A92
+P FA3C2134 30-Round
+P F111BDC7 40-Round
+P AAAA9AF9 15-Round
+E 2 B77890EE
+P EE1562E6 Deever Tech Suppressor
+P E08CC7D5 Aftermath Suppressor
+E 0 FF43F038
+P 43ADD3E3 Stiff Tip Micro
+P E67F1983 Flexor Micro
+P E50A1916 Brighthour Micro
+P F434376A Convert Micro
+P 7DCDE75B Stiff Tip Red Dot
+P 5ED6296C Flexor Red Dot
+P 7579A82D Convert Holo
+P 6372841F Brighthour Holo
+ARME 241C85A2 Wortham W-10
+E 4 0F1FD519
+P 2DB2BC78 Brighthour Compact
+P 1CC91AA5 Convert Compact
+P EC6A13AD Aftermath Tactical
+P 6278FFB9 Alpha Defense Compact
+E 5 453E6ECD
+P 136B939B 20-Round
+P E38DD338 36-Round
+P 3D6BDF66 50-Round
+E 2 0AB2AC21
+P B6C0D3D7 Deever Tech Suppressor
+P ABE5BE21 Aftermath Suppressor
+E 0 6D9CD683
+P C883EE49 Stiff Tip Micro
+P 8A5871F3 Flexor Micro
+P 34961F54 Brighthour Micro
+P 42B7BB97 Convert Micro
+ARME 77080F3E Wortham W-14
+E 4 3E282F21
+P 7E2B4F59 Brighthour Compact
+P C3795A00 Convert Compact
+E 5 72981EDB
+P 8897B326 20-Round
+P 5D33F29B 10-Round
+P 4BF050AF 30-Round
+E 2 25FAD758
+P D083DFC2 Wortham Flash Hider
+P F8E5E5D8 Duke Flash Hider
+P CA27885C LAB Compensator
+P DB8B2B23 Aftermath Muzzle Brake
+P A2FC40EA Deever Tech Muzzle Brake
+P D9554CCD Deever Tech Suppressor
+P E781E926 Aftermath Suppressor
+E 0 F5A8EB05
+P F84AAC64 Stiff Tip Micro
+P DDDB7786 Flexor Micro
+P 01E09218 Brighthour Micro
+P BBAD85B3 Convert Micro
+P 41671A99 Stiff Tip Red Dot
+P 533BBE42 Stiff Tip Ranger
+P D4CFC164 Flexor Red Dot
+P D143E0A1 Convert Holo
+P 61D60133 Brighthour Holo
+P 6FB2A4F7 Flexor 2× Fixed Zoom
+P 14838762 Flexor 3× Fixed Zoom
+P 7AF81535 Aftermath 3-9× Variable Zoom
+ARME 5694B416 Wortham W-22
+E 5 373E2346
+P C012F70D 15-Round
+P 51EA1AB9 25-Round
+E 2 21E24A4D
+P 4038C079 Deever Tech Suppressor
+P 2E809D09 Aftermath Suppressor
+E 0 8F05E50D
+P 5C5400FD Stiff Tip Micro
+P CD89636A Flexor Micro
+P 9E3C13CF Brighthour Micro
+P 23691E27 Convert Micro
+P 789A02A1 Stiff Tip Red Dot
+P E3E8D941 Stiff Tip Ranger
+P EA5FE62F Flexor Red Dot
+P 192405A9 Convert Holo
+P 66D92116 Brighthour Holo
+P 15CE76F0 Flexor 2× Fixed Zoom
+P 9DD88DB8 Flexor 3× Fixed Zoom
+P 53345927 Aftermath 3-9× Variable Zoom
+ARME 40C2BFB8 Wortham WCR1
+E 1 11FF9864
+P 64A178F1 Standard
+P 3817BC35 Aftermarket
+ARME 817F229B Zhang Wu Type 9
+E 3 5BCC2E89
+P C81450E7 Bespoke
+E 5 838CABCE
+P 489B0DE0 10-Round
+P 5D73B76B 20-Round
+E 2 3102CE2A
+P 9E421181 Deever Tech Suppressor
+P 724FB99D Aftermath Suppressor
+E 0 3D816315
+P 234495A2 Stiff Tip Micro
+P E90AA12F Flexor Micro
+P C7EBD7F7 Brighthour Micro
+P D615744A Convert Micro
+P 4C555204 Convert 4-12× Variable Zoom
+P 4C555203 Aftermath 3-9× Variable Zoom
+P 4C555304 Convert 4-12× Variable Zoom
+P 4C555303 Aftermath 3-9× Variable Zoom
+P 4C555504 Convert 4-12× Variable Zoom
+P 4C555503 Aftermath 3-9× Variable Zoom
+P 4C555404 Convert 4-12× Variable Zoom
+P 4C555403 Aftermath 3-9× Variable Zoom
+P 4C555104 Convert 4-12× Variable Zoom
+P 4C555103 Aftermath 3-9× Variable Zoom
+P 4C553904 Convert 4-12× Variable Zoom
+P 4C553704 Convert 4-12× Variable Zoom
+P 4C551205 Stiff Tip Ranger
+P 4C551202 Flexor 3× Fixed Zoom
+P 4C551201 Flexor 2× Fixed Zoom
+P 4C55160D Convert Micro
+P 4C55160C Brighthour Micro
+P 4C55160B Flexor Micro
+P 4C55160A Stiff Tip Micro
+P 4C551609 Brighthour Holo
+P 4C551608 Convert Holo
+P 4C551607 Flexor Red Dot
+P 4C551606 Stiff Tip Red Dot
+P 4C551605 Stiff Tip Ranger
+P 4C551602 Flexor 3× Fixed Zoom
+P 4C551601 Flexor 2× Fixed Zoom
+P 4C551709 Brighthour Holo
+P 4C551708 Convert Holo
+P 4C551707 Flexor Red Dot
+P 4C551706 Stiff Tip Red Dot
+P 4C551705 Stiff Tip Ranger
+P 4C551702 Flexor 3× Fixed Zoom
+P 4C551701 Flexor 2× Fixed Zoom
+P 4C55180D Convert Micro
+P 4C55180C Brighthour Micro
+P 4C55180B Flexor Micro
+P 4C55180A Stiff Tip Micro
+P 4C551809 Brighthour Holo
+P 4C551808 Convert Holo
+P 4C551807 Flexor Red Dot
+P 4C551806 Stiff Tip Red Dot
+P 4C551805 Stiff Tip Ranger
+P 4C551802 Flexor 3× Fixed Zoom
+P 4C551801 Flexor 2× Fixed Zoom
+P 4C551909 Brighthour Holo
+P 4C551908 Convert Holo
+P 4C551907 Flexor Red Dot
+P 4C551906 Stiff Tip Red Dot
+P 4C551905 Stiff Tip Ranger
+P 4C551901 Flexor 2× Fixed Zoom
+P 4C551A0D Convert Micro
+P 4C551A0C Brighthour Micro
+P 4C551A0B Flexor Micro
+P 4C551A0A Stiff Tip Micro
+P 4C551A09 Brighthour Holo
+P 4C551A08 Convert Holo
+P 4C551A07 Flexor Red Dot
+P 4C551A06 Stiff Tip Red Dot
+P 4C551A05 Stiff Tip Ranger
+P 4C551A02 Flexor 3× Fixed Zoom
+P 4C551A01 Flexor 2× Fixed Zoom
+P 4C551B09 Brighthour Holo
+P 4C551B08 Convert Holo
+P 4C551B07 Flexor Red Dot
+P 4C551B06 Stiff Tip Red Dot
+P 4C551B05 Stiff Tip Ranger
+P 4C551C05 Stiff Tip Ranger
+P 4C551C02 Flexor 3× Fixed Zoom
+P 4C551C01 Flexor 2× Fixed Zoom
+P 4C551D05 Stiff Tip Ranger
+P 4C551D01 Flexor 2× Fixed Zoom
+P 4C551E05 Stiff Tip Ranger
+P 4C551E02 Flexor 3× Fixed Zoom
+P 4C551E01 Flexor 2× Fixed Zoom
+P 4C552005 Stiff Tip Ranger
+P 4C552001 Flexor 2× Fixed Zoom
+P 4C552105 Stiff Tip Ranger
+P 4C552102 Flexor 3× Fixed Zoom
+P 4C552101 Flexor 2× Fixed Zoom
+P 4C552205 Stiff Tip Ranger
+P 4C552202 Flexor 3× Fixed Zoom
+P 4C552201 Flexor 2× Fixed Zoom
+P 4C552305 Stiff Tip Ranger
+P 4C552302 Flexor 3× Fixed Zoom
+P 4C552301 Flexor 2× Fixed Zoom
+P 4C552505 Stiff Tip Ranger
+P 4C552502 Flexor 3× Fixed Zoom
+P 4C552501 Flexor 2× Fixed Zoom
+P 4C552605 Stiff Tip Ranger
+P 4C552804 Convert 4-12× Variable Zoom
+P 4C553604 Convert 4-12× Variable Zoom
+P 4C554105 Stiff Tip Ranger
+P 4C556509 Brighthour Holo
+P 4C556508 Convert Holo
+P 4C556507 Flexor Red Dot
+P 4C556506 Stiff Tip Red Dot
+P 4C556505 Stiff Tip Ranger
+P 4C556504 Convert 4-12× Variable Zoom
+P 4C556502 Flexor 3× Fixed Zoom
+P 4C556501 Flexor 2× Fixed Zoom

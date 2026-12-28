@@ -1,0 +1,334 @@
+// Controle hors du jeu de page.hpp : une fausse image du jeu, avec la table des objets, la racine, les 8 cartes et la table des images.
+#include "anneau.hpp"
+#include "sony.hpp"
+#include "page.hpp"
+#include "arme3d.hpp"
+#include "effets.hpp"
+#include "jauges.hpp"
+#include "roue.hpp"
+#include "icones.hpp"
+#include "memoire.hpp"
+#include "prereglages.hpp"
+#include "tenue.hpp"
+#include <cstdio>
+#pragma warning(disable : 4456) // noms repris dans un bloc
+int bad = 0, told = 0;
+#define OK(x) do { if (!(x)) ++bad, printf("ECHEC ligne %d : %s\n", __LINE__, #x); } while (0)
+template <class T> void w(uint64_t at, T v) { memcpy((void*)at, &v, sizeof v); }
+#include "langue.hpp"
+#include "dessin.hpp"
+#include <cassert>
+void languages() {
+    using namespace langue;
+    const auto must = [](bool good, const char* what) { if (!good) { printf("LANGUE FAUX : %s\n", what); exit(1); } };
+    { // le cercle sans les bouts de trait, sur la mise en page extraite du jeu si elle est la
+        const std::string four = "M200.331 915.691C1 2 3 4ZM342.798 31.3647C1 2ZM36.4658 327.121C1ZM684.798 30.4C2Z";
+        must(anneau::arcs(four, false) == "M342.798 31.3647C1 2ZM684.798 30.4C2Z" && anneau::arcs(four, true) == "M200.331 915.691C1 2 3 4ZM36.4658 327.121C1Z", "arcs de gauche a part");
+    }
+    { // manette PlayStation : rapports USB et Bluetooth
+        uint8_t u[64] = {1, 128, 128, 255, 128, 0, 200, 0, 0x28, 0x01}; manette::Raw r;
+        must(sony::report(u, 64, true, false, r) && r.buttons == 0x1100 && r.rt == 200 && r.rx == 32639 && u[8] == 0x28, "DualSense USB : croix, L1, R2, stick droit");
+        must(sony::report(u, 64, true, true, r) && r.buttons == 0x1100 && u[8] == 0x08 && u[9] == 1, "croix cachee au jeu, L1 garde");
+        uint8_t w[78] = {0x31, 0, 128, 128, 128, 128, 0, 0, 0, 0x46}; w[74] = 9;
+        must(sony::report(w, 78, true, true, r) && r.buttons == 0x2004 && w[9] == 0x08 && w[74] != 9, "DualSense Bluetooth : rond et gauche");
+        uint8_t d[64] = {1, 128, 128, 128, 128, 0x88, 0x02, 0, 40, 90};
+        must(sony::report(d, 64, false, false, r) && r.buttons == 0x8200 && r.lt == 40 && r.rt == 90, "DualShock 4 USB");
+        must(~sony::crc32(~0u, (const uint8_t*)"123456789", 9) == 0xCBF43926, "somme de controle");
+    }
+    must(of_game(joaat("fr"), "de") == "fr" && of_game(joaat("en-us"), "fr") == "en" && of_game(joaat("jp"), "fr") == "ja", "langue du jeu");
+    must(of_game(joaat("br"), "fr") == "pt-br" && of_game(joaat("mx"), "fr") == "es-mx" && of_game(joaat("zh-tw"), "fr") == "zh-tw", "langues voisines");
+    must(of_game(12345, "it") == "it", "langue inconnue : celle de Windows");
+    must(files("pt-br") == std::vector<std::string>{"pt-br", "pt"} && files("pt") == std::vector<std::string>{"pt", "pt-br"} && files("fr").size() == 1, "fichiers pt");
+    must(files("zh-tw") == std::vector<std::string>{"zh-tw", "zh", "zh-cn"} && files("es-mx") == std::vector<std::string>{"es-mx", "es"}, "fichiers zh, es");
+    must(plain("pt-br") && !plain("../x") && !plain(""), "code");
+    must(dessin::capitals("épée ß łódź żółć ĺ Привет ёж ×1") == "ÉPÉE ß ŁÓDŹ ŻÓŁĆ Ĺ ПРИВЕТ ЁЖ ×1", "capitales");
+    must(dessin::capitals("消音器") == "消音器", "chinois");
+}
+void pads() {
+    using namespace manette;
+    const auto must = [](bool good, const char* what) { if (!good) { printf("MANETTE FAUX : %s\n", what); exit(1); } };
+    Pad p; Raw r{};
+    p.read(nullptr); must(!p.there && !p.moved, "absente");
+    r.buttons = 0x1000 | 0x0100; p.read(&r); must(p.down(A) && p.down(LB) && !p.down(B) && p.moved, "A et LB");
+    p.read(&r); must(!p.moved, "tenus, rien de neuf");
+    r = {}; r.rt = 80; p.read(&r); must(!p.down(RT), "gachette a 30 %");
+    r.rt = 110; p.read(&r); must(p.down(RT), "gachette a 43 %"); r.rt = 80; p.read(&r); must(p.down(RT), "gachette retenue"); r.rt = 50; p.read(&r); must(!p.down(RT), "gachette lachee");
+    r = {}; r.ry = 32767; p.read(&r); must(p.y < -.99f && p.x == 0 && p.moved, "stick en haut"); r.ry = 9000; p.read(&r); must(p.y == 0, "zone morte");
+    r = {}; r.rx = r.ry = -32768; p.read(&r); must(std::fabs(std::sqrt(p.x * p.x + p.y * p.y) - 1) < .01f, "diagonale");
+    must(code("croix") == A && code("L1") == LB && code("DpadUp") == Up && !code("Tab"), "noms");
+    touches::Keys k; k.load("Z:\\absent.ini", GetKeyboardLayout(0));
+    must(k.pad[touches::valider] == std::vector<int>{A} && k.pad[touches::preset2].empty() && k.pad[touches::tenir] == std::vector<int>{LB}, "boutons d'origine");
+    must(k.now(touches::valider) != k.pad[touches::valider], "clavier d'abord"); k.on_pad = true; must(k.now(touches::valider) == k.pad[touches::valider], "puis manette");
+    k.set_pad(touches::valider, "Zorglub"); must(k.pad[touches::valider] == std::vector<int>{A}, "nom inconnu : bouton d'origine");
+    k.set_pad(touches::valider, "Aucune"); must(k.pad[touches::valider].empty(), "aucune");
+}
+void checkTranslations() {
+    roue::Table table;
+    for (const char* locale : {"en","fr","de","it","es","es-mx","pt-br","pl","ru","ja","ko","zh-cn","zh-tw"}) {
+        const auto path = std::string("../mods/QuickMountWheel.") + locale + ".txt";
+        auto f = fopen(path.c_str(), "r");
+        assert(f);
+        const int count = table.speak(f);
+        fclose(f);
+        assert(count == 158);
+        for (const char* key : {"Damage", "Accuracy", "Handling", "Range", "Preset empty", "Last part used"})
+            assert(table.words.count(key) && !table.say(key).empty());
+        assert(table.say("missing key") == "missing key");
+    }
+}
+int main() {
+    checkTranslations();
+    {
+        float buf[12]{};
+        const uint64_t ptr=(uint64_t)buf;
+        const effets::Meter m{effets::kKinds[1].label,0,6,10,.6f,ptr};
+        w(ptr+8,m.label);
+        buf[4]=buf[7]=buf[8]=6; buf[6]=10; buf[10]=.6f;
+        jauges::Line line;
+        static int changes=0;
+        auto signal=[](uint64_t){++changes;};
+        auto run=[&](float x,float y){line.set(m,x,y,signal,signal);};
+        run(6,5); run(6,5);
+        OK(buf[7]==6 && buf[8]==5 && changes==2);
+        run(5,5); OK(buf[7]==5 && buf[8]==5 && changes==4);
+        run(5,7); run(6,6);
+        OK(buf[7]==6 && buf[8]==6 && buf[10]==.6f && buf[4]==6);
+        run(6,5); buf[8]=8; run(6,6); OK(buf[8]==8);
+        buf[8]=6; run(6,11); OK(buf[8]==6);
+    }
+    languages(); pads();
+    const uint64_t g = (uint64_t)VirtualAlloc(nullptr, 0xAC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
+    const uint64_t h = (uint64_t)VirtualAlloc(nullptr, 0x100000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
+    OK(!page::start(g));
+    const uint8_t a[] = {0x56, 0x48, 0x83, 0xEC, 0x30, 0x85, 0xC9, 0x0F, 0x84, 0x8D, 0, 0, 0, 0x89, 0xCE}, b[] = {0x41, 0x57, 0x41, 0x56, 0x56, 0x57, 0x55, 0x53, 0x48, 0x83, 0xEC, 0x28},
+                  c[] = {0x48, 0x8B, 0x01, 0xFF, 0x49, 0x10, 0x75, 0x2A, 0x49, 0xB8, 0, 0};
+    memcpy((void*)(g + 0x1540FD0), a, 15); memcpy((void*)(g + 0x4B40), b, 12); memcpy((void*)(g + 0x4D9DAB0), c, 12);
+    OK(page::start(g));
+    const uint64_t root = h + 0x1000, cls = h + 0x200, ccls = h + 0x240, list = h + 0x2000, items = h + 0x2100, bind = h + 0x3000, groups = h + 0x8000;
+    w<uint8_t>(g + 0x4B40, 0xC3); w<uint8_t>(g + 0x4D9DAB0, 0xC3); // prendre et rendre le verrou : rien
+    w<uint16_t>(g + 0x1540FD0, 0xB848); w(g + 0x1540FD2, root); w<uint8_t>(g + 0x1540FDA, 0xC3);
+    w<uint32_t>(cls + 0x18, page::kRootClass); w<uint32_t>(ccls + 0x18, page::kCardClass);
+    w<uint32_t>(g + 0x9E24948, 4); w(g + 0x9E24950, groups);
+    uint32_t m = page::kRoot; m = (m ^ (m >> 16)) * 0x85EBCA6Bu; m = (m ^ (m >> 13)) * 0xC2B2AE35u; m ^= m >> 16;
+    for (int i = 0; i < 4; ++i) memset((void*)(groups + i * 0x190), 0x80, 16);
+    const uint64_t gr = groups + ((m >> 7) & 3) * 0x190;
+    w<uint8_t>(gr + 5, m & 0x7F); w<uint32_t>(gr + 0x10 + 5 * 0x18, page::kRoot); w(gr + 0x18 + 5 * 0x18, bind);
+    w<uint32_t>(bind + 0x4C0, 0xB00035B2); w<uint32_t>(bind + 0x4C8, page::kRootClass);
+    w(root, cls); w(root + page::kCards, list); w(list + 8, items); w<uint32_t>(items + 8, 8); w<uint32_t>(items + 12, 8); w<uint32_t>(items + 16, 8);
+    for (int i = 0; i < 8; ++i) {
+        const uint64_t e = h + 0x4000 + i * 0x20, k = h + 0x5000 + i * 0x100;
+        w(items + 0x28 + 8 * i, e); w(e + 8, k); w(k, ccls); w<int>(k + 0x0C, i); w<uint8_t>(k + 0x18, 1);
+    }
+    page::View v;
+    OK(v.find() && v.root == root && v.card[7] == h + 0x5700 && !v.modify());
+    w<uint8_t>(root + page::kModify, 1); OK(!v.modify()); w<uint8_t>(root + page::kTabWeapon, 1); OK(v.modify());
+    w<int>(h + 0x5300 + 0x0C, 9); OK(!v.find()); w<int>(h + 0x5300 + 0x0C, 3); OK(v.find());
+    { // Meme objet de la roue. Seul le sous-ecran natif peut ouvrir l'atelier.
+        OK(!page::workshop(page::screen_id(), true)); // controleur absent
+        const uint64_t ctl = h + 0x9000, meta = h + 0x9200, ref = h + 0x9400;
+        uint32_t key = page::kControl;
+        key = (key ^ (key >> 16)) * 0x85EBCA6Bu; key = (key ^ (key >> 13)) * 0xC2B2AE35u; key ^= key >> 16;
+        const uint64_t group = groups + ((key >> 7) & 3) * 0x190;
+        w<uint8_t>(group + 2, key & 0x7F); w(group + 0x40, page::kControl); w(group + 0x48, ref);
+        w<uint32_t>(ref + 0x4C0, 0xB00035B2); w(ref + 0x4C8, page::kControlClass);
+        w(ctl, meta); w(meta + 0x18, page::kControlClass); w(g + 0x1540FD2, ctl);
+        for (int id : {4, 5, 4, 0, 6, 5}) {
+            w(ctl + 0x1C, id);
+            OK(page::screen_id() == id);
+            OK(page::workshop(page::screen_id(), true) == (id == 5));
+            OK(!page::workshop(page::screen_id(), false));
+        }
+        w(meta + 0x18, page::kRootClass); OK(!page::workshop(page::screen_id(), true));
+        w(g + 0x1540FD2, root); OK(v.find() && v.modify());
+    }
+    page::Card before, want;
+    OK(page::copy(v.card[2], before.b, sizeof before)); want = before;
+    const uint64_t pic = 0x29F45D1CA0261D0D; memcpy(want.b + 0x10, &pic, 8); want.b[0x58] = 9; want.b[page::kMultiple] = 1;
+    const auto tell = [](uint64_t) { ++told; };
+    OK(page::put(v.card[2], want, tell) == 2 && told == 1 && page::peek<uint64_t>(v.card[2] + 0x10) == pic && !page::peek<uint8_t>(v.card[2] + 0x58)); // 58 : une reference, jamais ecrite
+    OK(!page::put(v.card[2], want, tell)); OK(page::put(v.card[2], before, tell) == 2);
+    page::Card after; page::copy(v.card[2], after.b, sizeof after); OK(!memcmp(after.b, before.b, sizeof after));
+    // images : trois objets tries
+    const uint64_t table = h + 0x20000, rows = h + 0x22000, tab = h + 0x21000;
+    w(g + 0xABB75A0, table); w(table + 0x110, tab); w<uint16_t>(table + 0x118, 3);
+    const uint32_t keys[3] = {0x100, 0x200, 0xF0000000};
+    for (int i = 0; i < 3; ++i) {
+        w(tab + i * 0x30, keys[i]); w(tab + i * 0x30 + 0x20, rows + i * 0x100); w<uint16_t>(tab + i * 0x30 + 0x28, 2);
+        for (int r = 0; r < 2; ++r) w<uint32_t>(rows + i * 0x100 + r * 24, 0xAA + r), w<uint64_t>(rows + i * 0x100 + r * 24 + 8, 0x1000 * (i + 1) + r);
+    }
+    for (int i = 0; i < 3; ++i) w<uint64_t>(rows + i * 0x100 + 24, 0x5000 + i);
+    OK(page::shows(0x200, 0x5001) && !page::shows(0x100, 0x5001) && !page::shows(0x150, 0x5001) && !page::shows(0x200, 0) && page::shows(0xF0000000, 0x5002) && !page::shows(0xFFFFFFFF, 0x5002));
+    { // arme 3D : place devant la camera et changements un par un
+        arme3d::Setup s; s.turn = 0; s.up = 0; s.size = .5f; s.far_most = 9;
+        const auto near_ = [](float a, float b) { return std::fabs(a - b) < .001f; };
+        auto p = arme3d::place({10, 20, 5}, {0, 0, 0}, 90, 1, s); OK(near_(p.at.x, 10) && near_(p.at.y, 21) && near_(p.at.z, 5));
+        p = arme3d::place({10, 20, 5}, {0, 0, 1.5707963f}, 90, 1, s); OK(near_(p.at.x, 9) && near_(p.at.y, 20));
+        p = arme3d::place({0, 0, 0}, {1.5707963f, 0, 0}, 1.5707963f, 1, s); OK(near_(p.at.z, 1) && near_(p.at.y, 0));
+        s.up = .25f; p = arme3d::place({0, 0, 0}, {0, 0, 0}, 90, 1, s); OK(near_(p.at.z, .5f) && near_(p.at.y, 1));
+        for (int zone = 1; zone <= 4; ++zone) for (float ratio : {16 / 9.f, 21 / 9.f, 1.6f}) for (float pitch : {-.6f, 0.f, .5f}) // toute arme remplit sa zone sans en sortir
+            for (auto box : {std::pair<arme3d::Vec, arme3d::Vec>{{-.32f, -.04f, -.12f}, {.7f, .04f, .13f}}, {{-.05f, -.02f, -.1f}, {.18f, .02f, .06f}}, {{-.5f, -.05f, -.2f}, {1.1f, .05f, .15f}}, {{-.1f, -.03f, -.4f}, {.3f, .03f, .1f}}}) {
+                s.zone = zone; s.ratio = ratio; const auto z = arme3d::zone_of(s); float e[4];
+                arme3d::fit({10, 20, 5}, {pitch, 0, 1.2f}, 50.75f, box.first, box.second, z, s.fill, s.turn, e);
+                const float full = std::max((e[1] - e[0]) / z.w, (e[3] - e[2]) / z.h);
+                OK(e[0] > z.x - z.w / 2 && e[1] < z.x + z.w / 2 && e[2] > z.y - z.h / 2 && e[3] < z.y + z.h / 2 && z.x - z.w / 2 >= -ratio / 2 - .001f && z.x + z.w / 2 <= ratio / 2);
+                OK(full > .75f);
+            }
+        { // la boite suit les pieces, et l'arme touche bien les deux bouts ou le haut et le bas
+            const arme3d::Box m4{{-.32f, -.04f, -.12f}, {.52f, .04f, .13f}}, none{};
+            OK(near_(arme3d::box_of(m4, none, false, false).high.x, .52f) && arme3d::box_of(m4, none, true, false).high.x > .68f && arme3d::box_of(m4, none, false, true).high.z > .16f);
+            OK(near_(arme3d::box_of(m4, {{-.32f, -.04f, -.2f}, {.75f, .04f, .15f}}, true, true).high.x, .75f) && near_(arme3d::box_of(m4, {{-9, -9, -9}, {9, 9, 9}}, false, false).high.x, .52f));
+            arme3d::Setup t; const auto z = arme3d::zone_of(t); float e[4];
+            const auto place_of = [&](const char* name, arme3d::Vec lo, arme3d::Vec hi) {
+                arme3d::fit({0, 0, 0}, {-.1f, 0, 1}, 50.75f, lo, hi, z, t.fill, t.turn, e);
+                printf("%s : %.0f a %.0f, %.0f a %.0f px\n", name, 1280 + e[0] * 1440, 1280 + e[1] * 1440, 720 - e[3] * 1440, 720 - e[2] * 1440);
+                OK(720 - e[3] * 1440 > 580 && 720 - e[2] * 1440 < 1437 && 1280 + e[1] * 1440 < 1447 && (e[1] - e[0] > z.w * .95f || e[3] - e[2] > z.h * .95f));
+            };
+            place_of("M4 40 coups", {-.321f, -.057f, -.195f}, {.589f, .038f, .156f}); place_of("Remington", {-.513f, -.046f, -.131f}, {.713f, .03f, .092f});
+            place_of("Beretta", {-.08f, -.02f, -.14f}, {.27f, .02f, .11f}); place_of("pistolet nu", {-.06f, -.02f, -.06f}, {.14f, .02f, .08f}); place_of("PM", {-.2f, -.03f, -.2f}, {.33f, .03f, .1f});
+            for (const bool quiet : {false, true}) {
+                const auto b = arme3d::box_of(m4, none, quiet, true);
+                arme3d::fit({0, 0, 0}, {-.1f, 0, 1}, 50.75f, b.low, b.high, z, t.fill, t.turn, e);
+                printf("zone 4 : %.0f x %.0f px, arme %.0f a %.0f, %.0f a %.0f px\n", z.w * 1440, z.h * 1440, 1280 + e[0] * 1440, 1280 + e[1] * 1440, 720 - e[3] * 1440, 720 - e[2] * 1440);
+                OK(std::max((e[1] - e[0]) / z.w, (e[3] - e[2]) / z.h) > .95f);
+            }
+        }
+        { // le flou de la roue : meme fiche que dans data.rpf, posee dans une fausse memoire
+            static uint8_t pile[336], flou[176], items[96]; static uint32_t keys[8] = {}; std::vector<uint8_t> zone(0x40);
+            const uint64_t base = (uint64_t)zone.data() - 0xAB76110;
+            const auto put = [](uint8_t* p, int at, uint32_t v) { memcpy(p + at, &v, 4); };
+            put(pile, 0, 0x9BE663D3); put(pile, 0x9C, 1); uint8_t* f = flou; memcpy(pile + 0xA0, &f, 8);
+            put(flou, 0, 1); put(flou, 4, 2); put(flou, 8, 0x3F800000); put(flou, 0x10, 3); put(flou, 0x40, 0x40A00000); put(flou, 0x44, 0x41200000); put(flou, 0x94, 0x41C80000); put(flou, 0xAC, 0x100);
+            uint8_t* p = pile; memcpy(items + 48, &p, 8);
+            keys[(0x9BE663D3 & 3) * 2] = 7; const int k = ((0x9BE663D3 & 3) + 1) & 3; keys[k * 2] = 0x9BE663D3; keys[k * 2 + 1] = 1; // une collision
+            uint8_t *kk = (uint8_t*)keys, *ii = items; put(zone.data(), 0x18, 4); memcpy(zone.data() + 0x20, &kk, 8); memcpy(zone.data() + 8, &ii, 8);
+            std::vector<uint8_t> before(flou, flou + 176);
+            arme3d::WheelBlur b;
+            for (int how = 1; how <= 6; ++how) {
+                OK(!strcmp(b.spare(true, base, how), "arme epargnee")); OK(flou[0xA4] == (how & 1 ? 4 : 0) && flou[0x14] == (how & 2 ? 1 : 0) && flou[0xAC] == (how & 4 ? 1 : 0) && flou[0xAD] == 1);
+                b.spare(false, base, 0); OK(!memcmp(flou, before.data(), 176));
+            }
+            OK(!strcmp(b.spare(true, base, 7), "pile de l'armurier inconnue")); OK(!memcmp(flou, before.data(), 176)); // rien d'ecrit sans la fiche de l'armurier
+            put(flou, 0x10, 5); OK(!strcmp(b.spare(true, base, 1), "flou inconnu")); put(flou, 0x10, 3);
+            static uint8_t pile2[336], flou2[176]; put(pile2, 0, 0x6F9D18D6); put(pile2, 0x9C, 1); f = flou2; memcpy(pile2 + 0xA0, &f, 8); p = pile2; memcpy(items, &p, 8);
+            put(flou2, 0, 1); put(flou2, 4, 1); put(flou2, 0x14, 1); put(flou2, 0xA4, 4); put(flou2, 0xAC, 1); put(flou2, 0x40, 0x3F800000);
+            for (int i = 0; i < 4; ++i) if (!keys[i * 2]) { keys[i * 2] = 0x6F9D18D6; keys[i * 2 + 1] = 0; }
+            if (arme3d::WheelBlur::find(base, 0x6F9D18D6) == pile2) for (int how = 7; how <= 9; ++how) {
+                b.spare(true, base, how); OK(flou[4] == 1 && flou[0xAC] == 1 && (*(uint32_t*)(flou + 0x40) == 0x40A00000) == (how == 8) && (*(uint32_t*)(flou + 0x94) == 0x41C80000) == (how == 9));
+                b.spare(false, base, 0); OK(!memcmp(flou, before.data(), 176));
+            } else OK(false);
+            OK(!strcmp(b.spare(true, 0x1000, 4), "lecture refusee"));
+        }
+        arme3d::Parts shown{{1, 5}, {2, 0}}, want{{1, 6}, {2, 7}}; uint32_t slot, off, on;
+        OK(arme3d::next(shown, want, slot, off, on) && slot == 1 && off == 5 && on == 6); shown[1] = 6;
+        OK(arme3d::next(shown, want, slot, off, on) && slot == 2 && off == 0 && on == 7); shown[2] = 7;
+        OK(!arme3d::next(shown, want, slot, off, on));
+    }
+    { // notes : les trois panneaux releves a l'essai 7, avec les effets du journal
+        montage::g_base = g;
+        const uint64_t items = h + 0x30000, list = h + 0x38000, ids = h + 0x3C000;
+        struct Row { uint32_t item; int d, p, m, r; };
+        const Row all[] = {{0x0C05C5C7, 0, 0, 1, 0}, {0x0D4E3DF8, 0, -7, 7, 0}, {0x298D4E30, 50, 60, 58, 62}, {0x4FE8C0F5, 0, 0, 0, 0}, {0x77D431B1, 0, 0, -4, 0}, {0x799A1CB0, 0, 4, -4, 0},
+                           {0x82A128DB, 0, 3, -3, 0}, {0x8D265C55, 0, 0, -5, 0}, {0x8D379DBB, 0, 5, -5, 0}, {0x9308FFA4, 0, 5, -5, 0}, {0xCEFBB8B9, 0, 8, -8, 8}, {0xD102823E, 0, 3, 0, 0},
+                           {0xD5149C20, 0, 0, -4, 0}, {0xD56C1F76, 0, 0, 1, 0}, {0xDCC9B6E9, 0, 4, -4, -5}, {0xEDA1A655, 0, 0, 4, -4}, {0xF70AEB6B, 0, 2, -3, -3}};
+        const int n = (int)std::size(all);
+        w(table + 0x58, items); w<uint16_t>(table + 0x60, (uint16_t)n); w(table + 0x30, list); w<uint16_t>(table + 0x38, (uint16_t)(n * 4));
+        for (int i = 0; i < n; ++i) {
+            w(items + i * 0x68, all[i].item); w(items + i * 0x68 + 0x58, ids + i * 16); w<uint16_t>(items + i * 0x68 + 0x60, 4);
+            const int v[4] = {all[i].d, all[i].p, all[i].m, all[i].r};
+            for (int k = 0; k < 4; ++k) { const uint32_t id = 1000 + i * 4 + k; w(ids + i * 16 + k * 4, id); w(list + (i * 4 + k) * 28, id); w(list + (i * 4 + k) * 28 + 4, effets::kKinds[k].effect); w(list + (i * 4 + k) * 28 + 12, (float)v[k]); }
+        }
+        const std::vector<uint32_t> common{0xEDA1A655, 0x0D4E3DF8, 0x0C05C5C7, 0xD56C1F76};
+        const auto check = [&](std::vector<uint32_t> more, std::array<float, 4> want_) {
+            more.insert(more.end(), common.begin(), common.end());
+            const auto got = effets::total(0x298D4E30, more);
+            for (int k = 0; k < 4; ++k) OK(std::fabs(got[k] - want_[k]) < .001f);
+        };
+        check({0xD102823E, 0x9308FFA4, 0x77D431B1, 0x4FE8C0F5, 0xF70AEB6B, 0x8D379DBB}, {5.f, 6.8f, 5.4f, 5.5f});
+        check({0x799A1CB0, 0x8D265C55, 0xD5149C20}, {5.f, 5.7f, 5.8f, 5.8f});
+        check({0xCEFBB8B9, 0xD102823E, 0xDCC9B6E9, 0x82A128DB, 0x4FE8C0F5}, {5.f, 7.1f, 5.6f, 6.1f});
+        // places des champs de la jauge : une description inventee (nom puis place), puis sans la preuve
+        const uint64_t meter = h + 0x40000, cls2 = h + 0x41000, fields = h + 0x42000;
+        const struct { const char* n; uint32_t at; } f[7] = {{"StatLabel", 8}, {"StatMeterMax", 0x18}, {"MeterNubPosition", 0x28}, {"StatValueDifferenceColor", 0x2C}, {"StatMeterValue", 0x10}, {"StatMeterTargetValue", 0x1C}, {"StatValueDifference", 0x14}};
+        w(meter, cls2); w(cls2 + 0x40, fields);
+        for (int i = 0; i < 7; ++i) w(fields + i * 24, effets::name(f[i].n)), w(fields + i * 24 + 12, f[i].at);
+        auto q = effets::places(meter); OK(q.ready && q.value == 0x10 && q.target == 0x1C && q.gap == 0x14);
+        w<uint32_t>(fields + 24 + 12, 0x30); q = effets::places(meter); OK(!q.ready && q.names == 7);
+        // pastilles MODIF : cinq images, une grisee
+        const uint64_t hall = h + 0x60000, data = h + 0x61000, icons[5] = {page::kSight, page::kMuzzle, page::kMagazine, page::kAccessory, page::kGrip};
+        w(hall + 0x168, data);
+        for (int i = 0; i < 5; ++i) { const uint64_t c = h + 0x62000 + i * 0x30; w(data + 0x20 + i * 8, c); w<uint32_t>(c + 8, i == 3 ? 1 : 2); w(c + 0x10, icons[i]); }
+        w(data + 0x60, h + 0x62000 - 0x30); // une autre case, juste avant : son image n'est pas la notre
+        const std::vector<uint64_t> look(icons, icons + 5);
+        auto found = effets::chips(hall, look); OK(found.size() == 5 && found[3].icon == page::kAccessory && page::peek<uint32_t>(found[3].at + effets::kState) == 1);
+    }
+    { // Public artwork and weapon table, no game data required
+        for (int i = 2; i <= 13; ++i) {
+            char path[80];
+            snprintf(path, sizeof path, "../mods/QuickMountWheel/jeu-%02d.png", i);
+            OK(GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES);
+        }
+        roue::Table table_;
+        FILE* f = fopen("../mods/QuickMountWheel.txt", "r");
+        OK(f && table_.load(f) && !table_.places.empty());
+        if (f) fclose(f);
+    }
+    { // piece d'avant et prereglages
+        memoire::Memory m; roue::Wheel w; w.weapon = 7; w.hover = 0;
+        roue::Spot a; a.slot = 1; a.on = a.kept = 10; a.choices = {10, 11, 0}; roue::Spot b; b.slot = 2; b.kept = b.on = 20; b.choices = {20, 21};
+        w.spots = {a, b};
+        OK(!memoire::back(m, w) && !memoire::note(m, w) && memoire::recall(m, w, 0) == -1);
+        memoire::store(m, w, 0);
+        memoire::keep(w.spots[0], 11); memoire::keep(w.spots[1], 21); OK(memoire::note(m, w)); memoire::store(m, w, 2);
+        for (auto& s : w.spots) s.on = s.kept; // monte
+        OK(memoire::back(m, w) && w.spots[0].kept == 10 && w.spots[0].pick == 0 && w.spots[1].kept == 21);
+        OK(memoire::back(m, w) && w.spots[0].kept == 11); // second appui : annule
+        OK(memoire::recall(m, w, 0) == 0 && w.spots[0].kept == 10 && w.spots[1].kept == 20);
+        w.spots[1].on = w.spots[1].kept = 20; w.spots[1].choices = {20};
+        OK(memoire::recall(m, w, 2) == 1 && w.spots[0].kept == 11 && w.spots[1].kept == 20); // la piece non possedee est laissee
+        m.path = L"memoire-test.txt"; OK(m.save() && m.save());
+        memoire::Memory n; FILE* f = fopen("memoire-test.txt", "r"); OK(f); if (f) { n.load(f); fclose(f); } remove("memoire-test.txt");
+        OK(n.before == m.before && n.preset[0] == m.preset[0] && n.preset[1].empty() && n.preset[2] == m.preset[2]);
+    }
+    { // la touche de la roue gardee tenue
+        volatile SHORT real = GetAsyncKeyState(VK_F24); (void)real;
+        OK(tenue::install(GetModuleHandleW(nullptr)) && !(GetAsyncKeyState(VK_F24) & 0x8000));
+        tenue::hold(VK_F24); OK((GetAsyncKeyState(VK_F24) & 0x8000) && !(GetAsyncKeyState(VK_F23) & 0x8000) && tenue::on());
+        Sleep(600); OK(!(GetAsyncKeyState(VK_F24) & 0x8000)); // plus de signe de vie : lachee
+        tenue::hold(VK_F24); tenue::drop(); OK(!(GetAsyncKeyState(VK_F24) & 0x8000));
+        RAWINPUT r{}; r.header.dwType = RIM_TYPEMOUSE; r.data.mouse.usButtonFlags = RI_MOUSE_WHEEL | RI_MOUSE_LEFT_BUTTON_DOWN; r.data.mouse.usButtonData = 120; r.data.mouse.lLastX = 5;
+        tenue::quiet(r); OK(r.data.mouse.lLastX == 5); tenue::take_aim();
+        tenue::quiet(r); OK(r.data.mouse.usButtonFlags == RI_MOUSE_LEFT_BUTTON_DOWN && !r.data.mouse.usButtonData && r.data.mouse.lLastX == 0); tenue::give_aim(); OK(!tenue::aim_ours()); // ni molette ni mouvement pour le jeu, le clic passe
+        OK(tenue::install_raw()); { UINT z = 0; GetRawInputData(nullptr, RID_INPUT, nullptr, &z, sizeof(RAWINPUTHEADER)); } // l'appel d'user32 passe par nous, et rend la main
+        OK(!tenue::wheel_ours()); tenue::take_wheel(); OK(tenue::wheel_ours()); tenue::give_wheel(); OK(!tenue::wheel_ours());
+        tenue::Keeper k; OK(!k.step(false, true, true, false, 1000) && k.step(true, true, true, false, 1000) && k.step(true, true, false, false, 2000));
+        OK(k.step(false, true, false, false, 3000) && !k.step(false, true, true, false, 3100)); // nom fini, puis la vraie touche
+        OK(k.step(true, true, false, false, 4000) && !k.step(false, false, false, false, 4100)); // panneau ferme
+        OK(k.step(true, true, false, false, 5000) && k.step(true, true, false, true, 60000) && !k.step(true, true, false, false, 120001)); // une minute sans rien
+    }
+    { // panneau d'un prereglage
+        using namespace prereglages; using P = Panel;
+        memoire::Memory m; roue::Wheel w; w.weapon = 7; w.hover = 0; Panel p;
+        roue::Spot a; a.slot = 1; a.on = a.kept = 10; a.choices = {10, 11, 0}; roue::Spot b; b.kind = 3; b.slot = 2; b.kept = b.on = 20; b.choices = {20, 21};
+        w.spots = {a, b};
+        p.show(m, w, 0); OK(p.open() && p.choices == std::vector<int>{save} && p.again(m, w) == P::nothing && p.open()); // vide : enregistrer seulement
+        OK(p.accept(m, w) == P::saved && !p.open());
+        memoire::keep(w.spots[0], 11);
+        p.show(m, w, 0); uint32_t part = 0; OK(p.choices.size() == 3 && p.preview(m, w, w.spots[0], part) && part == 10 && w.spots[0].kept == 11); // apercu, rien de charge
+        p.turn(1); OK(p.accept(m, w) == P::nothing && p.state == sure && !p.preview(m, w, w.spots[0], part) && p.accept(m, w) == P::nothing && p.state == menu && m.preset[0][7][1] == 10); // annuler par defaut
+        OK(p.again(m, w) == P::loaded && !p.open() && w.spots[0].kept == 10); // deux fois la meme touche
+        w.spots[1].choices = {21}; w.spots[1].on = w.spots[1].kept = 21;
+        memoire::keep(w.spots[0], 11); p.show(m, w, 0);
+        OK(p.again(m, w) == P::nothing && p.state == problem && p.missing.size() == 1 && p.missing[0].part == 20 && w.spots[0].kept == 11);
+        OK(p.accept(m, w) == P::partly && w.spots[0].kept == 10 && w.spots[1].kept == 21);
+        p.show(m, w, 0); p.turn(-1); OK(p.accept(m, w) == P::nothing && p.state == naming);
+        for (const wchar_t c : std::wstring(L" \u00e9t\u00e9X\b ")) p.type(c);
+        OK(p.named(m, w) == P::renamed && p.state == menu && p.name(m, w) == "\xC3\xA9t\xC3\xA9");
+        m.path = L"memoire-test.txt"; OK(m.save()); memoire::Memory n; FILE* f = fopen("memoire-test.txt", "r"); if (f) { n.load(f); fclose(f); } remove("memoire-test.txt");
+        OK(n.title[0] == m.title[0] && n.preset[0] == m.preset[0]);
+        w.spots[0].choices.clear(); w.spots[0].on = 0; w.spots[0].kind = 0; w.shop = {7}; uint32_t base = 0; OK(w.why(w.spots[0], 10, base) == roue::Wheel::absent); // jamais achetee : dit avant tout le reste
+        montage::Record had; const uint32_t item = 10, slot = 1; memcpy(had.b + 0x10, &item, 4); memcpy(had.b + 0x24, &slot, 4); w.bought_ = {had};
+        OK(w.why(w.spots[0], 10, base) == roue::Wheel::adapter);
+    }
+    printf("%d echec(s)\n", bad);
+    return bad;
+}

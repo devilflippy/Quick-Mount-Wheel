@@ -1,0 +1,30 @@
+Quick Mount Wheel
+Español (España)
+Modo Historia • Guía
+Ajustes
+Valores predeterminados. Usa 1 para activar y 0 para desactivar. Reinicia tras los cambios.
+mods/QuickMountWheel.es.txt
+-
+Instalación
+Haz una copia de la partida y cierra el juego. Con VISE y ViceHook instalados, copia mods + plugins del paquete compilado (out) junto a vodka.exe. El ZIP del código fuente por sí solo no basta.
+Controles
+Mantén Tab y haz clic izquierdo o mantén LB/L1 y pulsa RT/R2. Elige la casilla con el ratón o el stick derecho. Explora con Q/E (A/E en AZERTY) o izquierda/derecha. Confirma con Espacio, A o Cruz. Suelta la rueda para montar las piezas. Mantén 1, 2, 3 o Y/Triángulo para los ajustes guardados. F o abajo recupera la última pieza. R o X/Cuadrado controla el silenciador, arriba la linterna. El taller requiere el inventario de armas del maletero. Conserva el archivo .memoire.txt.
+Idioma
+En QuickMountWheel.ini deja Langue = auto para seguir al juego o elige Langue = es. En el archivo UTF-8 indicado abajo cambia solo el texto a la derecha del signo igual. Reinicia el juego.
+Desinstalación
+Con el juego cerrado, guarda tus ajustes y elimina solo los archivos del mod. Conserva las carpetas compartidas.
+VerrouViseur|1|Bloquear la primera mira en soportes de armería fuera del taller.
+RetraitViseur|0|Permitir quitar la última mira de esos soportes.
+AtelierCoffre|1|Cambiar el guardamanos compatible solo en el inventario del maletero.
+Prereglages|1|Activar tres ajustes guardados por arma.
+DernierePiece|1|Activar el atajo de la última pieza.
+Direct|1|Intentar el montaje sin guardar el arma.
+ToutesLesPieces|0|Conceder piezas no compradas al montarlas. Puede modificar la partida.
+Statistiques|1|Mostrar barras, cambios e iconos.
+FicheDissimulee|1|Mostrar valores calculados de armas ocultas. Requiere Under Cover Carry y Statistiques.
+Afficher|1|Mostrar la vista 3D.
+Nette|1|Mantener nítida la vista previa.
+Lampe|1|Iluminar el modelo de la vista previa.
+Souris|1|Elegir casilla con el ratón.
+AntiClignotement|1|Reducir el parpadeo de la rueda a unos 60 Hz. Otros scripts pueden ralentizarse.
+Active|1|Activar el mando para este mod.
