@@ -6,7 +6,7 @@ Valores padrão. Use 1 para ativar e 0 para desativar. Reinicie após editar.
 mods/QuickMountWheel.pt-br.txt
 -
 Instalação
-Faça uma cópia do jogo salvo e feche o jogo. Com VISE e ViceHook instalados, copie mods + plugins do pacote compilado (out) para junto de vodka.exe. Só o ZIP do código-fonte não basta.
+Faça uma cópia do jogo salvo e feche o jogo. Com VISE e ViceHook instalados, copie mods + plugins do pacote compilado (ZIP) para junto de vodka.exe. Só o ZIP do código-fonte não basta.
 Controles
 Segure Tab e clique com o botão esquerdo ou segure LB/L1 e pressione RT/R2. Escolha um espaço com o mouse ou o analógico direito. Navegue com Q/E (A/E em AZERTY) ou esquerda/direita. Confirme com Espaço, A ou Cruz. Solte a roda para instalar. Segure 1, 2, 3 ou Y/Triângulo para as predefinições. F ou baixo recupera a última peça. R ou X/Quadrado controla o silenciador e cima controla a lanterna. A oficina requer o inventário de armas do porta-malas. Guarde o arquivo .memoire.txt.
 Idioma

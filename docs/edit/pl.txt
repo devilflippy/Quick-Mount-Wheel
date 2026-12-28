@@ -6,7 +6,7 @@ Podano wartości domyślne. 1 włącza, 0 wyłącza. Po edycji uruchom grę pono
 mods/QuickMountWheel.pl.txt
 -
 Instalacja
-Zrób kopię zapisu i zamknij grę. Po instalacji VISE i ViceHook skopiuj mods + plugins ze skompilowanego pakietu (out) obok vodka.exe. Sam plik ZIP ze źródłami nie wystarczy.
+Zrób kopię zapisu i zamknij grę. Po instalacji VISE i ViceHook skopiuj mods + plugins ze skompilowanego pakietu (ZIP) obok vodka.exe. Sam plik ZIP ze źródłami nie wystarczy.
 Sterowanie
 Przytrzymaj Tab i kliknij lewym przyciskiem myszy albo przytrzymaj LB/L1 i naciśnij RT/R2. Wybierz pole myszą lub prawą gałką. Przeglądaj za pomocą Q/E (A/E na AZERTY) lub lewo/prawo. Zatwierdź spacją, A lub krzyżykiem. Puść koło, aby założyć części. Przytrzymaj 1, 2, 3 lub Y/trójkąt, aby otworzyć zestawy. F lub dół przywraca ostatnią część. R lub X/kwadrat steruje tłumikiem, góra latarką. Warsztat wymaga ekwipunku broni w bagażniku. Zachowaj plik .memoire.txt.
 Język

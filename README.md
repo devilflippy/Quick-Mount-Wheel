@@ -4,11 +4,13 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 Change les accessoires depuis la roue, compare les statistiques avec l’aperçu 3D et conserve trois préréglages par arme. Ouvre l’inventaire d’armes du coffre pour les modifications d’atelier compatibles.
 
-**GTA VI · Story Mode · PC · 1.0.0 candidate**
+**GTA VI · Story Mode · PC · 1.0.0**
 
-Source preview. Final in-game validation is pending. The source archive does not include playable binaries.
+[Download Quick-Mount-Wheel-1.0.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/Quick-Mount-Wheel-1.0.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/SHA256SUMS.txt)
 
-Version en préparation. La validation finale en jeu reste à faire. L’archive des sources ne contient aucun module compilé.
+Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
+
+Télécharge le ZIP du mod dans Releases. Les archives de code source ne contiennent aucun module compilé.
 
 ## Manuals / Guides
 
@@ -24,7 +26,7 @@ Back up your save. Use an isolated offline Story Mode profile. Close the game be
 
 The target is GTA VI 1.0.2.1 with VISE 0.7.1 and its ViceHook on Windows x64. These are development reference versions. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
 
-Copy **out/mods** and **out/plugins** beside vodka.exe. Keep QuickMountWheel.asi, its INI, text files and the QuickMountWheel image directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
+Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMountWheel.asi, its INI, text files and the QuickMountWheel image directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
 
 1. Hold **Tab** and left-click, or hold **LB/L1** and press **RT/R2**.
 2. Choose a slot with the mouse or right stick. Browse with **Q/E** on QWERTY, **A/E** on AZERTY or left/right on the D-pad.

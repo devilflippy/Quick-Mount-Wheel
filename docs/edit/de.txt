@@ -6,7 +6,7 @@ Angezeigt sind die Standardwerte. 1 schaltet ein, 0 aus. Nach Änderungen neu st
 mods/QuickMountWheel.de.txt
 -
 Installation
-Spielstand sichern und Spiel schließen. Nach der Installation von VISE und ViceHook mods + plugins aus dem kompilierten Paket (out) neben vodka.exe kopieren. Das Quellcode-ZIP allein reicht nicht aus.
+Spielstand sichern und Spiel schließen. Nach der Installation von VISE und ViceHook mods + plugins aus dem kompilierten Paket (ZIP) neben vodka.exe kopieren. Das Quellcode-ZIP allein reicht nicht aus.
 Steuerung
 Tab halten und links klicken oder LB/L1 halten und RT/R2 drücken. Mit Maus oder rechtem Stick ein Feld wählen. Mit Q/E (AZERTY A/E) oder Steuerkreuz links/rechts blättern. Mit Leertaste, A oder Kreuz bestätigen. Beim Loslassen des Rads werden die Teile montiert. Für Voreinstellungen 1, 2, 3 oder Y/Dreieck halten. F oder unten holt das letzte Teil zurück. R oder X/Quadrat schaltet den Schalldämpfer um, oben die Lampe. Die Werkstatt erfordert das Waffeninventar im Kofferraum. Die Datei .memoire.txt behalten.
 Sprache
