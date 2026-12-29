@@ -20,6 +20,7 @@ Prereglages|1|Ativar três predefinições por arma.
 DernierePiece|1|Ativar o atalho da última peça.
 Direct|1|Tentar instalar sem guardar a arma.
 ToutesLesPieces|0|Conceder peças não compradas ao instalar. Pode alterar o jogo salvo.
+StateIcons|1|Peças equipadas em cores, disponíveis em cinza e bloqueadas em preto.
 Statistiques|1|Mostrar barras, mudanças e ícones.
 FicheDissimulee|1|Mostrar valores calculados de armas escondidas. Requer Under Cover Carry e Statistiques.
 Afficher|1|Exibir a prévia em 3D.

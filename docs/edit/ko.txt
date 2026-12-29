@@ -20,6 +20,7 @@ Prereglages|1|무기별 프리셋 세 개를 사용합니다.
 DernierePiece|1|이전 부품 단축키를 사용합니다.
 Direct|1|무기를 넣지 않고 장착을 시도합니다.
 ToutesLesPieces|0|미구매 부품을 장착 시 지급합니다. 저장 데이터가 변경될 수 있습니다.
+StateIcons|1|장착한 부품은 컬러, 사용 가능한 부품은 회색, 잠긴 슬롯은 검은색으로 표시합니다.
 Statistiques|1|능력치 막대와 변화, 아이콘을 보여 줍니다.
 FicheDissimulee|1|숨긴 무기의 계산된 수치를 표시합니다. Under Cover Carry와 Statistiques가 필요합니다.
 Afficher|1|3D 미리 보기를 표시합니다.

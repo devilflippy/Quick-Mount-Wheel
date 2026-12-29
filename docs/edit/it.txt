@@ -20,6 +20,7 @@ Prereglages|1|Attiva tre configurazioni per arma.
 DernierePiece|1|Attiva il comando dell’ultimo pezzo.
 Direct|1|Prova il montaggio senza riporre l’arma.
 ToutesLesPieces|0|Concedi pezzi non acquistati al montaggio. Può cambiare il salvataggio.
+StateIcons|1|Colore per le parti montate, grigio per quelle disponibili, nero per quelle bloccate.
 Statistiques|1|Mostra statistiche, variazioni e simboli.
 FicheDissimulee|1|Mostra i valori calcolati per l’arma nascosta. Richiede Under Cover Carry e Statistiques.
 Afficher|1|Mostra l’anteprima 3D.

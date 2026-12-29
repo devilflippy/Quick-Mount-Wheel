@@ -20,6 +20,7 @@ Prereglages|1|Activar tres ajustes guardados por arma.
 DernierePiece|1|Activar el atajo de la última pieza.
 Direct|1|Intentar el montaje sin guardar el arma.
 ToutesLesPieces|0|Conceder piezas no compradas al montarlas. Puede modificar la partida.
+StateIcons|1|Color para piezas instaladas, gris para disponibles y negro para bloqueadas.
 Statistiques|1|Mostrar barras, cambios e iconos.
 FicheDissimulee|1|Mostrar valores calculados de armas ocultas. Requiere Under Cover Carry y Statistiques.
 Afficher|1|Mostrar la vista 3D.

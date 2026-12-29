@@ -20,6 +20,7 @@ Prereglages|1|Enable three presets per weapon.
 DernierePiece|1|Enable the shortcut for the last part.
 Direct|1|Try to fit parts without stowing the weapon.
 ToutesLesPieces|0|Grant unpurchased parts when fitted. This can change your save.
+StateIcons|1|Color for fitted or confirmed parts, grayscale for available parts, black for locked slots.
 Statistiques|1|Show stat bars, changes and part badges.
 FicheDissimulee|1|Show calculated stats for a hidden gun. Requires Under Cover Carry and Statistiques.
 Afficher|1|Show the 3D preview.

@@ -6,7 +6,7 @@
 #include "effets.hpp"
 #include "jauges.hpp"
 #include "roue.hpp"
-#include "icones.hpp"
+#include "slot_icons.hpp"
 #include "memoire.hpp"
 #include "prereglages.hpp"
 #include "tenue.hpp"
@@ -76,7 +76,142 @@ void checkTranslations() {
         assert(table.say("missing key") == "missing key");
     }
 }
+void test_icons() {
+    using namespace slot_icons;
+    for(auto shape_id:{reflex,holo,scope}){
+        const auto lens=glass(shape_id);
+        const float top=shape_id==scope?33.f:30.f;
+        const float bottom=shape_id==scope?83.f:shape_id==holo?68.f:63.f;
+        OK(lens.center-lens.diameter/2>top && lens.center+lens.diameter/2<bottom);
+    }
+    roue::Spot s{};
+    OK(classify(s,0)==State::locked);
+    s.on=s.kept=100;
+    s.choices={100};
+    OK(classify(s,100)==State::locked);
+    s.choices.push_back(0);
+    OK(classify(s,100)==State::fitted);
+    OK(classify(s,0)==State::available);
+    OK(classify(s,100,true)==State::available);
+    OK(classify(s,200)==State::locked);
+    s.choices.push_back(200);
+    OK(classify(s,200)==State::available);
+    s.kept=200;
+    OK(classify(s,200)==State::fitted);
+    OK(classify(s,100)==State::available);
+    s.on=s.kept=0;
+    s.choices={100,0};
+    OK(classify(s,0)==State::available && classify(s,100)==State::available);
+    const auto clash=regles::kAll[0];
+    roue::Wheel wheel{};
+    wheel.weapon=clash.gun;
+    montage::Record base{};
+    base.b[0x28]=1;
+    memcpy(base.b+0x10,&clash.base,4);
+    wheel.parts_={base};
+    wheel.workshop=false;
+    OK(!wheel.can_carry(clash.part));
+    wheel.workshop=true;
+    OK(!wheel.can_carry(clash.part));
+    uint32_t alternative=1;
+    memcpy(base.b+0x10,&alternative,4);
+    base.b[0x28]=0;
+    wheel.bought_={base};
+    OK(wheel.can_carry(clash.part));
+    wheel.workshop=false;
+    OK(!wheel.can_carry(clash.part));
+    OK(shape(0,"Flexor 3× Fixed Zoom")==scope && shape(0,"Convert Holo")==holo);
+    OK(shape(2,"Aftermath Suppressor")==can && shape(3,"Deever Tech Handstop")==handstop);
+    OK(shape(5,"20-Round Metal")==straight && shape(5,"30-Round Metal")==curved);
+    static int created=0,loaded=0,released=0;
+    icones::g_folder=L"../mods/QuickMountWheel";
+    icones::g_create=[](const char*){return created++;};
+    icones::g_draw=[](int,float,float,float,float,float){OK(false);};
+    icones::g_preload=[](const int*,int n){loaded+=n;};
+    icones::g_release=[](int){++released;};
+    enabled=false;
+    for(int k=0;k<6;++k){
+        OK(resolve(k,State::available,"",false).picture==slot_icons::native[k]);
+        OK(!resolve(k,State::available,"",true).picture);
+    }
+    OK(resolve(0,State::fitted,"Flexor 3× Fixed Zoom",false).picture==0xC0B7035347B596C0);
+    OK(created==0 && loaded==0);
+    enabled=true;
+    for(unsigned i=0;i<slot_icons::count;++i)for(unsigned j=0;j<3;++j) {
+        int id=image(Shape(i),State(j));
+        OK(id>=0 && image(Shape(i),State(j))==id);
+    }
+    OK(created==42 && loaded==42);
+    OK(!resolve(0,State::fitted,"",false).picture);
+    drop(); drop();
+    OK(released==42 && image(reflex,State::fitted)==0 && created==42 && loaded==43);
+    drop();
+    OK(released==43);
+    roue::Table table;
+    FILE* data=fopen("../mods/QuickMountWheel.txt","rb");
+    OK(data);
+    if(data){
+        OK(table.load(data)); fclose(data);
+        size_t duplicates=0;
+        for(const auto& [gun,places]:table.places){
+            wheel.weapon=gun;
+            wheel.spots.clear();
+            bool seen[roue::kKinds]={};
+            for(const auto& place:places){
+                if(seen[place.kind])++duplicates;
+                seen[place.kind]=true;
+                roue::Spot slot{};
+                slot.kind=place.kind; slot.slot=place.slot; slot.choices=place.order;
+                wheel.spots.push_back(slot);
+            }
+            Selection selected;
+            for(int i=0;i<int(wheel.spots.size());++i){
+                wheel.hover=i; selected.update(wheel);
+                for(int k=0;k<roue::kKinds;++k){
+                    const int j=selected.index[k];
+                    if(j>=0)OK(wheel.spots[j].kind==k && !wheel.spots[j].nothing());
+                }
+                const auto& spot=wheel.spots[i];
+                if(!spot.nothing())OK(selected.index[spot.kind]==i);
+            }
+        }
+        printf("Table: %zu weapons, %zu shared slots\n",table.places.size(),duplicates);
+    }
+    icones::g_create=nullptr; icones::g_preload=nullptr; icones::g_draw=nullptr;
+    icones::g_release=nullptr; icones::g_folder.clear();
+    printf("Icons: %d textures, %d loads, %d releases, %d errors\n",created,loaded,released,bad);
+}
+#include "hote.hpp"
+#include <cstring>
+static void test_host() {
+    using namespace hote;
+    const auto local = GetModuleHandleW(nullptr);
+    const auto other = GetModuleHandleW(L"kernel32.dll");
+    assert(local && other && local != other);
+    const auto mock = [&](const wchar_t* key) -> HMODULE {
+        if (!wcscmp(key, L"ViceHook.dll")) return other;
+        return !wcscmp(key, LR"(D:\Test\ViceHook.dll)") ||
+               !wcscmp(key, LR"(D:\Test\mods\ViceHook.dll)") ? local : nullptr;
+    };
+    assert(choose(LR"(D:\Test\Plugins\mod.asi)",mock)==local);
+    assert(choose(LR"(D:\Test\mods\mod.asi)",mock)==local);
+    assert(choose(LR"(D:\Custom\mod.asi)",mock)==other);
+    assert(identify([](const char*){return false;}) == Provider::missing);
+    assert(identify([](const char* k){return strcmp(k,"nativeCall") != 0;}) == Provider::missing);
+    assert(identify([](const char* k){return strcmp(k,"vise_compat_vicehook_init") != 0;}) == Provider::standalone);
+    assert(identify([](const char*){return true;}) == Provider::bridge);
+    float (*width)(const char*,float,int) = nullptr;
+    assert(!bindWidth([](auto&,const char*){return false;},width));
+    assert(bindWidth([](auto&,const char* k){return !strcmp(k,"getTextWidth");},width));
+    basicWidth=[](const char*,float size){return size;};
+    assert(width("test",1,0)==.74f);
+    assert(bindWidth([](auto&,const char* k){return !strcmp(k,"getTextWidthFont");},width));
+}
 int main() {
+    test_host();
+
+
+    test_icons();
     checkTranslations();
     {
         float buf[12]{};

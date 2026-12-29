@@ -8,6 +8,7 @@ set "F=/nologo /std:c++20 /utf-8 /EHsc /O2 /MT /W4 /D_CRT_SECURE_NO_WARNINGS /DN
 if not exist "%VISE_SDK%\vise.hpp" (echo Set VISE_SDK to the directory containing vise.hpp. & exit /b 1)
 if not exist out\plugins mkdir out\plugins
 cl %F% src\page.cpp /Fo:build\page.obj /link /OUT:out\mods\QuickMountWheel.asi /IMPLIB:build\wheel.lib user32.lib || exit /b 1
+dumpbin /nologo /exports "out\mods\QuickMountWheel.asi" | findstr /R /C:" ViceHookOnLoad$" >nul || (echo Missing ViceHookOnLoad export & exit /b 1)
 cl %F% /I"%VISE_SDK%" src\cercle.cpp /Fo:build\circle.obj /link /OUT:out\plugins\QuickMountWheelCircle.asi /IMPLIB:build\circle.lib user32.lib || exit /b 1
 xcopy "mods" "out\mods" /I /E /Y /Q >nul || exit /b 1
 echo Ready in out

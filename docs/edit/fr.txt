@@ -20,6 +20,7 @@ Prereglages|1|Activer trois préréglages par arme.
 DernierePiece|1|Activer le rappel de la dernière pièce.
 Direct|1|Tenter le montage sans ranger l’arme.
 ToutesLesPieces|0|Accorder les pièces non achetées au montage. Cela peut modifier la sauvegarde.
+StateIcons|1|Couleur pour les pièces montées ou validées, gris pour les disponibles, noir pour les cases verrouillées.
 Statistiques|1|Afficher les barres, les différences et les pastilles.
 FicheDissimulee|1|Afficher les statistiques calculées d’une arme cachée. Nécessite Under Cover Carry et Statistiques.
 Afficher|1|Afficher l’arme en 3D.

@@ -1,4 +1,4 @@
-"""Repackage the verified public v1.0.0 ZIP for 6Mods. No game or build tools needed."""
+"""Repackage the verified public v1.0.1 ZIP for 6Mods. No game or build tools needed."""
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -7,8 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-NAME = "Quick-Mount-Wheel-1.0.0"
-DIGEST = "7ae91a6d99d5582fd785622e92c174003aebccd0272bb96e34e82a3e11bdafa0"
+NAME = "Quick-Mount-Wheel-1.0.1"
+DIGEST = "19c018abc97aa3dcd068a14084338f0966387a60d21a217c01a6368c046c4a97"
 LANGUAGES = "de en es es-mx fr it ja ko pl pt-br ru zh-cn zh-tw".split()
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit" / "6mods"
@@ -19,6 +19,9 @@ def check_layout(payload, docs):
     allowed.update(f"QuickMountWheel.{lang}.txt" for lang in LANGUAGES)
     allowed.update({"QuickMountWheel.txt", "QuickMountWheelCircle.asi"})
     allowed.update(f"QuickMountWheel/jeu-{i:02d}.png" for i in range(2, 14))
+    shapes = "angled brake can choke curved drum handstop holo iron reflex scope straight torch vertical".split()
+    allowed.update(f"QuickMountWheel/states/{shape}-{state}.png"
+                   for shape in shapes for state in ("available", "fitted", "locked"))
     expected = {"plugins/" + name for name in allowed}
     guides = {"docs/README.md", "docs/LICENSE", "docs/licenses/vicehook.txt", "docs/licenses/vise.txt"}
     guides.update(f"docs/{lang}.pdf" for lang in LANGUAGES)

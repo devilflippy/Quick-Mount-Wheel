@@ -20,6 +20,7 @@ Prereglages|1|Trzy zestawy na broń.
 DernierePiece|1|Skrót do ostatniej części.
 Direct|1|Próba montażu bez chowania broni.
 ToutesLesPieces|0|Przyznanie niekupionych części przy montażu. Może zmienić zapis gry.
+StateIcons|1|Kolor dla założonych części, szarość dla dostępnych, czerń dla zablokowanych.
 Statistiques|1|Paski, różnice i ikony części.
 FicheDissimulee|1|Obliczone statystyki ukrytej broni. Wymaga Under Cover Carry i Statistiques.
 Afficher|1|Podgląd 3D.

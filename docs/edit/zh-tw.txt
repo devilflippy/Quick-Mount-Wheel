@@ -20,6 +20,7 @@ Prereglages|1|每把武器可使用三套預設組合。
 DernierePiece|1|啟用還原上個配件的快速鍵。
 Direct|1|嘗試直接安裝，不必收起武器。
 ToutesLesPieces|0|安裝時取得未購買的配件。可能變更存檔。
+StateIcons|1|已安裝的配件以彩色顯示，可選配件為灰色，鎖定的欄位為黑色。
 Statistiques|1|顯示屬性條、變化及圖示。
 FicheDissimulee|1|顯示隱藏武器的計算屬性。需要 Under Cover Carry 和 Statistiques。
 Afficher|1|顯示立體預覽。

@@ -20,6 +20,7 @@ Prereglages|1|武器ごとに三つのプリセットを使用する。
 DernierePiece|1|前のパーツに戻す操作を有効にする。
 Direct|1|武器をしまわずに装着を試みる。
 ToutesLesPieces|0|未購入の部品を装着時に付与する。セーブに影響する可能性あり。
+StateIcons|1|装着済みはカラー、選択可能なものはグレー、変更不可は黒で表示。
 Statistiques|1|性能バー、差分、アイコンを表示する。
 FicheDissimulee|1|隠した武器の計算値を表示する。Under Cover Carry と Statistiques が必要。
 Afficher|1|3D プレビューを表示する。

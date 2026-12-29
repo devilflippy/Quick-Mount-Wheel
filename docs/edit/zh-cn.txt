@@ -20,6 +20,7 @@ Prereglages|1|为每把武器启用三套预设。
 DernierePiece|1|启用恢复上个配件的快捷键。
 Direct|1|尝试直接安装，无需收起武器。
 ToutesLesPieces|0|安装时获得未购买的配件。可能改变存档。
+StateIcons|1|已安装的配件显示为彩色，可选配件为灰色，锁定的栏位为黑色。
 Statistiques|1|显示属性条、变化和图标。
 FicheDissimulee|1|显示隐藏武器的计算属性。需要 Under Cover Carry 和 Statistiques。
 Afficher|1|显示三维预览。

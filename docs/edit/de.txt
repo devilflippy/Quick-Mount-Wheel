@@ -20,6 +20,7 @@ Prereglages|1|Drei Voreinstellungen pro Waffe aktivieren.
 DernierePiece|1|Taste für das letzte Teil aktivieren.
 Direct|1|Teile möglichst ohne Wegstecken montieren.
 ToutesLesPieces|0|Nicht gekaufte Teile beim Anbau freischalten. Kann den Spielstand ändern.
+StateIcons|1|Farbe für montierte Teile, Graustufen für verfügbare, Schwarz für gesperrte.
 Statistiques|1|Werte, Änderungen und Symbole anzeigen.
 FicheDissimulee|1|Berechnete Werte verborgener Waffen anzeigen. Benötigt Under Cover Carry und Statistiques.
 Afficher|1|3D-Vorschau anzeigen.
