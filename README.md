@@ -14,6 +14,10 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 [6Mods package guide / Guide du paquet 6Mods](docs/edit/6mods/README.md) · Import preview checked in 6Mods 0.6.0. The game was not launched for this check.
 
+**Why keep the .txt files?** The mod loads menu translations from `QuickMountWheel.<language>.txt`. The wheel also loads its weapon and attachment data from `QuickMountWheel.txt`. Only `plugins/` goes into the game.
+
+**Pourquoi garder les .txt ?** Le mod lit les traductions des menus dans `QuickMountWheel.<langue>.txt`. La roue lit aussi les données des armes et des accessoires dans `QuickMountWheel.txt`. Seul le contenu de `plugins/` doit être installé.
+
 ### Manual installation / Installation manuelle
 
 [Download Quick-Mount-Wheel-1.0.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/Quick-Mount-Wheel-1.0.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/SHA256SUMS.txt)
