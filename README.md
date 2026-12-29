@@ -6,13 +6,27 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 **GTA VI · Story Mode · PC · 1.0.0**
 
+**[Download for 6Mods / Télécharger pour 6Mods](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/Quick-Mount-Wheel-1.0.0-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/Quick-Mount-Wheel-1.0.0-6Mods.sha256)
+
+**6Mods + VISE** — Choose the ZIP above in **My Mods → Install an archive from this PC**. Confirm that all **29 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
+
+**6Mods + VISE** — Dans **Mes mods → Installer une archive du PC**, sélectionne le ZIP ci-dessus. Vérifie que les **29 fichiers** vont dans **Plugins VISE**. Les 13 guides, le README et les licences restent dans `docs/` dans le ZIP. Utilise le pont ViceHook fourni par VISE. Garde une seule installation. Sauvegarde tes réglages et tes préréglages avant de retirer une ancienne copie.
+
+[6Mods package guide / Guide du paquet 6Mods](docs/edit/6mods/README.md) · Import preview checked in 6Mods 0.6.0. The game was not launched for this check.
+
+### Manual installation / Installation manuelle
+
 [Download Quick-Mount-Wheel-1.0.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/Quick-Mount-Wheel-1.0.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.0/SHA256SUMS.txt)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
 Télécharge le ZIP du mod dans Releases. Les archives de code source ne contiennent aucun module compilé.
 
-## Manuals / Guides
+## Manuals for the manual ZIP / Guides de la version manuelle
+
+For 6Mods, use the guides in the 6Mods ZIP. Its settings and translations live in `plugins/`. The rest of this page describes the manual ZIP.
+
+Pour 6Mods, utilise les guides de son ZIP. Les réglages et traductions se trouvent dans `plugins/`. La suite de cette page concerne le ZIP manuel.
 
 [English](docs/en.pdf) · [Français](docs/fr.pdf) · [Deutsch](docs/de.pdf) · [Italiano](docs/it.pdf) · [Español (España)](docs/es.pdf)
 
@@ -42,6 +56,7 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 
 ## Editing and rebuilding
 
+- To reproduce the 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.0.zip` using the original release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
 - [Settings](mods/QuickMountWheel.ini) are grouped by feature and include English explanations. The second page of each guide explains the switches in that language. Keep the original key names. Restart after edits.
 - In [mods](mods), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. Keep each line under 398 bytes. Set **Langue = auto** or choose a code such as **fr** or **es-mx**.
 - The [editable guides](docs/edit) use one line per field. Rows below the text use **key|default|description**. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.
