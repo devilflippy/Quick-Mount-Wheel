@@ -29,6 +29,13 @@ void languages() {
         uint8_t u[64] = {1, 128, 128, 255, 128, 0, 200, 0, 0x28, 0x01}; manette::Raw r;
         must(sony::report(u, 64, true, false, r) && r.buttons == 0x1100 && r.rt == 200 && r.rx == 32639 && u[8] == 0x28, "DualSense USB : croix, L1, R2, stick droit");
         must(sony::report(u, 64, true, true, r) && r.buttons == 0x1100 && u[8] == 0x08 && u[9] == 1, "croix cachee au jeu, L1 garde");
+        uint8_t pair[128]{};
+        memcpy(pair, u, 64); memcpy(pair + 64, u, 64);
+        pair[8] = 0x26; pair[64 + 8] = 0x42;
+        must(sony::report(pair,128,true,true,r) && r.buttons==0x2108 &&
+             pair[8]==8 && pair[64+8]==8 && pair[9]==1 && pair[64+9]==1, "DualSense USB : deux rapports, dernier etat, double filtrage");
+        pair[64]=0; pair[8]=0x26;
+        must(!sony::report(pair,128,true,true,r) && pair[8]==0x26, "DualSense USB : lot incomplet ignore");
         uint8_t w[78] = {0x31, 0, 128, 128, 128, 128, 0, 0, 0, 0x46}; w[74] = 9;
         must(sony::report(w, 78, true, true, r) && r.buttons == 0x2004 && w[9] == 0x08 && w[74] != 9, "DualSense Bluetooth : rond et gauche");
         uint8_t d[64] = {1, 128, 128, 128, 128, 0x88, 0x02, 0, 40, 90};

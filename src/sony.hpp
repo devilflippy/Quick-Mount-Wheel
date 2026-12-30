@@ -20,7 +20,14 @@ inline uint32_t crc32(uint32_t c, const uint8_t* p, size_t n) { while (n--) { c 
 
 // un rapport d'entree : rend l'etat, et cache les boutons de navigation si `hide`
 inline bool report(uint8_t* b, DWORD n, bool dualsense, bool hide, manette::Raw& out) {
-    if (n < 10) return false;
+    if (!b || n < 10) return false;
+    // Keep the existing panel filter consistent on both USB frames. As
+    // with the independent reader, only the newest state reaches the UI.
+    if (n == 128 && b[0] == 1) {
+        if (b[64] != 1) return false;
+        return report(b, 64, dualsense, hide, out) &&
+               report(b + 64, 64, dualsense, hide, out);
+    }
     uint8_t *axes, *keys, *left, *right; bool sum = false;
     if (dualsense && ((b[0] == 0x01 && n == 64) || (b[0] == 0x31 && n >= 78))) { // USB, ou Bluetooth complet
         axes = b + (b[0] == 0x31 ? 2 : 1); left = axes + 4; right = axes + 5; keys = axes + 7; sum = b[0] == 0x31;

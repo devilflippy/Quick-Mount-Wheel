@@ -18,7 +18,11 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 **Pourquoi garder les .txt ?** Le mod lit les traductions des menus dans `QuickMountWheel.<langue>.txt`. La roue lit aussi les données des armes et des accessoires dans `QuickMountWheel.txt`. Seul le contenu de `plugins/` doit être installé.
 
-### 1.0.2-rc2 · Local controller test / Test manette local
+### 1.0.2-rc3 · Local controller test / Test manette local
+
+RC3 reads the newest state when Windows delivers two USB reports at once. Holding L1 should now keep the wheel active. Check for stable prompts, D-pad input and a single action on release.
+
+La rc3 lit l’état le plus récent lorsque Windows regroupe deux rapports USB. Maintiens L1 pour vérifier que les commandes restent visibles et utilise une seule fois la croix directionnelle avant de relâcher L1.
 
 The local build reads an already connected DualSense, DualSense Edge or DualShock 4 through shared, read-only HID. Xbox still uses ViceHook. Wheel input stays with the initiating pad until release. The public download above remains 1.0.1.
 
