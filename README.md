@@ -4,7 +4,9 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 Change les accessoires depuis la roue, compare les statistiques avec l’aperçu 3D et conserve trois préréglages par arme. Ouvre l’inventaire d’armes du coffre pour les modifications d’atelier compatibles.
 
-**GTA VI · Story Mode · PC · 1.0.2**
+**GTA VI · Story Mode · PC** · [GPL-3.0-only](LICENSE)
+
+### Downloads / Téléchargements · v1.0.2 (MIT)
 
 **[Download / Télécharger · Quick-Mount-Wheel-1.0.2-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.sha256)
 
@@ -76,16 +78,27 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 
 ## Editing and rebuilding
 
-- To reproduce the 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2.zip` using the verified manual release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
+- To reproduce the historical MIT-licensed v1.0.2 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2.zip` using the verified manual release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
 - [Settings template](mods/QuickMountWheel/QuickMountWheel.default.ini) groups options by feature and includes English explanations. The second page of each guide explains the switches in that language. Keep the original key names. Restart after edits.
 - In [Languages](mods/QuickMountWheel/Languages), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. Keep each line under 398 bytes. Set **Langue = auto** or choose a code such as **fr** or **es-mx**.
 - The [editable guides](docs/edit) use one line per field. Rows below the text use **key|default|description**. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.
 - Use an **x64 Native Tools Command Prompt for VS 2022** with C++20 and the Windows SDK. Set **VISE_SDK** to the SDK include directory containing **vise.hpp**. Run **test.cmd** for offline tests, then **build.cmd**. The build writes to **out**. Neither command starts the game.
 - To uninstall, close the game and remove only the files supplied by this mod. Leave shared folders and dependencies in place.
 
-## Credits and license
+## License / Licence
 
-[MIT](LICENSE) · DevilFlippy. Unofficial project for Story Mode. No affiliation with Rockstar Games or Take-Two.
+Copyright © 2026 DevilFlippy
+
+**English** · This project is licensed under the [GNU General Public License, version 3 only](LICENSE) (`GPL-3.0-only`). You may redistribute and modify it under those terms. It comes without warranty, including any implied warranty of merchantability or fitness for a particular purpose.
+
+**Français** · Ce projet est distribué sous la [licence publique générale GNU, version 3 uniquement](LICENSE) (`GPL-3.0-only`). Tu peux le modifier et le redistribuer selon ces conditions. Il est fourni sans garantie, y compris de qualité marchande ou d’adéquation à un usage particulier.
+
+- **Through v1.0.2 / Jusqu’à la v1.0.2 incluse** · Previously released versions remain available under [MIT](licenses/devilflippy-mit.txt). Les versions déjà publiées restent disponibles sous MIT.
+- **Third parties / Composants tiers** · Original MIT notices remain in effect. Les mentions MIT d’origine restent applicables aux composants concernés. [VISE](licenses/vise.txt) · [ViceHook](licenses/vicehook.txt) · [Kerosene](licenses/kerosene.txt) · [Neon Weapon Wheel](licenses/neon-weapon-wheel.txt).
+
+## Credits
+
+Unofficial project for Story Mode. No affiliation with Rockstar Games or Take-Two.
 
 - [VISE](https://github.com/letilav0/VISE) and [ViceHook](https://github.com/0x000NULL/vicehook) for the plugin and script interfaces. See [notices](licenses).
 - [Neon Weapon Wheel](https://github.com/lima-ux/neon-weapon-wheel) by lima-ux for wheel layout research.

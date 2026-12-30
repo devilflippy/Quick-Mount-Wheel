@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 DevilFlippy
+// SPDX-License-Identifier: GPL-3.0-only
 // Quick Mount Wheel : le cercle de la roue sans ses deux bouts de trait. Module VISE a part : le ViceHook.dll fourni par VISE refuse tous les
 // accrochages (334 essais sur 334 le 26/12), l'interface de VISE les permet. Tout est dans anneau.hpp.
 #define WIN32_LEAN_AND_MEAN

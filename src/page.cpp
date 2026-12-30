@@ -1,3 +1,5 @@
+// SPDX-FileCopyrightText: 2026 DevilFlippy
+// SPDX-License-Identifier: GPL-3.0-only
 #include "cadence.hpp"
 // QuickMountWheel : essai de la page « Personnaliser » dans la vraie roue du jeu (page.hpp). Le jeu garde son mode Personnaliser : camera, temps,
 // retour (Ctrl), silencieux (R) et lampe restent les siens. Ici : les cartes deviennent les emplacements de l'arme, la souris choisit la
