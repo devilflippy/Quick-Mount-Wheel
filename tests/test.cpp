@@ -51,6 +51,48 @@ void languages() {
     must(dessin::capitals("épée ß łódź żółć ĺ Привет ёж ×1") == "ÉPÉE ß ŁÓDŹ ŻÓŁĆ Ĺ ПРИВЕТ ЁЖ ×1", "capitales");
     must(dessin::capitals("消音器") == "消音器", "chinois");
 }
+void mouseOptions() {
+    char dir[MAX_PATH]{}, file[MAX_PATH]{};
+    const DWORD count = GetTempPathA(MAX_PATH, dir);
+    assert(count && count < MAX_PATH && GetTempFileNameA(dir, "qmw", 0, file));
+    touches::Keys k;
+    const auto load = [&] { k.load(file, GetKeyboardLayout(0)); };
+    load();
+    assert(k.mouse && k.of[touches::precedent].empty() && k.of[touches::suivant].empty());
+    assert(WritePrivateProfileStringA("Touches","Souris","0",file));
+    load(); assert(!k.mouse);
+    assert(WritePrivateProfileStringA("Options.Controls.Mouse","Souris","1",file));
+    load(); assert(k.mouse);
+    assert(WritePrivateProfileStringA("Options.Controls.Mouse","Souris","0",file));
+    assert(WritePrivateProfileStringA("Touches","Precedent","WheelUp",file));
+    assert(WritePrivateProfileStringA("Touches","Suivant","WheelDown",file));
+    load();
+    assert(!k.mouse && k.of[touches::precedent] == std::vector<int>{touches::kWheelUp});
+    assert(k.of[touches::suivant] == std::vector<int>{touches::kWheelDown});
+    assert(DeleteFileA(file));
+    puts("Mouse settings OK: default, legacy, overrides and wheel bindings");
+}
+void slotNavigation() {
+    roue::Wheel wheel;
+    assert(!wheel.cycle_slot(1));
+    for (int kind : {0, 1, 2, 3, 4, 5}) {
+        roue::Spot s;
+        s.kind = kind;
+        if (kind != 2) { s.choices = {81, 92}; s.kept = 81; }
+        wheel.spots.push_back(s);
+    }
+    wheel.hover = 0;
+    wheel.spots[0].pick = 1;
+    assert(!wheel.cycle_slot(0) && wheel.spots[0].pick == 1);
+    for (int i : {4, 3, 5, 1, 0}) assert(wheel.cycle_slot(1) && wheel.hover == i);
+    assert(wheel.spots[0].pick == 0 && wheel.spots[0].kept == 81);
+    for (int i : {1, 5, 3, 4, 0}) assert(wheel.cycle_slot(-1) && wheel.hover == i);
+    wheel.spots.resize(1);
+    assert(!wheel.cycle_slot(1) && wheel.hover == 0);
+    wheel.spots[0].choices.clear();
+    assert(!wheel.cycle_slot(-1));
+    puts("Slot selection OK: both directions, wrap, preview reset and empty slots");
+}
 void pads() {
     using namespace manette;
     const auto must = [](bool good, const char* what) { if (!good) { printf("MANETTE FAUX : %s\n", what); exit(1); } };
@@ -289,7 +331,7 @@ int main() {
         run(6,5); buf[8]=8; run(6,6); OK(buf[8]==8);
         buf[8]=6; run(6,11); OK(buf[8]==6);
     }
-    languages(); pads();
+    languages(); pads(); mouseOptions(); slotNavigation();
     const uint64_t g = (uint64_t)VirtualAlloc(nullptr, 0xAC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     const uint64_t h = (uint64_t)VirtualAlloc(nullptr, 0x100000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     OK(!page::start(g));

@@ -24,6 +24,7 @@ inline constexpr std::initializer_list<uint32_t> kApart = {0xACBF3E81};
 constexpr bool micro(uint32_t part) { return part == 0xA7E9BD14 || part == 0x7650D9E3 || part == 0xC1B0D23E || part == 0xD30374E3; }
 using montage::Ped;
 constexpr int kKinds = 6;
+constexpr int kSeat[kKinds] = {0, 7, 1, 3, 2, 4}; // le chargeur en bas au centre : la gauche est a l'arme 3D
 constexpr const char* kKindName[kKinds] = {"Optic", "Iron Sights", "Muzzle", "Foregrip", "Light", "Magazine"};
 // un fusil ne va pas sans chargeur ; sans mires il ne se vise plus : ces deux-la se changent, sans se retirer
 constexpr bool kCanBare[kKinds] = {true, false, true, true, true, false};
@@ -105,6 +106,22 @@ struct Wheel {
     bool everything = false;           // [Options] ToutesLesPieces : toutes celles du marchand, possedees ou non ; montees, elles sont donnees
 
     bool busy() const { return !job.over(); }
+    // Cycle in screen order. A skipped slot must never receive a pending change.
+    bool cycle_slot(int direction) {
+        if (!direction || busy() || spots.empty()) return false;
+        const bool current = hover >= 0 && hover < (int)spots.size();
+        const int start = current ? kSeat[spots[hover].kind] : direction > 0 ? 7 : 0;
+        int next_slot = -1, best = 8;
+        for (int i = 0; i < (int)spots.size(); ++i) {
+            if (i == hover || spots[i].nothing()) continue;
+            const int distance = ((kSeat[spots[i].kind] - start) * direction + 8) % 8;
+            if (distance < best) best = distance, next_slot = i;
+        }
+        if (next_slot < 0) return false;
+        if (current) spots[hover].want(spots[hover].kept);
+        hover = next_slot;
+        return true;
+    }
     bool known(uint32_t w) const { const auto it = table->places.find(w); return it != table->places.end() && !it->second.empty(); }
     // une fois par seconde, roue fermee : retient l'arme en main, car elle peut etre rangee quand la roue du jeu s'ouvre
     void remember(Ped p) {

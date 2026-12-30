@@ -158,7 +158,7 @@ HKL layout() { return GetKeyboardLayout(GetWindowThreadProcessId(GetForegroundWi
 
 
 // place de chaque genre sur la roue : 0 en haut, puis dans le sens des aiguilles
-constexpr int kSeat[roue::kKinds] = {0, 7, 1, 3, 2, 4}; // le chargeur en bas au centre : la gauche est a l'arme 3D
+using roue::kSeat;
 // deux textes du jeu empruntes (des noms de courses), rendus au retour : l'un puis l'autre, pour que l'ecran relise
 constexpr uint32_t kBlank = 0x4D136C41;
 // le jeu n'a qu'une icone de visee, celle de la lunette ; celle des mires est dessinee par nous
@@ -925,8 +925,12 @@ void script() {
         tenue::take_aim();
         tenue::take_wheel(); // tant que la page est ouverte, la molette ne va qu'a elle
         GetClientRect(window, &rc);
-        px += (float)InterlockedExchange(&g_dx, 0) / std::max<LONG>(rc.bottom, 1);
-        py += (float)InterlockedExchange(&g_dy, 0) / std::max<LONG>(rc.bottom, 1);
+        // Drain deltas even when disabled so reopening the page cannot replay old motion.
+        const LONG dx = InterlockedExchange(&g_dx, 0), dy = InterlockedExchange(&g_dy, 0);
+        if (g_keys.mouse || g_panel.open()) {
+            px += (float)dx / std::max<LONG>(rc.bottom, 1);
+            py += (float)dy / std::max<LONG>(rc.bottom, 1);
+        } else px = py = 0; // the controller's right stick is applied below
         if (const float d = std::sqrt(px * px + py * py); d > kOuter) { px *= kOuter / d; py *= kOuter / d; }
         if (px != 0 || py != 0) if (static float mx = 0, my = 0; px != mx || py != my) { if (std::fabs(px - mx) + std::fabs(py - my) > .004f && g_pad.x == 0 && g_pad.y == 0) g_keys.on_pad = false; mx = px; my = py; }
         if (g_pad.x != 0 || g_pad.y != 0) px = g_pad.x * kOuter, py = g_pad.y * kOuter; // le stick droit montre la case, comme dans la roue du jeu
@@ -936,7 +940,7 @@ void script() {
         py_was = py;
         if (hover != g_wheel.hover && hover >= 0 && hover < (int)g_wheel.spots.size()) g_wheel.spots[hover].want(g_wheel.spots[hover].kept); // seulement regardee : oubliee
         bool taken[touches::kActions] = {}; // nos touches a nous : sinon le jeu les recoit aussi
-        for (const int a : {touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3}) taken[a] = keep_from_game(a);
+        for (const int a : {touches::precedent, touches::suivant, touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3}) taken[a] = keep_from_game(a);
         static bool linger = false; // tant qu'une touche du panneau est tenue, elle reste hors du jeu, panneau ferme ou non
         const bool writing = g_panel.state == prereglages::naming;
         if (g_panel.open() || linger) {
@@ -1066,6 +1070,11 @@ void script() {
         if (m.buttons != buttons) { if (m.buttons & ~buttons) say("CLIC %u, carte %d", m.buttons, g_wheel.hover); buttons = m.buttons; }
         static int focus_was = -1;
         if (const int got = page::peek<int>(g_view.root + page::kFocus); got != focus_was) say("CARTE du jeu %d (arme %d)", focus_was = got, g_focus);
+        const int slot_step = int(hit[touches::suivant]) - int(hit[touches::precedent]);
+        if (slot_step && !g_panel.open() && g_wheel.cycle_slot(slot_step)) {
+            px = py = py_was = 0; // discard the previous mouse direction after a keyboard step
+            ours = true;
+        }
         if (hit[touches::piece_avant]) g_wheel.scroll(-1), ours = true;
         if (hit[touches::piece_apres]) g_wheel.scroll(1), ours = true;
         if (hit[touches::valider] && g_wheel.hover >= 0) {
