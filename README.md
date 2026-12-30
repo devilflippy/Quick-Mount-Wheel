@@ -37,7 +37,6 @@ Please check these lists before opening an [issue](https://github.com/devilflipp
 ### Known issues
 
 - The wheel can display incorrectly the first time it opens in a session. *Fix in progress.*
-- The wheel can stay unavailable for several seconds after you take a weapon out of the trunk. *Fix in progress.*
 - Up to 1.0.3-rc1, the mouse can stick to the bottom or right slots when the Windows display scale is above 100%. *Fixed in 1.0.3-rc2.*
 
 ### Planned features
