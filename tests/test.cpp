@@ -60,11 +60,11 @@ void mouseOptions() {
     const auto load = [&] { k.load(file, GetKeyboardLayout(0)); };
     load();
     assert(k.mouse && k.of[touches::precedent].empty() && k.of[touches::suivant].empty());
-    assert(k.mouseRadius == 40);
-    for (auto v : {0, 9, 10, 40, 100, 500, 501}) {
-        assert(WritePrivateProfileStringA("Options.Controls.Mouse","MouseRadius",std::to_string(v).c_str(),file));
+    assert(k.mouseSensitivity == 100);
+    for (auto v : {0, 24, 25, 100, 200, 1000, 1001}) {
+        assert(WritePrivateProfileStringA("Options.Controls.Mouse","MouseSensitivity",std::to_string(v).c_str(),file));
         load();
-        assert(k.mouseRadius == (v == 0 || (v >= 10 && v <= 500) ? v : 40));
+        assert(k.mouseSensitivity == (v >= 25 && v <= 1000 ? v : 100));
     }
     assert(WritePrivateProfileStringA("Touches","Souris","0",file));
     load(); assert(!k.mouse);
@@ -79,55 +79,69 @@ void mouseOptions() {
     assert(DeleteFileA(file));
     puts("Mouse settings OK: default, legacy, overrides and wheel bindings");
 }
-void mouseTravel() {
+void mouseTravel() { // around the centre, then from one side to the other
     using qmw::WheelPointer;
-    for (const int height : {720, 1080, 1440, 2160}) {
-        // Replay one-pixel increments continuously from a saturated downward selection.
-        const auto travel = [height](int radius) {
-            WheelPointer p;
-            p.step(0, 1000, 0, 0, true, true, radius, height, 200);
-            for (int i = 1; i < 1000; ++i) {
-                p.step(0, -1, 0, 0, true, true, radius, height, 200+i);
-                if (p.active() && p.y < 0) return i;
-            }
-            return -1;
-        };
-        // Old wheel: deltas in fractions of the client height, .10 clamp and .035 dead zone.
-        float y = .10f;
-        int before = 0;
-        while (y > -.035f && before < 1000) { y -= 1.f / height; ++before; }
-        const int after = travel(40);
-        assert(std::abs(travel(0) - before) <= 1);
-        assert(std::abs(before - .135f*height) <= 1 && after >= 54 && after <= 55);
-        printf("Mouse reversal at %dp: original %d px, new %d px\n", height, before, after);
+    const auto step = [](WheelPointer& p, float dx, float dy, int percent = 100) { p.step(dx, dy, 0, 0, true, true, percent); };
+    for (const int percent : {50, 100, 200}) {
         WheelPointer p;
-        p.step(0, 80, 0, 0, true, true, 40, height, 100);
-        p.step(0, 0, 0, 0, true, true, 40, height, 300);
-        assert(p.active() && p.y > 0);
-        p.step(0, -23, 0, 1, true, true, 40, height, 310);
-        assert(!p.active());
-        p.step(0, -2, 0, 1, true, true, 40, height, 320);
-        assert(p.active() && p.y < 0 && !p.stick);
-        p.step(99, 99, 0, 0, true, false, 40, height, 330);
-        assert(!p.active());
-        p.step(99, 99, -1, 0, false, false, 40, height, 340);
-        assert(p.active() && p.stick && p.x == -1 && p.y == 0);
-        p.step(0, 25, 0, 0, true, true, 40, height, 350);
-        assert(p.active() && !p.stick && p.x == 0 && p.y > 0);
+        int first = 0, back = 0;
+        while (!p.active() && first < 2000) step(p, 1, 0, percent), ++first;
+        step(p, 5000, 0, percent);
+        while ((!p.active() || p.x > 0) && back < 3000) step(p, -1, 0, percent), ++back;
+        assert(std::abs(first - 175*100/percent) <= 1 && std::abs(back - 425*100/percent) <= 1);
+        printf("Mouse at %d%%: %d px from the centre, %d px across\n", percent, first, back);
     }
-}
-void mouseDrift() { // the chosen slot must survive small movements that are not a choice
-    using qmw::WheelPointer;
-    const auto step = [](WheelPointer& p, float dx, float dy, uint64_t t) { p.step(dx, dy, 0, 0, true, true, 40, 1440, t); };
     WheelPointer p;
-    step(p, 60, 0, 1000); assert(p.active() && p.x > 0);
-    for (int i = 0; i < 6; ++i) step(p, -3, 0, 1200 + 10*i);  // hand recoil after a flick
-    assert(!p.active());
-    p = {}; step(p, 60, 0, 1000);
-    for (int i = 0; i < 8; ++i) { step(p, 0, 6, 1200 + 100*i); assert(!p.active()); p.rest(); } // drift between wheel notches
-    p = {}; step(p, 60, 0, 1000); step(p, 0, 0, 1100); assert(p.active()); // no movement: still held inside the gesture
-    step(p, -30, 0, 1400); assert(p.active() && p.x < 0);                  // a real gesture back is taken at once
-    puts("Mouse drift OK: recoil and scrolling keep the slot");
+    step(p, 300, 0); step(p, -60, 20); step(p, 0, 0);
+    assert(p.active() && p.x > 0);                                             // recoil keeps the slot
+    p.step(99, 99, 0, 0, true, false, 100); assert(!p.active());               // mouse off
+    p.step(99, 99, -1, 0, false, false, 100); assert(p.active() && p.stick && p.x == -1 && p.y == 0);
+    step(p, 0, 200); assert(p.active() && !p.stick && p.x == 0 && p.y > 0);    // back to the mouse, from the centre
+}
+void mouseLikeGame() { // recorded in the game's own wheel without the mod: movement, then the slot the game showed
+    struct Row { int dx, dy, slot; };
+    const std::vector<std::vector<Row>> wheels = {
+        {{0,0,2},{-6,-2,2},{-18,-3,2},{-36,-2,2},{-47,-2,2},{-53,-1,2},{-58,-2,2},{-73,-3,2},{-45,-1,6},{-93,-1,6},{-83,0,6},{-55,-1,6},
+         {-42,-1,6},{-16,-1,6},{-4,-1,6},{-1,0,6},{-1,0,6},{-1,0,6},{-3,-1,6},{-2,0,6},{-1,0,6},{-1,0,6}},
+        {{0,0,2},{1,0,2},{1,0,2},{0,-1,2},{1,0,2},{-13,-6,2},{-30,-9,2},{-38,-7,2},{-50,-6,2},{-73,-4,2},{-64,0,2},{-39,1,6},{-72,7,6},
+         {-66,8,6},{-48,7,6},{-43,5,6},{-31,3,6},{-22,1,6},{-6,0,6},{-1,0,6},{-1,0,6}},
+        {{0,0,6},{-1,0,6},{-5,-1,6},{-16,-3,6},{-39,-2,6},{-54,0,6},{-66,3,6},{-93,7,6},{-94,10,6},{-79,7,6},{-56,4,6},{-32,2,6},
+         {-4,0,6},{7,0,6},{28,0,6},{69,-3,6},{92,-8,6},{143,-14,6},{113,-8,6},{99,-3,6},{38,0,2},{33,0,2},{-2,0,2},{-15,-2,2},{-40,-5,2},
+         {-83,-8,2},{-112,-4,2},{-142,0,2},{-116,3,2},{-107,6,2},{-43,3,6},{-31,3,6},{-2,1,6}},
+        {{0,0,2},{5,19,2},{18,47,2},{43,95,2},{40,87,2},{27,74,2},{21,55,3},{17,46,3},{3,17,3},{0,1,3},{0,0,4}},
+        {{0,0,2},{0,-1,2},{0,-1,2},{1,-1,2},{0,-2,2},{0,-1,2},{1,-1,2},{0,-1,2},{0,-1,2},{1,-1,2},{0,-1,2},{1,-2,2},{0,-1,2},{1,-1,2},
+         {0,-2,2},{0,-1,2}},
+        {{0,0,2},{-1,1,2},{-4,1,2},{-7,1,2},{-10,2,2},{-10,3,2},{-6,2,2},{-1,1,2},{-1,0,2},{-1,1,2},{0,2,2},{-2,8,2},{-1,16,2},{1,34,2},
+         {4,66,2},{3,50,2},{7,69,2},{7,44,4},{12,62,4},{16,67,4},{10,35,4},{5,18,4},{2,6,4},{1,0,4},{0,-1,4}},
+        {{0,0,4},{-9,-1,4},{-19,-2,4},{-50,-2,4},{-54,0,4},{-78,5,4},{-104,6,4},{-75,3,6},{-127,1,6},{-93,3,6},{-46,1,6},{-8,0,6},
+         {2,0,6},{27,-5,6},{60,-16,6},{64,-18,6},{73,-19,6},{72,-19,6},{67,-21,6},{58,-20,6},{35,-12,6},{7,-2,1},{1,0,1},{1,-2,1},
+         {3,-13,1},{4,-33,1},{0,-38,1},{-10,-38,1},{-20,-31,1},{-30,-27,1},{-49,-27,1},{-54,-17,1},{-42,-9,0},{-63,-8,0},{-82,-5,0},
+         {-26,-1,7},{-42,1,7},{-21,3,7},{-11,2,7},{-13,4,7},{-11,6,7},{-19,10,7},{-15,10,7},{-14,11,7},{-25,21,7},{-18,18,6},{-33,36,6},
+         {-32,45,6},{-10,27,6},{-3,22,6},{2,15,6},{3,14,6},{2,6,6},{2,3,5},{3,6,5},{2,1,5},{0,1,5},{0,-1,5},{-1,-2,5},{-3,-3,5},{-4,-2,5},
+         {-4,-3,5},{-7,-6,5},{-10,-10,5},{-8,-9,5},{-6,-14,5},{-4,-11,6},{-4,-26,6},{8,-50,6},{17,-34,6},{45,-54,6},{54,-45,6},{39,-26,7},
+         {84,-44,7},{33,-13,0},{35,-10,0},{28,-4,0},{26,4,0},{39,11,0},{34,11,1},{60,20,1},{86,32,1},{59,30,1},{45,35,1},{20,25,2},
+         {11,43,2},{-8,34,2},{-19,27,2},{-45,37,2},{-29,16,3},{-95,28,3},{-64,2,3},{-38,-4,4},{-60,-15,4},{-31,-15,5},{-28,-19,5},
+         {-15,-15,5},{-9,-9,5},{-6,-9,5},{-3,-7,5},{-4,-10,5},{-2,-6,5},{-3,-8,5},{-2,-9,5},{-2,-7,6},{-5,-11,6},{-8,-16,6},{-9,-14,6},
+         {-12,-12,6},{-16,-12,6},{-15,-9,6},{-19,-7,6},{-12,-2,6},{-4,-1,6},{-2,0,6},{-1,1,6},{-1,1,6},{-1,0,6}},
+        {{0,0,6},{-1,-1,6},{-3,-1,6},{-6,-2,6},{-18,-3,6},{-28,-4,6},{-38,-3,6},{-59,-3,6},{-62,-1,6},{-71,0,6},{-53,0,6},{-43,0,6},
+         {-36,-1,6},{-27,0,6},{-21,0,6},{-10,0,6},{-6,0,6},{-3,0,6},{-1,0,6},{-2,0,6},{-1,0,6},{-1,0,6},{-3,0,6},{-3,0,6},{-6,-1,6},
+         {-6,0,6},{-5,0,6},{-5,-1,6},{-2,0,6},{-2,0,6},{-1,-1,6},{-1,0,6}},
+        {{0,0,6}},
+        {{0,0,6},{0,2,6},{-2,27,6},{2,54,6},{13,70,6},{11,81,6},{6,60,6},{3,35,4},{2,33,4},{1,20,4},{0,2,4}},
+        {{0,0,4}}};
+    int total = 0, wrong = 0;
+    for (const auto& rows : wheels) {
+        qmw::WheelPointer p;
+        int now = rows[0].slot, late[2] = {now, now}; // the game shows its choice two frames later
+        for (const Row& r : rows) {
+            p.step(float(r.dx), float(r.dy), 0, 0, true, true, 100);
+            if (p.active()) now = int(std::lround(std::atan2(p.x, -p.y) / .78539816f) + 8) % 8;
+            ++total; wrong += late[0] != r.slot;
+            late[0] = late[1]; late[1] = now;
+        }
+    }
+    printf("Mouse like the game: %d of %d samples differ\n", wrong, total);
+    assert(wrong <= 14);
 }
 void cursorScale() { // the hook speaks in physical pixels, whatever the scale of the calling thread
     const auto before = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
@@ -145,16 +159,6 @@ void cursorScale() { // the hook speaks in physical pixels, whatever the scale o
     SetThreadDpiAwarenessContext(before);
     assert(same);
     printf("Cursor OK: physical %ld,%ld, seen by an unaware program %ld,%ld\n", ours.x, ours.y, virtualised.x, virtualised.y);
-}
-void mouseScale() { // what the player saw: 1 px of real movement at 125 %, cursor resting low on the left
-    using qmw::WheelPointer;
-    const float x = 300, y = 900;
-    WheelPointer bad, good;
-    bad.step(x - x/1.25f, y - 1 - y/1.25f, 0, 0, true, true, 40, 1080, 1000);  // one pixel up
-    assert(bad.active() && bad.y > .9f);                                       // read as a full push down
-    good.step(0, -1, 0, 0, true, true, 40, 1080, 1000);
-    assert(!good.active() && good.y < 0);
-    puts("Mouse at 125% OK: one pixel no longer selects the bottom slot");
 }
 void slotNavigation() {
     roue::Wheel wheel;
@@ -421,7 +425,7 @@ int main() {
         run(6,5); buf[8]=8; run(6,6); OK(buf[8]==8);
         buf[8]=6; run(6,11); OK(buf[8]==6);
     }
-    languages(); pads(); mouseOptions(); mouseTravel(); mouseDrift(); cursorScale(); mouseScale(); slotNavigation();
+    languages(); pads(); mouseOptions(); mouseTravel(); mouseLikeGame(); cursorScale(); slotNavigation();
     const uint64_t g = (uint64_t)VirtualAlloc(nullptr, 0xAC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     const uint64_t h = (uint64_t)VirtualAlloc(nullptr, 0x100000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     OK(!page::start(g));

@@ -29,10 +29,10 @@ for host, folder in [("VISE", "plugins"), ("ViceHook", "mods")]:
         for notice in sorted((root / "licenses").glob("*.txt")):
             z.write(notice, "docs/licenses/" + notice.name)
         z.writestr("docs/README.md", f"""# {mod} TEST Mouse 2 — {host}
-FR — Dans QuickMountWheel.ini, section [Options.Controls.Mouse], MouseRadius = 40 par défaut.
+FR — Dans QuickMountWheel.ini, section [Options.Controls.Mouse], MouseSensitivity = 100 par défaut, comme la roue du jeu.
 Une valeur plus petite réduit la course. 0 rétablit la course basée sur la hauteur.
 Ne remplace pas tes touches personnalisées. Teste le chargeur puis le viseur et le retour au chargeur.
-EN — In QuickMountWheel.ini under [Options.Controls.Mouse], MouseRadius defaults to 40.
+EN — In QuickMountWheel.ini under [Options.Controls.Mouse], MouseSensitivity defaults to 100, the same as the game's wheel.
 Lower values shorten mouse travel. 0 restores height-based travel.
 Keep your custom bindings. Test magazine to sight and back again.
 

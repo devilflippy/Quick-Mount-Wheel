@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-VERSION = "1.0.3-rc4"
+VERSION = "1.0.3-rc5"
 NAME = "Quick-Mount-Wheel-" + VERSION
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit"
@@ -24,7 +24,7 @@ Jeu fermé, sauvegarde QuickMountWheel.ini et, s’il existe, QuickMountWheel.me
 
 Au premier lancement, le mod crée mods/QuickMountWheel/QuickMountWheel.ini depuis l’ancien fichier encore présent ou depuis le modèle QuickMountWheel.default.ini. Un fichier personnel déjà présent dans le nouveau dossier est prioritaire. Ne supprime jamais les dossiers partagés.
 
-Course de la souris : section [Options.Controls.Mouse], MouseRadius = 40 par défaut, même si la ligne manque dans ton fichier. Consulte docs/fr.pdf pour les commandes et les autres réglages.
+Sensibilité de la souris : section [Options.Controls.Mouse], MouseSensitivity = 100 par défaut, comme la roue du jeu, même si la ligne manque dans ton fichier. Consulte docs/fr.pdf pour les commandes et les autres réglages.
 
 ## Manual installation
 
@@ -32,7 +32,7 @@ With the game closed, back up QuickMountWheel.ini and any QuickMountWheel.memoir
 
 On first launch the mod creates mods/QuickMountWheel/QuickMountWheel.ini from a remaining legacy file or the QuickMountWheel.default.ini template. An existing personal file in the new location always takes priority. Never remove shared folders.
 
-Mouse travel: section [Options.Controls.Mouse], MouseRadius defaults to 40 even when the line is missing from your file. See docs/en.pdf for controls and other settings.
+Mouse sensitivity: section [Options.Controls.Mouse], MouseSensitivity defaults to 100, the same as the game's wheel, even when the line is missing from your file. See docs/en.pdf for controls and other settings.
 """
 
 

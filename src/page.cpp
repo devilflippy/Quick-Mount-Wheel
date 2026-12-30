@@ -524,10 +524,11 @@ void draw_slot(int kind, float x,float y,bool named){
 }
 void aim(float x, float y) { // la carte occupee la plus proche de la direction de la souris
     const float a = std::atan2(x, -y);
+    const int was = g_wheel.hover;
     float best = 9;
     for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
         if (g_wheel.spots[i].nothing()) continue;
-        const float d = std::fabs(std::remainder(a - seat(i) * .78539816f, 6.2831853f));
+        const float d = std::fabs(std::remainder(a - seat(i) * .78539816f, 6.2831853f)) - (i == was ? .05f : 0); // on the border, the slot already chosen wins, as in the game
         if (d < best) best = d, g_wheel.hover = i;
     }
 }
@@ -931,7 +932,13 @@ void script() {
                 const bool click = any(touches::ouvrir) || ((m.buttons & 1) && has(touches::ouvrir, VK_LBUTTON));
                 if (!click) held = 0, fired = false;
                 else if (!held) held = now;
-                else if (weapon && !fired && now - held > 700) fired = true, mode(1), say("MODE ouvert par nous"); // le jeu ne l'a pas fait
+                // The game opens it by itself after about 0.7 s, and changes all its prompts at once. Doing it first left the old prompts beside
+                // the new one for a few frames: only step in when the game clearly has not.
+                else if (weapon && !fired && now - held > 1000) {
+                    const uint8_t none = 0;
+                    fired = true; page::put(g_view.root + page::kModifyPrompt, &none, 1, tell); prompt = false;
+                    mode(1); say("START ouverture par le mod, %llu ms d'appui", (unsigned long long)(now - held));
+                }
             }
             continue;
         }
@@ -946,6 +953,7 @@ void script() {
             for (bool& b : was) b = true;
             { const uint32_t none = 0; page::put(g_view.root + page::kCategory, &none, 4, tell); page::put(g_view.root + page::kName, &none, 4, tell); } // rouverte au coffre, l'etiquette est deja la blanche mais l'ecran garde l'ancien nom : ecrite deux fois, il la relit
             say("PAGE ouverte, %d champs ecrits", show());
+            say("START page ouverte par %s", g_mine ? "le mod" : "le jeu");
             RECT first{};
             if (front(window) && GetClientRect(window, &first)) layer.draw(first.right, first.bottom); // with the cards, not one tick later
             continue;
@@ -961,7 +969,7 @@ void script() {
         GetClientRect(window, &rc);
         static bool reported = false;
         if (!reported) {
-            say("START mouse enabled=%d radius=%d client=%ldx%ld", int(g_keys.mouse), g_keys.mouseRadius, rc.right, rc.bottom);
+            say("START mouse enabled=%d sensitivity=%d%% client=%ldx%ld", int(g_keys.mouse), g_keys.mouseSensitivity, rc.right, rc.bottom);
             reported = true;
         }
         if (InterlockedCompareExchange(&g_first_state, 2, 1) == 1)
@@ -984,7 +992,7 @@ void script() {
             g_panel.mouse(g_keys.on_pad ? 0 : std::clamp(scroll, -.1f, .1f));
         } else {
             pointer.step(float(dx), float(dy), g_pad.x, g_pad.y, keyboardHeld,
-                         g_keys.mouse, g_keys.mouseRadius, rc.bottom, now);
+                         g_keys.mouse, g_keys.mouseSensitivity);
             if (pointer.active()) {
                 if (pointer.stick || dx || dy) g_keys.on_pad = pointer.stick;
                 aim(pointer.x, pointer.y);
@@ -1029,8 +1037,6 @@ void script() {
             hit[i] = (d && !was[i]) || (!g_panel.open() && ((turn > 0 && has(i, touches::kWheelUp)) || (turn < 0 && has(i, touches::kWheelDown))));
             was[i] = d;
         }
-        // Scrolling through parts or confirming nudges the mouse: that drift must not add up to another slot.
-        if (g_keys.mouseRadius && !pointer.stick && (turn || hit[touches::valider] || hit[touches::derniere])) pointer.rest();
         bool ours = hover != g_wheel.hover;
         const auto after = [&](prereglages::Panel::Done done) { // ce que le panneau vient de faire
             using P = prereglages::Panel;
@@ -1215,7 +1221,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.3-rc4, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.3-rc5, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
