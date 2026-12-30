@@ -2,6 +2,8 @@
 
 Change attachments from the weapon wheel, compare stats on a 3D preview and save three presets per weapon. Use the vehicle’s weapon inventory for compatible workshop changes.
 
+[Known issues and planned features](#known-issues-and-planned-features)
+
 **GTA VI · Story Mode · PC · 1.0.2**
 
 **[Download · Quick-Mount-Wheel-1.0.2-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.sha256)
@@ -27,6 +29,36 @@ VISE could show the 3D weapon with empty attachment slots. The plugin now identi
 [Download · Quick-Mount-Wheel-1.0.2.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/SHA256SUMS.txt)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
+
+## Known issues and planned features
+
+Please check these lists before opening an [issue](https://github.com/devilflippy/Quick-Mount-Wheel/issues): everything here is already known or planned.
+
+### Known issues
+
+- The wheel can display incorrectly the first time it opens in a session. *Fix in progress.*
+- The wheel can stay unavailable for several seconds after you take a weapon out of the trunk. *Fix in progress.*
+- Up to 1.0.3-rc1, the mouse can stick to the bottom or right slots when the Windows display scale is above 100%. *Fixed in 1.0.3-rc2.*
+
+### Planned features
+
+No release date yet.
+
+- An in-game settings page, so you no longer need to edit the INI file.
+- Support for reticles from other sight mods.
+- With Under Cover Carry: an icon that warns you when an attachment would make the weapon impossible to conceal.
+
+### Bugs and ideas
+
+**Found a bug or have an idea?** Open an [issue](https://github.com/devilflippy/Quick-Mount-Wheel/issues/new) on GitHub and include:
+- your mod version and PC port (for example Vodka or Vodka Continued) with its version
+- what you did, what happened and what you expected, with a video or screenshot if you can
+- keyboard and mouse, or controller model and USB or Bluetooth
+- your other gameplay or control mods
+- for display or mouse problems, your resolution and Windows display scale
+- `QuickMountWheel.log` and `vise.log` from the same session. Remove any personal paths first.
+
+For an idea, just describe what you would like and why.
 
 ## Manuals for the manual ZIP
 
