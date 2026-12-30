@@ -1,6 +1,7 @@
 // SPDX-FileCopyrightText: 2026 DevilFlippy
 // SPDX-License-Identifier: GPL-3.0-only
 #include "cadence.hpp"
+#include "cursor_position.hpp"
 // QuickMountWheel : essai de la page « Personnaliser » dans la vraie roue du jeu (page.hpp). Le jeu garde son mode Personnaliser : camera, temps,
 // retour (Ctrl), silencieux (R) et lampe restent les siens. Ici : les cartes deviennent les emplacements de l'arme, la souris choisit la
 // carte, A et E la piece. Rien n'est monte avant la fermeture de la roue : tous les choix partent alors ensemble. Rien n'est lu dans le coffre.
@@ -85,11 +86,17 @@ bool down(int vk) { return GetAsyncKeyState(vk) & 0x8000; }
 // Notre pointeur. La couche clavier-souris de Vodka cache le curseur et le tient au centre : sa place ne dit alors rien. Les
 // deplacements demandes a Windows sont donc additionnes ici, par un guet pose seulement pendant que la roue est ouverte.
 volatile LONG g_watch = 0, g_dx = 0, g_dy = 0;
+struct FirstMove { POINT hook, physical, seen; }; // for the log: the first movement of the session, read all three ways
+FirstMove g_first{};
+volatile LONG g_first_state = 0; // 0 nothing yet, 1 ready to log, 2 logged
 LRESULT CALLBACK on_mouse(int code, WPARAM what, LPARAM l) {
     if (code == HC_ACTION && what == WM_MOUSEMOVE) {
         POINT now;
         const auto* m = (const MSLLHOOKSTRUCT*)l;
-        if (GetCursorPos(&now)) { InterlockedAdd(&g_dx, m->pt.x - now.x); InterlockedAdd(&g_dy, m->pt.y - now.y); }
+        if (qmw::physicalCursor(now)) {
+            InterlockedAdd(&g_dx, m->pt.x - now.x); InterlockedAdd(&g_dy, m->pt.y - now.y);
+            if (!g_first_state) { g_first = {m->pt, now, now}; GetCursorPos(&g_first.seen); InterlockedExchange(&g_first_state, 1); }
+        }
         HWND w; if (tenue::aim_ours() && tenue::cursor_held() && front(w)) return 1; // comptee pour nous, jamais donnee au jeu
     }
     if (code == HC_ACTION && (what == WM_MOUSEWHEEL || what == WM_MOUSEHWHEEL) && tenue::wheel_ours()) { // comptee ici, jamais donnee au jeu
@@ -928,6 +935,9 @@ void script() {
             say("START mouse enabled=%d radius=%d client=%ldx%ld", int(g_keys.mouse), g_keys.mouseRadius, rc.right, rc.bottom);
             reported = true;
         }
+        if (InterlockedCompareExchange(&g_first_state, 2, 1) == 1)
+            say("START mouse move to %ld,%ld from %ld,%ld, game sees %ld,%ld", g_first.hook.x, g_first.hook.y,
+                g_first.physical.x, g_first.physical.y, g_first.seen.x, g_first.seen.y);
         // Drain deltas even when disabled so reopening the page cannot replay old motion.
         const LONG dx = InterlockedExchange(&g_dx, 0), dy = InterlockedExchange(&g_dy, 0);
         const int hover = g_wheel.hover;
@@ -1176,7 +1186,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.3-rc1, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.3-rc2, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||

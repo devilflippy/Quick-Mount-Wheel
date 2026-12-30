@@ -1,4 +1,5 @@
 // Controle hors du jeu de page.hpp : une fausse image du jeu, avec la table des objets, la racine, les 8 cartes et la table des images.
+#include "cursor_position.hpp"
 #include "anneau.hpp"
 #include "sony.hpp"
 #include "page.hpp"
@@ -127,6 +128,33 @@ void mouseDrift() { // the chosen slot must survive small movements that are not
     p = {}; step(p, 60, 0, 1000); step(p, 0, 0, 1100); assert(p.active()); // no movement: still held inside the gesture
     step(p, -30, 0, 1400); assert(p.active() && p.x < 0);                  // a real gesture back is taken at once
     puts("Mouse drift OK: recoil and scrolling keep the slot");
+}
+void cursorScale() { // the hook speaks in physical pixels, whatever the scale of the calling thread
+    const auto before = SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
+    bool same = false;
+    POINT ours{}, physical{}, virtualised{};
+    for (int i = 0; i < 50 && !same; ++i) { // the real mouse may move between two reads
+        if (!qmw::physicalCursor(ours)) break;
+        GetCursorPos(&virtualised);
+        assert(AreDpiAwarenessContextsEqual(GetThreadDpiAwarenessContext(), DPI_AWARENESS_CONTEXT_UNAWARE));
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE);
+        GetCursorPos(&physical);
+        SetThreadDpiAwarenessContext(DPI_AWARENESS_CONTEXT_UNAWARE);
+        same = ours.x == physical.x && ours.y == physical.y;
+    }
+    SetThreadDpiAwarenessContext(before);
+    assert(same);
+    printf("Cursor OK: physical %ld,%ld, seen by an unaware program %ld,%ld\n", ours.x, ours.y, virtualised.x, virtualised.y);
+}
+void mouseScale() { // what the player saw: 1 px of real movement at 125 %, cursor resting low on the left
+    using qmw::WheelPointer;
+    const float x = 300, y = 900;
+    WheelPointer bad, good;
+    bad.step(x - x/1.25f, y - 1 - y/1.25f, 0, 0, true, true, 40, 1080, 1000);  // one pixel up
+    assert(bad.active() && bad.y > .9f);                                       // read as a full push down
+    good.step(0, -1, 0, 0, true, true, 40, 1080, 1000);
+    assert(!good.active() && good.y < 0);
+    puts("Mouse at 125% OK: one pixel no longer selects the bottom slot");
 }
 void slotNavigation() {
     roue::Wheel wheel;
@@ -387,7 +415,7 @@ int main() {
         run(6,5); buf[8]=8; run(6,6); OK(buf[8]==8);
         buf[8]=6; run(6,11); OK(buf[8]==6);
     }
-    languages(); pads(); mouseOptions(); mouseTravel(); mouseDrift(); slotNavigation();
+    languages(); pads(); mouseOptions(); mouseTravel(); mouseDrift(); cursorScale(); mouseScale(); slotNavigation();
     const uint64_t g = (uint64_t)VirtualAlloc(nullptr, 0xAC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     const uint64_t h = (uint64_t)VirtualAlloc(nullptr, 0x100000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     OK(!page::start(g));
