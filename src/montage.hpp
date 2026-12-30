@@ -302,7 +302,7 @@ inline void on_body(Ped p, std::vector<Record>& out, bool tell = false) {
     const uint64_t equipment = safe_query(equipment_of, &ref), owner = equipment ? peek<uint64_t>(equipment + 0x10) : 0;
     const int inv = inventory(p);
     if (tell) say("  porte : equipement %d, porteur %d, inventaire %08X, appel refuse %d, arme choisie %08X", equipment != 0, owner != 0, (uint32_t)inv, g_fault, (uint32_t)invoke_native(kHeld, p));
-    for (int i = 0; owner && i < 24; ++i) {
+    for (int i = 0; owner && i < 30; ++i) { // six carried places of five cells; the second long gun is in the sixth
         const uint64_t held = peek<uint64_t>(owner + 0x88 + 8 * i);
         if (!held) continue;
         const Guid raw = peek<Guid>(held);

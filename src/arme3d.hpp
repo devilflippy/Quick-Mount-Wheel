@@ -244,7 +244,7 @@ struct Preview {
     void ask() {
         const uint32_t kind = token();
         if (!kind) { montage::say("ARME3D : genre de tache introuvable"); failed = true; return; }
-        const Place p = here(); // creee a sa place : rien a deplacer ensuite, la camera de la roue ne bouge pas
+        const Place p = inside(); // d'abord dans le corps du joueur, voir move()
         uint64_t r[2] = {}, cells[20] = {owner.a, owner.b, 0, 0, 0, copy_of.a, copy_of.b, 0, pair(p.at.x, p.at.y), pair(p.at.z, 0), 0, 0, 0x100000000, 0, 0, 0, 0, 0, 0, kind};
         if (g_setup.sheet) cells[0] = cells[1] = cells[5] = cells[6] = 0, cells[2] = (uint64_t)g_setup.sheet << 32;
         if (!montage::g_call(0x369B62E9F091CA37, cells, 20, r) || r[0] < 0x10000) { montage::say("ARME3D : creation refusee"); failed = true; return; }
@@ -305,10 +305,9 @@ struct Preview {
         }
         if (measure_at && now >= measure_at) measure_at = 0, measure();
         glide(false);
+        if (show_in) --show_in;
         move();
-        // Seen only once the blur spares it, and in the same frame as the body goes: no blurred gun over the player.
-        if (show_in && !--show_in) call(0x37B27ED0E86B4B03, {object[0], object[1], 1});
-        if (!show_in) veil(true);
+        if (!show_in) veil(true); // in the same frame as the gun takes its place
         if (!g_setup.bare) keep_clear(now);
         if (check && now >= check) { // le jeu l'a-t-il vraiment posee et montree ?
             check = 0;
@@ -369,7 +368,7 @@ private:
         const uint64_t a = object[0], b = object[1];
         call(0x5EF7C058F31248D7, {a, b, 0});       // ni chute
         call(0xF6BAC47309907DF6, {a, b, 0, 0, 0}); // ni choc
-        call(0x37B27ED0E86B4B03, {a, b, 0}); show_in = 3; // cachee tant que le flou ne l'epargne pas, voir step()
+        call(0x37B27ED0E86B4B03, {a, b, 1}); show_in = 6; // visible, mais encore dans le corps du joueur, voir move()
         call(0x58378840A04BF80F, {a, b, 400});     // distance d'affichage, comme chez l'armurier
         check = now + 400;
         alignas(16) float low_[4] = {}, high_[4] = {};
@@ -391,8 +390,11 @@ private:
         if (tell) montage::say("ARME3D camera %.2f %.2f %.2f, angles %.3f %.3f %.3f, champ %.2f, arme posee %.2f %.2f %.2f", eye.x, eye.y, eye.z, look_.x, look_.y, look_.z, number(f[0]), p.at.x, p.at.y, p.at.z);
         return p;
     }
+    // The blur spares an object only a few frames after it is first drawn (rc6 test: a hidden gun stayed blurred for three frames once shown).
+    // So it is drawn first upright inside the player's body, out of sight, and jumps to its place once it is sharp.
+    Place inside() const { return {vec(0x6C660BB25792A0F9, {owner.a, owner.b, 1}), {0, 1.5707963f, 0}}; }
     void move(bool tell = false) { // 8A3BB2FCB3507760, celle de l'armurier, ne fait qu'inscrire la demande dans une file (1458D0700) : jamais vue agir dans la roue
-        const Place p = here(tell);
+        const Place p = show_in ? inside() : here(tell);
         call(0x53E25C7ADC65CCAE, {object[0], object[1], pair(p.at.x, p.at.y), pair(p.at.z, 0), 0, 0, 0, 0});
         call(0x0121BBE16337CEB2, {object[0], object[1], pair(p.turn.x, p.turn.y), pair(p.turn.z, 0), 2, 1});
     }
