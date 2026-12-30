@@ -21,14 +21,21 @@ for host, folder in [("VISE", "plugins"), ("ViceHook", "mods")]:
     if wheel and host == "VISE":
         circle = "plugins/QuickMountWheelCircle.asi"
         payload[circle] = (root / "out" / circle).read_bytes()
-    target = root / "out" / f"{root.name}-TEST-HUD-{host}-6Mods.zip"
+    target = root / "out" / f"{root.name}-TEST-Mouse-2-{host}-6Mods.zip"
     with ZipFile(target, "w", ZIP_DEFLATED) as z:
         for key, data in payload.items():
             z.writestr(key, data)
         z.write(root / "LICENSE", "docs/LICENSE")
         for notice in sorted((root / "licenses").glob("*.txt")):
             z.write(notice, "docs/licenses/" + notice.name)
-        z.writestr("docs/README.md", f"""# {mod} TEST — {host}
+        z.writestr("docs/README.md", f"""# {mod} TEST Mouse 2 — {host}
+FR — Dans QuickMountWheel.ini, section [Options.Controls.Mouse], MouseRadius = 40 par défaut.
+Une valeur plus petite réduit la course. 0 rétablit la course basée sur la hauteur.
+Ne remplace pas tes touches personnalisées. Teste le chargeur puis le viseur et le retour au chargeur.
+EN — In QuickMountWheel.ini under [Options.Controls.Mouse], MouseRadius defaults to 40.
+Lower values shorten mouse travel. 0 restores height-based travel.
+Keep your custom bindings. Test magazine to sight and back again.
+
 FR — Installe une seule variante. Vérifie la destination {folder}/ dans 6Mods.
 Le chargeur doit déjà être présent. Conserve une copie de tes réglages.
 Le correctif du cercle de Quick Mount Wheel nécessite VISE.

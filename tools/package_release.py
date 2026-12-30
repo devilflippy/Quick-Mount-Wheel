@@ -1,0 +1,85 @@
+"""Build the 6Mods and manual release ZIPs from out/ after build.cmd. Never install or upload anything."""
+from hashlib import sha256
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
+
+import manuals
+
+VERSION = "1.0.3-rc1"
+NAME = "Quick-Mount-Wheel-" + VERSION
+ROOT = Path(__file__).resolve().parents[1]
+EDIT = ROOT / "docs" / "edit"
+MODULES = {"QuickMountWheel.asi": "mods", "QuickMountWheelCircle.asi": "plugins"}
+
+MANUAL_README = f"""# Quick Mount Wheel {VERSION}
+
+Préversion : garde une copie de tes réglages, de tes préréglages et de ta version actuelle.
+Prerelease: keep a copy of your settings, presets and current version.
+
+## Installation manuelle
+
+Jeu fermé, sauvegarde QuickMountWheel.ini et, s’il existe, QuickMountWheel.memoire.txt en dehors du dossier de jeu. Avec ViceHook, copie le contenu de mods/ et plugins/ dans les dossiers correspondants à côté de vodka.exe, en gardant les sous-dossiers. QuickMountWheelCircle.asi va dans plugins/ et nécessite VISE. Pour 6Mods, utilise uniquement le ZIP séparé qui finit par -6Mods.zip.
+
+Au premier lancement, le mod crée mods/QuickMountWheel/QuickMountWheel.ini depuis l’ancien fichier encore présent ou depuis le modèle QuickMountWheel.default.ini. Un fichier personnel déjà présent dans le nouveau dossier est prioritaire. Ne supprime jamais les dossiers partagés.
+
+Course de la souris : section [Options.Controls.Mouse], MouseRadius = 40 par défaut, même si la ligne manque dans ton fichier. Consulte docs/fr.pdf pour les commandes et les autres réglages.
+
+## Manual installation
+
+With the game closed, back up QuickMountWheel.ini and any QuickMountWheel.memoire.txt outside the game directory. With ViceHook, copy the contents of mods/ and plugins/ into the matching folders next to vodka.exe and keep all subfolders. QuickMountWheelCircle.asi belongs in plugins/ and requires VISE. For 6Mods, use only the separate -6Mods.zip.
+
+On first launch the mod creates mods/QuickMountWheel/QuickMountWheel.ini from a remaining legacy file or the QuickMountWheel.default.ini template. An existing personal file in the new location always takes priority. Never remove shared folders.
+
+Mouse travel: section [Options.Controls.Mouse], MouseRadius defaults to 40 even when the line is missing from your file. See docs/en.pdf for controls and other settings.
+"""
+
+
+def guides(installation):
+    with TemporaryDirectory() as work:
+        for path in sorted(EDIT.glob("*.txt")):
+            manuals.build(path, Path(work), installation.get(path.stem))
+        return {f"docs/{p.name}": p.read_bytes() for p in Path(work).glob("*.pdf")}
+
+
+def write(target, entries):
+    with ZipFile(target, "w") as archive:
+        for name, data in sorted(entries.items()):
+            archive.writestr(ZipInfo(name), data, compress_type=ZIP_DEFLATED, compresslevel=9)
+    with ZipFile(target) as archive:
+        if archive.testzip() or {n: archive.read(n) for n in archive.namelist()} != entries:
+            raise ValueError("Archive check failed: " + target.name)
+    digest = sha256(target.read_bytes()).hexdigest()
+    target.with_suffix(".sha256").write_text(f"{digest}  {target.name}\n", encoding="ascii", newline="\n")
+    print(target.name, len(entries), "files", target.stat().st_size, "bytes", digest)
+
+
+def build(output):
+    modules = {n: (ROOT / "out" / folder / n).read_bytes() for n, folder in MODULES.items()}
+    if VERSION.encode() not in modules["QuickMountWheel.asi"]:
+        raise ValueError("Run build.cmd first: the module does not report " + VERSION)
+    assets = {p.relative_to(ROOT / "mods").as_posix(): p.read_bytes()
+              for p in (ROOT / "mods" / "QuickMountWheel").rglob("*") if p.is_file()}
+    if len(assets) != 69:
+        raise ValueError(f"Expected 69 data files, found {len(assets)}")
+    legal = {"LICENSE": (ROOT / "LICENSE").read_bytes()}
+    legal.update({"licenses/" + p.name: p.read_bytes() for p in (ROOT / "licenses").glob("*.txt")})
+    manuals.VERSION = VERSION
+    manuals.font("Regular", "arial.ttf")
+    manuals.font("Bold", "arialbd.ttf")
+    steps = dict(row.split("|", 1) for row in (EDIT / "6mods" / "install.txt").read_text("utf-8").splitlines())
+    readme = (EDIT / "6mods" / "README.md").read_text("utf-8").replace("1.0.2", VERSION)
+    output.mkdir(parents=True, exist_ok=True)
+    write(output / (NAME + "-6Mods.zip"), {
+        **{"plugins/" + n: data for n, data in {**assets, **modules}.items()},
+        **{"docs/" + n: data for n, data in legal.items()},
+        **guides(steps), "docs/README.md": readme.encode("utf-8")})
+    write(output / (NAME + ".zip"), {
+        **{"mods/" + n: data for n, data in assets.items()},
+        **{f"{folder}/{n}": modules[n] for n, folder in MODULES.items()},
+        **legal, **guides({}), "README.md": MANUAL_README.encode("utf-8")})
+
+
+if __name__ == "__main__":
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "out")

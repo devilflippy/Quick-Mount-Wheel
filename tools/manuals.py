@@ -12,6 +12,7 @@ DOC = Path(__file__).resolve().parents[1] / "docs"
 FONTS = Path(os.environ.get("GUIDE_FONTS", "C:/Windows/Fonts"))
 EAST = {"ja": "YuGothM.ttc", "ko": "malgun.ttf", "zh-cn": "msyh.ttc", "zh-tw": "msjh.ttc"}
 W, H = A4
+VERSION = "1.0.2"
 INK, DIM, PAPER, LINE = "#161D30", "#4C586A", "#FFFFFF", "#D9DFE7"
 
 
@@ -78,7 +79,7 @@ def build(path, output=DOC, installation=None):
     def header(n):
         rect(0, 0, W, 114, INK)
         rect(0, 0, 8, 114, accent)
-        put(42, 33, "GTA VI    /    1.0.2" + ("    /    6Mods" if installation else ""), "Bold", 10, accent)
+        put(42, 33, "GTA VI    /    " + VERSION + ("    /    6Mods" if installation else ""), "Bold", 10, accent)
         put(W-42, 33, lang, body, 11, PAPER, True)
         put(40, 76, title, "Bold", 31, PAPER)
         put(42, 99, label if n == 1 else settings, body, 12, PAPER)

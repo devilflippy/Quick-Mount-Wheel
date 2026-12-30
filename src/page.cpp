@@ -66,7 +66,6 @@ bool native(uint64_t id, const uint64_t* args, int n, uint64_t out[2]) {
     return r != nullptr;
 }
 constexpr uint64_t kPlayerPed = 0x6471F11FF69D8A77;
-constexpr float kInner = .035f, kOuter = .10f;
 
 montage::Ped me() {
     g_init(kPlayerPed);
@@ -517,7 +516,6 @@ void draw_slot(int kind, float x,float y,bool named){
     }
 }
 void aim(float x, float y) { // la carte occupee la plus proche de la direction de la souris
-    if (std::sqrt(x * x + y * y) < kInner) return;
     const float a = std::atan2(x, -y);
     float best = 9;
     for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
@@ -797,7 +795,7 @@ void script() {
     g_ready = true;
     if (HANDLE h = CreateThread(nullptr, 0, watch, nullptr, 0, nullptr)) CloseHandle(h);
     bool was[touches::kActions] = {}, refused = false, seen_modify = false;
-    float px = 0, py = 0;
+    qmw::WheelPointer pointer;
     int wheel_was = 0, rewrites = 0, lines = 0;
     uint64_t refill = 0, looked = 0;
     CadenceRoue cadence;
@@ -909,7 +907,7 @@ void script() {
             if (!(p.a | p.b) || !take(p)) { refused = true; if (g_mine) mode(0); continue; }
             g_keys.load(g_ini, layout()); speak();
             InterlockedExchange(&g_dx, 0); InterlockedExchange(&g_dy, 0); InterlockedExchange(&g_watch, 1);
-            px = py = 0; rewrites = 0; refill = 0;
+            pointer = {}; rewrites = 0; refill = 0;
             wheel_was = 0; InterlockedExchange(&tenue::g_wheel_turn, 0);
             for (bool& b : was) b = true;
             { const uint32_t none = 0; page::put(g_view.root + page::kCategory, &none, 4, tell); page::put(g_view.root + page::kName, &none, 4, tell); } // rouverte au coffre, l'etiquette est deja la blanche mais l'ecran garde l'ancien nom : ecrite deux fois, il la relit
@@ -925,19 +923,34 @@ void script() {
         tenue::take_aim();
         tenue::take_wheel(); // tant que la page est ouverte, la molette ne va qu'a elle
         GetClientRect(window, &rc);
+        static bool reported = false;
+        if (!reported) {
+            say("START mouse enabled=%d radius=%d client=%ldx%ld", int(g_keys.mouse), g_keys.mouseRadius, rc.right, rc.bottom);
+            reported = true;
+        }
         // Drain deltas even when disabled so reopening the page cannot replay old motion.
         const LONG dx = InterlockedExchange(&g_dx, 0), dy = InterlockedExchange(&g_dy, 0);
-        if (g_keys.mouse || g_panel.open()) {
-            px += (float)dx / std::max<LONG>(rc.bottom, 1);
-            py += (float)dy / std::max<LONG>(rc.bottom, 1);
-        } else px = py = 0; // the controller's right stick is applied below
-        if (const float d = std::sqrt(px * px + py * py); d > kOuter) { px *= kOuter / d; py *= kOuter / d; }
-        if (px != 0 || py != 0) if (static float mx = 0, my = 0; px != mx || py != my) { if (std::fabs(px - mx) + std::fabs(py - my) > .004f && g_pad.x == 0 && g_pad.y == 0) g_keys.on_pad = false; mx = px; my = py; }
-        if (g_pad.x != 0 || g_pad.y != 0) px = g_pad.x * kOuter, py = g_pad.y * kOuter; // le stick droit montre la case, comme dans la roue du jeu
         const int hover = g_wheel.hover;
-        static float py_was = 0;
-        if (g_panel.open()) g_panel.mouse(g_keys.on_pad ? 0 : py - py_was), px = py = 0; else aim(px, py); // la souris choisit alors dans le panneau
-        py_was = py;
+        bool keyboardHeld = false;
+        int wheel_key = 0;
+        for (const int vk : g_keys.of[touches::tenir]) if (vk < 0x100) {
+            keyboardHeld |= down(vk);
+            if (!wheel_key) wheel_key = vk;
+        }
+        if (keyboardHeld) g_keys.on_pad = false;
+        if (g_panel.open()) {
+            pointer = {};
+            // Presets use vertical scrolling, not the radial selection sensitivity.
+            const float scroll = float(dy) / std::max<LONG>(rc.bottom, 1);
+            g_panel.mouse(g_keys.on_pad ? 0 : std::clamp(scroll, -.1f, .1f));
+        } else {
+            pointer.step(float(dx), float(dy), g_pad.x, g_pad.y, keyboardHeld,
+                         g_keys.mouse, g_keys.mouseRadius, rc.bottom, now);
+            if (pointer.active()) {
+                if (pointer.stick || dx || dy) g_keys.on_pad = pointer.stick;
+                aim(pointer.x, pointer.y);
+            }
+        }
         if (hover != g_wheel.hover && hover >= 0 && hover < (int)g_wheel.spots.size()) g_wheel.spots[hover].want(g_wheel.spots[hover].kept); // seulement regardee : oubliee
         bool taken[touches::kActions] = {}; // nos touches a nous : sinon le jeu les recoit aussi
         for (const int a : {touches::precedent, touches::suivant, touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3}) taken[a] = keep_from_game(a);
@@ -977,6 +990,8 @@ void script() {
             hit[i] = (d && !was[i]) || (!g_panel.open() && ((turn > 0 && has(i, touches::kWheelUp)) || (turn < 0 && has(i, touches::kWheelDown))));
             was[i] = d;
         }
+        // Scrolling through parts or confirming nudges the mouse: that drift must not add up to another slot.
+        if (g_keys.mouseRadius && !pointer.stick && (turn || hit[touches::valider] || hit[touches::derniere])) pointer.rest();
         bool ours = hover != g_wheel.hover;
         const auto after = [&](prereglages::Panel::Done done) { // ce que le panneau vient de faire
             using P = prereglages::Panel;
@@ -1042,10 +1057,8 @@ void script() {
         if (named && !g_listen) g_letter_out = g_letter_in;
         InterlockedExchange(&g_listen, named);
         { // le nom s'ecrit sans tenir la touche de la roue
-            bool really = false; int wheel_key = 0;
-            for (const int vk : g_keys.of[touches::tenir]) if (vk < 0x100) { really |= down(vk); if (!wheel_key) wheel_key = vk; }
-            static float seen_x = 0, seen_y = 0;
-            const bool moved = InterlockedExchange(&g_typed, 0) || turn || px != seen_x || py != seen_y; seen_x = px; seen_y = py;
+            const bool really = keyboardHeld;
+            const bool moved = InterlockedExchange(&g_typed, 0) || turn || dx || dy || g_pad.moved;
             const bool was_kept = g_keeper.keep, kept = tenue::ready() && wheel_key && g_keeper.step(named, g_panel.open(), really, moved, now);
             if (kept) tenue::hold(wheel_key); else tenue::drop();
             if (kept != was_kept) say("TOUCHE de la roue %s", kept ? "gardee tenue" : really ? "rendue au clavier" : "lachee");
@@ -1072,7 +1085,7 @@ void script() {
         if (const int got = page::peek<int>(g_view.root + page::kFocus); got != focus_was) say("CARTE du jeu %d (arme %d)", focus_was = got, g_focus);
         const int slot_step = int(hit[touches::suivant]) - int(hit[touches::precedent]);
         if (slot_step && !g_panel.open() && g_wheel.cycle_slot(slot_step)) {
-            px = py = py_was = 0; // discard the previous mouse direction after a keyboard step
+            pointer = {}; // discard the previous mouse direction after a keyboard step
             ours = true;
         }
         if (hit[touches::piece_avant]) g_wheel.scroll(-1), ours = true;
@@ -1163,7 +1176,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.2-rc4, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.3-rc1, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||

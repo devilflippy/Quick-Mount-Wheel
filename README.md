@@ -20,6 +20,12 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 **Pourquoi garder les .txt ?** Le mod lit les traductions des menus dans `QuickMountWheel/Languages/QuickMountWheel.<langue>.txt`. La roue lit aussi les données des armes et des accessoires dans `QuickMountWheel/Data/QuickMountWheel.txt`. Seul le contenu de `plugins/` doit être installé.
 
+### 1.0.3-rc1 · Mouse selection / Sélection à la souris (prerelease / préversion)
+
+**EN** · Going back to the previous slot now takes about 55 px of mouse travel at any resolution, instead of 13.5% of the screen height. The slot no longer changes while you scroll through parts. `MouseRadius` in `[Options.Controls.Mouse]` sets the travel (default 40, 0 for the old behavior). `Souris = 0` now really turns mouse selection off, and the optional `Precedent` and `Suivant` keys change slot without it. Controller buttons stay on screen after you release the stick, which has not been tested in game yet. This prerelease has not been tested with JF PC Native Controls.
+
+**FR** · Revenir à la case précédente demande maintenant environ 55 px de souris à toute résolution, au lieu de 13,5 % de la hauteur de l’écran. La case ne change plus pendant le défilement des pièces. `MouseRadius` dans `[Options.Controls.Mouse]` règle la course (40 par défaut, 0 pour l’ancien comportement). `Souris = 0` coupe enfin la sélection à la souris, et les touches facultatives `Precedent` et `Suivant` changent de case sans elle. Les boutons de la manette restent affichés quand tu relâches le stick, ce qui n’a pas encore été testé en jeu. Cette préversion n’a pas été testée avec JF PC Native Controls.
+
 ### 1.0.2 · DualSense & installation
 
 **EN** · This release adds PS5 DualSense support and fixes dropped L1 input when Windows batches USB reports. It also improves game detection with standalone ViceHook and the VISE bridge. The tested binaries retain the build ID `1.0.2-rc4` in diagnostic logs.
@@ -79,6 +85,7 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 ## Editing and rebuilding
 
 - To reproduce the historical MIT-licensed v1.0.2 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2.zip` using the verified manual release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
+- To package the current build, run `python tools/package_release.py` after **build.cmd**, with the same Python requirements. It writes both ZIPs and their checksums to `out/`.
 - [Settings template](mods/QuickMountWheel/QuickMountWheel.default.ini) groups options by feature and includes English explanations. The second page of each guide explains the switches in that language. Keep the original key names. Restart after edits.
 - In [Languages](mods/QuickMountWheel/Languages), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. Keep each line under 398 bytes. Set **Langue = auto** or choose a code such as **fr** or **es-mx**.
 - The [editable guides](docs/edit) use one line per field. Rows below the text use **key|default|description**. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.

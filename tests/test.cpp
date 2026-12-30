@@ -59,6 +59,12 @@ void mouseOptions() {
     const auto load = [&] { k.load(file, GetKeyboardLayout(0)); };
     load();
     assert(k.mouse && k.of[touches::precedent].empty() && k.of[touches::suivant].empty());
+    assert(k.mouseRadius == 40);
+    for (auto v : {0, 9, 10, 40, 100, 500, 501}) {
+        assert(WritePrivateProfileStringA("Options.Controls.Mouse","MouseRadius",std::to_string(v).c_str(),file));
+        load();
+        assert(k.mouseRadius == (v == 0 || (v >= 10 && v <= 500) ? v : 40));
+    }
     assert(WritePrivateProfileStringA("Touches","Souris","0",file));
     load(); assert(!k.mouse);
     assert(WritePrivateProfileStringA("Options.Controls.Mouse","Souris","1",file));
@@ -71,6 +77,56 @@ void mouseOptions() {
     assert(k.of[touches::suivant] == std::vector<int>{touches::kWheelDown});
     assert(DeleteFileA(file));
     puts("Mouse settings OK: default, legacy, overrides and wheel bindings");
+}
+void mouseTravel() {
+    using qmw::WheelPointer;
+    for (const int height : {720, 1080, 1440, 2160}) {
+        // Replay one-pixel increments continuously from a saturated downward selection.
+        const auto travel = [height](int radius) {
+            WheelPointer p;
+            p.step(0, 1000, 0, 0, true, true, radius, height, 200);
+            for (int i = 1; i < 1000; ++i) {
+                p.step(0, -1, 0, 0, true, true, radius, height, 200+i);
+                if (p.active() && p.y < 0) return i;
+            }
+            return -1;
+        };
+        // Old wheel: deltas in fractions of the client height, .10 clamp and .035 dead zone.
+        float y = .10f;
+        int before = 0;
+        while (y > -.035f && before < 1000) { y -= 1.f / height; ++before; }
+        const int after = travel(40);
+        assert(std::abs(travel(0) - before) <= 1);
+        assert(std::abs(before - .135f*height) <= 1 && after >= 54 && after <= 55);
+        printf("Mouse reversal at %dp: original %d px, new %d px\n", height, before, after);
+        WheelPointer p;
+        p.step(0, 80, 0, 0, true, true, 40, height, 100);
+        p.step(0, 0, 0, 0, true, true, 40, height, 300);
+        assert(p.active() && p.y > 0);
+        p.step(0, -23, 0, 1, true, true, 40, height, 310);
+        assert(!p.active());
+        p.step(0, -2, 0, 1, true, true, 40, height, 320);
+        assert(p.active() && p.y < 0 && !p.stick);
+        p.step(99, 99, 0, 0, true, false, 40, height, 330);
+        assert(!p.active());
+        p.step(99, 99, -1, 0, false, false, 40, height, 340);
+        assert(p.active() && p.stick && p.x == -1 && p.y == 0);
+        p.step(0, 25, 0, 0, true, true, 40, height, 350);
+        assert(p.active() && !p.stick && p.x == 0 && p.y > 0);
+    }
+}
+void mouseDrift() { // the chosen slot must survive small movements that are not a choice
+    using qmw::WheelPointer;
+    const auto step = [](WheelPointer& p, float dx, float dy, uint64_t t) { p.step(dx, dy, 0, 0, true, true, 40, 1440, t); };
+    WheelPointer p;
+    step(p, 60, 0, 1000); assert(p.active() && p.x > 0);
+    for (int i = 0; i < 6; ++i) step(p, -3, 0, 1200 + 10*i);  // hand recoil after a flick
+    assert(!p.active());
+    p = {}; step(p, 60, 0, 1000);
+    for (int i = 0; i < 8; ++i) { step(p, 0, 6, 1200 + 100*i); assert(!p.active()); p.rest(); } // drift between wheel notches
+    p = {}; step(p, 60, 0, 1000); step(p, 0, 0, 1100); assert(p.active()); // no movement: still held inside the gesture
+    step(p, -30, 0, 1400); assert(p.active() && p.x < 0);                  // a real gesture back is taken at once
+    puts("Mouse drift OK: recoil and scrolling keep the slot");
 }
 void slotNavigation() {
     roue::Wheel wheel;
@@ -331,7 +387,7 @@ int main() {
         run(6,5); buf[8]=8; run(6,6); OK(buf[8]==8);
         buf[8]=6; run(6,11); OK(buf[8]==6);
     }
-    languages(); pads(); mouseOptions(); slotNavigation();
+    languages(); pads(); mouseOptions(); mouseTravel(); mouseDrift(); slotNavigation();
     const uint64_t g = (uint64_t)VirtualAlloc(nullptr, 0xAC00000, MEM_RESERVE | MEM_COMMIT, PAGE_EXECUTE_READWRITE);
     const uint64_t h = (uint64_t)VirtualAlloc(nullptr, 0x100000, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE);
     OK(!page::start(g));

@@ -7,6 +7,7 @@
 #include <string>
 #include <vector>
 #include "manette.hpp"
+#include "wheel_pointer.hpp"
 
 namespace touches {
 enum Action { tenir, ouvrir, precedent, suivant, piece_avant, piece_apres, valider, silencieux, lampe, fermer, derniere, preset1, preset2, preset3, objets, kActions };
@@ -90,6 +91,7 @@ struct Keys {
         }
         if (pad[action].empty() && !none && strcmp(text, kPad[action])) set_pad(action, kPad[action]);
     }
+    int mouseRadius = qmw::WheelPointer::defaultRadius;
     bool mouse = true;        // la souris choisit l'emplacement
     std::string refused;      // ce qui n'a pas ete compris, pour le journal
     void set(int action, const char* text, HKL layout) {
@@ -118,6 +120,9 @@ struct Keys {
             set_pad(i, v);
         }
         mouse = option(ini, "Touches", "Souris", true);
+        constexpr int fallback = qmw::WheelPointer::defaultRadius;
+        const UINT radius = GetPrivateProfileIntA("Options.Controls.Mouse", "MouseRadius", fallback, ini);
+        mouseRadius = (radius == 0 || (radius >= 10 && radius <= 500)) ? int(radius) : fallback;
         const auto cut = [&](int a) { of[a].clear(); pad[a].clear(); }; // une fonction coupee n'a plus de touche, donc plus rien a l'ecran
         if (!option(ini, "Options", "Prereglages", true)) cut(preset1), cut(preset2), cut(preset3);
         if (!option(ini, "Options", "DernierePiece", true)) cut(derniere);
