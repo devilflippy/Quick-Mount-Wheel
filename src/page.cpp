@@ -786,6 +786,28 @@ void speak() {
     const std::string now = code + ", jeu " + std::to_string(number) + " : " + (count ? used + ", " + std::to_string(count) + " textes" : std::string("textes en anglais"));
     if (now != told) say("LANGUE %s", now.c_str()), told = now;
 }
+// ViceHook hides its whole layer as soon as one tick asks for nothing, and needs several frames to paint it again. So while the page is
+// open, no tick may end without its drawings, whatever made the loop skip its turn.
+struct Layer {
+    LONG width = 0, height = 0; bool drawn = false; const char* why = ""; int told = 0;
+    uint64_t last = 0, opened = 0;
+    void draw(LONG w, LONG h) { width = w; height = h; draw_choice(w, h); drawn = true; }
+    void wait() {
+        const uint64_t now = GetTickCount64();
+        if (!g_on) last = opened = 0;
+        else {
+            if (!opened) opened = now;
+            if (!drawn && height > 0) {
+                draw_choice(width, height);
+                if (told < 60) ++told, say("START AFFICHAGE tour sans dessin, comble (%s), %llu ms apres l'ouverture", why, (unsigned long long)(now - opened));
+            }
+            if (last && now - last > 34 && told < 60) ++told, say("START AFFICHAGE tour long de %llu ms, %llu ms apres l'ouverture", (unsigned long long)(now - last), (unsigned long long)(now - opened));
+            last = now;
+        }
+        drawn = false; why = "";
+        g_wait(0);
+    }
+};
 // Stabilisation du HUD ViceHook sur le Bench RDNA. Limiter uniquement
 // pendant la roue, sans rattrapage, attente active ni thread supplementaire.
 void script() {
@@ -806,7 +828,8 @@ void script() {
     int wheel_was = 0, rewrites = 0, lines = 0;
     uint64_t refill = 0, looked = 0;
     CadenceRoue cadence;
-    for (;; g_wait(0)) {
+    Layer layer;
+    for (;; layer.wait()) {
         read_pad();
         if (g_controller.state.lost && g_on && !any(touches::tenir)) {
             give_back("manette deconnectee", false);
@@ -876,10 +899,12 @@ void script() {
             else if (g_items_step == 2) { i.mi.dwFlags = MOUSEEVENTF_RIGHTUP; SendInput(1, &i, sizeof i); g_items_step = 3; g_items_at = now + 500; } // toujours relache
             else { say("OBJETS demande, onglet armes %d, mode %d", page::peek<uint8_t>(g_view.root + page::kTabWeapon), g_view.modify()); g_items_step = 0; g_items_at = 0; }
         }
+        // The key is held but the game has not opened its wheel (just after the trunk, for instance): nothing to pace, read or write.
+        if (!g_on && page::closed()) { refused = seen_modify = g_have = false; continue; }
         if (g_optionsRoue.stabiliser && page::peek<uint8_t>(g_view.root + page::kTabWeapon) && any(touches::tenir) && front(window)){
             cadence.image();
             // Revalider les cartes mobiles du jeu apres l'attente.
-            if(!g_view.find())continue;
+            if(!g_view.find()){layer.why="cartes deplacees";continue;}
         }
         const bool modify = g_view.modify();
         if (!modify) { give_back("fin de Personnaliser"); refused = seen_modify = false; InterlockedExchange(&g_watch, 0);
@@ -921,6 +946,8 @@ void script() {
             for (bool& b : was) b = true;
             { const uint32_t none = 0; page::put(g_view.root + page::kCategory, &none, 4, tell); page::put(g_view.root + page::kName, &none, 4, tell); } // rouverte au coffre, l'etiquette est deja la blanche mais l'ecran garde l'ancien nom : ecrite deux fois, il la relit
             say("PAGE ouverte, %d champs ecrits", show());
+            RECT first{};
+            if (front(window) && GetClientRect(window, &first)) layer.draw(first.right, first.bottom); // with the cards, not one tick later
             continue;
         }
         RECT rc{};
@@ -1148,7 +1175,7 @@ void script() {
         }
         const int n = show();
         show_notes();
-        draw_choice(rc.right, rc.bottom);
+        layer.draw(rc.right, rc.bottom);
         if (n && !ours && ++rewrites < 40) say("REECRIT par le jeu : %d champs, carte du jeu %d", n, f);
         if (ours && lines++ < 200) say("  carte %d, %s, choix %u/%u, %d champs", seat(g_wheel.hover), roue::kKindName[g_wheel.spots[g_wheel.hover].kind],
             (unsigned)g_wheel.spots[g_wheel.hover].pick + 1, (unsigned)g_wheel.spots[g_wheel.hover].choices.size(), n);
@@ -1188,7 +1215,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.3-rc3, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.3-rc4, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||

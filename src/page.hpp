@@ -96,6 +96,8 @@ inline uint64_t control() {
     return c && class_of(c) == kControlClass ? c : 0;
 }
 inline int screen_id() { const uint64_t c = control(); return c ? peek<int>(c + kScreenAt) : 0; }
+// The wheel's data stays readable while it is closed. True only when the game says that no wheel screen is up; unknown is not closed.
+inline bool closed() { const uint64_t c = control(); return c && !peek<int>(c + kScreenAt); }
 constexpr bool workshop(int screen, bool enabled) { return enabled && screen == kTrunkScreen; }
 inline bool write(uint64_t at, const void* what, size_t n) {
     __try { memcpy((void*)at, what, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
