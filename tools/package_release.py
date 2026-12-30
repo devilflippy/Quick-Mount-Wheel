@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-VERSION = "1.0.3-rc5"
+VERSION = "1.0.3-rc6"
 NAME = "Quick-Mount-Wheel-" + VERSION
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit"

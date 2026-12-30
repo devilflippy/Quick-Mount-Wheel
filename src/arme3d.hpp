@@ -197,7 +197,8 @@ struct WheelBlur {
 } inline g_blur;
 
 struct Preview {
-    enum State { none, asked, ready } state = none;
+    enum State { none, planned, asked, ready } state = none;
+    int ask_in = 0, show_in = 0; // en images : la creation et l'apparition, retardees pour ne pas se voir
     alignas(16) uint64_t holder[4] = {}, object[2] = {};
     Parts shown, want;
     std::vector<uint32_t> base; // toutes les pieces portees, canon compris
@@ -237,7 +238,8 @@ struct Preview {
             return;
         }
         owner = ped; copy_of = guid; weapon = gun; base = all; shown = want = fitted; changes = 0;
-        ask();
+        // Creating the gun stalls the game's picture for a moment: let the wheel show its new cards first, or ours are drawn over the old ones.
+        state = planned; ask_in = 4;
     }
     void ask() {
         const uint32_t kind = token();
@@ -253,6 +255,7 @@ struct Preview {
     }
     void close(bool wheel_stays) { // une creation en cours va au bout, puis l'objet est supprime
         wanted = false;
+        if (state == planned) state = none; // rien n'a encore ete demande
         if (state != ready) return;
         blur(wheel_stays);
         remove();
@@ -265,6 +268,10 @@ struct Preview {
             montage::say("ARME3D apres suppression : %s", r[0] & 0xFF ? "ENCORE LA" : "partie"); gone_at = 0;
         }
         if (state == none) return;
+        if (state == planned) {
+            if (--ask_in <= 0) { state = none; ask(); }
+            return;
+        }
         if (state == asked) {
             const uint64_t at = held((uint32_t)holder[0]);
             uint64_t q[8];
@@ -299,7 +306,9 @@ struct Preview {
         if (measure_at && now >= measure_at) measure_at = 0, measure();
         glide(false);
         move();
-        veil(true);
+        // Seen only once the blur spares it, and in the same frame as the body goes: no blurred gun over the player.
+        if (show_in && !--show_in) call(0x37B27ED0E86B4B03, {object[0], object[1], 1});
+        if (!show_in) veil(true);
         if (!g_setup.bare) keep_clear(now);
         if (check && now >= check) { // le jeu l'a-t-il vraiment posee et montree ?
             check = 0;
@@ -360,7 +369,7 @@ private:
         const uint64_t a = object[0], b = object[1];
         call(0x5EF7C058F31248D7, {a, b, 0});       // ni chute
         call(0xF6BAC47309907DF6, {a, b, 0, 0, 0}); // ni choc
-        call(0x37B27ED0E86B4B03, {a, b, 1});       // visible
+        call(0x37B27ED0E86B4B03, {a, b, 0}); show_in = 3; // cachee tant que le flou ne l'epargne pas, voir step()
         call(0x58378840A04BF80F, {a, b, 400});     // distance d'affichage, comme chez l'armurier
         check = now + 400;
         alignas(16) float low_[4] = {}, high_[4] = {};

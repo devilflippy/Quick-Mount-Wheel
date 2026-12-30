@@ -30,10 +30,10 @@ for host, folder in [("VISE", "plugins"), ("ViceHook", "mods")]:
             z.write(notice, "docs/licenses/" + notice.name)
         z.writestr("docs/README.md", f"""# {mod} TEST Mouse 2 — {host}
 FR — Dans QuickMountWheel.ini, section [Options.Controls.Mouse], MouseSensitivity = 100 par défaut, comme la roue du jeu.
-Une valeur plus petite réduit la course. 0 rétablit la course basée sur la hauteur.
+Une valeur plus grande demande moins de mouvement (25 à 1000).
 Ne remplace pas tes touches personnalisées. Teste le chargeur puis le viseur et le retour au chargeur.
 EN — In QuickMountWheel.ini under [Options.Controls.Mouse], MouseSensitivity defaults to 100, the same as the game's wheel.
-Lower values shorten mouse travel. 0 restores height-based travel.
+Higher values need less mouse movement (25 to 1000).
 Keep your custom bindings. Test magazine to sight and back again.
 
 FR — Installe une seule variante. Vérifie la destination {folder}/ dans 6Mods.
