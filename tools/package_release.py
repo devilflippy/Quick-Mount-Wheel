@@ -69,7 +69,9 @@ def build(output):
     manuals.font("Regular", "arial.ttf")
     manuals.font("Bold", "arialbd.ttf")
     steps = dict(row.split("|", 1) for row in (EDIT / "6mods" / "install.txt").read_text("utf-8").splitlines())
-    readme = (EDIT / "6mods" / "README.md").read_text("utf-8").replace("1.0.2", VERSION)
+    readme = (EDIT / "6mods" / "README.md").read_text("utf-8")
+    if VERSION not in readme:
+        raise ValueError("docs/edit/6mods/README.md does not mention " + VERSION)
     output.mkdir(parents=True, exist_ok=True)
     write(output / (NAME + "-6Mods.zip"), {
         **{"plugins/" + n: data for n, data in {**assets, **modules}.items()},

@@ -35,7 +35,9 @@ def build(source):
     if sha256(source.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Expected the unmodified " + NAME + ".zip")
     payload = {}
-    docs = {"docs/README.md": (EDIT / "README.md").read_bytes()}
+    readme = (EDIT / "README.md").read_text("utf-8").replace(manuals.VERSION, "1.0.2")
+    manuals.VERSION = "1.0.2"
+    docs = {"docs/README.md": readme.encode("utf-8")}
     with ZipFile(source) as original:
         for name in original.namelist():
             if name.startswith(("mods/", "plugins/")):
