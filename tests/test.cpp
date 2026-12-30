@@ -280,6 +280,12 @@ void test_icons() {
     OK(released==42 && image(reflex,State::fitted)==0 && created==42 && loaded==43);
     drop();
     OK(released==43);
+    int ticks=1;
+    while(!warm(3) && ticks<100)++ticks;
+    OK(ticks==14 && created==42 && loaded==85);
+    OK(warm(3) && loaded==85);
+    drop();
+    OK(released==85);
     roue::Table table;
     FILE* data=fopen("../mods/QuickMountWheel/Data/QuickMountWheel.txt","rb");
     OK(data);

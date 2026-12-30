@@ -49,6 +49,8 @@ inline int load() {
     memcpy(g_ids, ids, n * sizeof *ids); g_count = n; g_there = n > 0;
     return n;
 }
+// Loads the first time, decodes again after drop().
+inline void ready() { static bool loaded = false; if (!loaded) { loaded = true; load(); } else again(); }
 // L'image d'une piece, -1 sans image. Une lunette se reconnait a un morceau de son nom, les autres pieces au nom entier.
 // Un chargeur change de forme avec l'arme : ceux de la M4 ne servent qu'a elle.
 inline int of(int kind, const std::string& name, const std::string& weapon, bool vanilla = false) {

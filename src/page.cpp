@@ -481,9 +481,9 @@ uint32_t pictured(int k) {
     return 0;
 }
 // One decision per slot shared by the native card and the overlay.
+bool g_warmed = false; // the normal wheel was shown on this tick
 void prepare_icons() {
     using namespace slot_icons;
-    static bool loaded = false;
     active_slots.update(g_wheel);
     for (int kind=0;kind<roue::kKinds;++kind) {
         const bool focus = kSeat[kind]==g_focus;
@@ -497,7 +497,7 @@ void prepare_icons() {
         const bool off=g_stowed && kind==2 && part==spot.on && label.find("Suppressor")!=label.npos;
         v=resolve(kind,classify(spot,part,off),label,focus);
         if (!kind && !v.picture && v.state==State::fitted && it!=g_table.names.end()) {
-            if (!loaded) { loaded=true; icones::load(); } else icones::again();
+            icones::ready();
             v.reticle=icones::of(0,it->second,"",true);
         }
     }
@@ -824,7 +824,7 @@ void script() {
             if (g_wheel.job.state == montage::Job::failed && g_wheel.job.slot && !g_done.empty()) g_done.pop_back(); // pas montee : le modele tenu ne la montre pas non plus
         }
         static uint64_t used_at = 0; // vingt secondes sans la page : nos images quittent la memoire
-        if (g_on) used_at = now; else if (used_at && now - used_at > 20000) { used_at = 0; slot_icons::drop(); if (icones::drop()) say("ICONES rendues"); }
+        if (g_on || g_warmed) used_at = now, g_warmed = false; else if (used_at && now - used_at > 20000) { used_at = 0; slot_icons::drop(); if (icones::drop()) say("ICONES rendues"); }
         // Tab lache : la roue du jeu se ferme ; rien n'est lu en dehors
         if (!g_on && (!any(touches::tenir) || !front(window))) {
             InterlockedExchange(&g_watch, 0); refused = seen_modify = g_have = false;
@@ -884,6 +884,8 @@ void script() {
         const bool modify = g_view.modify();
         if (!modify) { give_back("fin de Personnaliser"); refused = seen_modify = false; InterlockedExchange(&g_watch, 0);
             if (page::peek<uint8_t>(g_view.root + page::kTabWeapon)) { // la roue normale, a rendre plus tard
+                g_warmed = true; // decoded before the page needs them; dropped twenty seconds after the wheel closes
+                if (slot_icons::warm(3)) icones::ready();
                 g_have = true;
                 for (int i = 0; i < 8; ++i) g_have &= page::copy(g_view.card[i], g_normal[i].b, page::kSize);
                 g_category = page::peek<uint32_t>(g_view.root + page::kCategory);
@@ -1186,7 +1188,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.3-rc2, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.3-rc3, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||

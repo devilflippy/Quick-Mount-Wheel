@@ -82,6 +82,18 @@ inline int image(Shape form, State state){
     }
     return t.id;
 }
+// ViceHook decodes queued textures before it paints its next frame, so asking for them as the page opens leaves the cards
+// empty for a few frames. Called while the normal wheel is shown, a few per tick. True once everything has been asked for.
+inline bool warm(int budget){
+    if(!enabled || !icones::g_create || !icones::g_draw || icones::g_folder.empty())return true;
+    for(unsigned i=0;i<count;++i)for(unsigned j=0;j<3;++j){
+        const auto& t=cache[i][j];
+        if(t.live || t.id==-1)continue;
+        if(budget--<=0)return false;
+        image(Shape(i),State(j));
+    }
+    return true;
+}
 inline void drop(){
     if(!icones::g_release)return;
     for(auto& row:cache)for(auto& t:row)if(t.live){
