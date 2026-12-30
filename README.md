@@ -4,7 +4,7 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 Change les accessoires depuis la roue, compare les statistiques avec l’aperçu 3D et conserve trois préréglages par arme. Ouvre l’inventaire d’armes du coffre pour les modifications d’atelier compatibles.
 
-[Known issues and planned features](#known-issues-and-planned-features) · [Défauts connus et nouveautés prévues](#défauts-connus-et-nouveautés-prévues)
+[Known issues and planned features](#known-issues-and-planned-features)
 
 **GTA VI · Story Mode · PC · 1.0.2**
 
@@ -73,36 +73,6 @@ No release date yet.
 - `QuickMountWheel.log` and `vise.log` from the same session. Remove any personal paths first.
 
 For an idea, just describe what you would like and why.
-
-## Défauts connus et nouveautés prévues
-
-Vérifie ces listes avant d’ouvrir un [ticket (issue)](https://github.com/devilflippy/Quick-Mount-Wheel/issues) : tout ce qui est ici est déjà connu ou prévu.
-
-### Défauts connus
-
-- La roue peut mal s’afficher à sa première ouverture dans une partie. *Correction en cours.*
-- La roue peut rester indisponible plusieurs secondes après avoir sorti une arme du coffre. *Correction en cours.*
-- Jusqu’à la 1.0.3-rc1, la souris peut rester bloquée sur les cases du bas ou de droite quand la mise à l’échelle de Windows dépasse 100 %. *Corrigé dans la 1.0.3-rc2.*
-
-### Nouveautés prévues
-
-Pas encore de date de sortie.
-
-- Une page de réglages en jeu, pour ne plus modifier le fichier INI.
-- La prise en charge des réticules venant d’autres mods de viseurs.
-- Avec Under Cover Carry : une icône qui prévient quand un accessoire rendrait l’arme impossible à cacher.
-
-### Bugs et idées
-
-**Un bug ou une idée ?** Ouvre un [ticket (issue)](https://github.com/devilflippy/Quick-Mount-Wheel/issues/new) sur GitHub et indique :
-- la version du mod, ton portage PC (par exemple Vodka ou Vodka Continued) et sa version
-- ce que tu as fait, ce qui s’est passé et ce que tu attendais, avec une vidéo ou une capture si possible
-- clavier et souris, ou modèle de manette et USB ou Bluetooth
-- tes autres mods de jeu ou de commandes
-- pour un problème d’affichage ou de souris, ta résolution et la mise à l’échelle de Windows
-- `QuickMountWheel.log` et `vise.log` de la même partie. Retire d’abord les chemins personnels.
-
-Pour une idée, décris simplement ce que tu aimerais et pourquoi.
 
 ## Manuals for the manual ZIP / Guides de la version manuelle
 
