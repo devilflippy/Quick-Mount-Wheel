@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-VERSION = "1.0.3-rc7"
+VERSION = "1.0.3"
 NAME = "Quick-Mount-Wheel-" + VERSION
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit"
@@ -15,8 +15,8 @@ MODULES = {"QuickMountWheel.asi": "mods", "QuickMountWheelCircle.asi": "plugins"
 
 MANUAL_README = f"""# Quick Mount Wheel {VERSION}
 
-Préversion : garde une copie de tes réglages, de tes préréglages et de ta version actuelle.
-Prerelease: keep a copy of your settings, presets and current version.
+Garde une copie de tes réglages, de tes préréglages et de ta version actuelle.
+Keep a copy of your settings, presets and current version.
 
 ## Installation manuelle
 
