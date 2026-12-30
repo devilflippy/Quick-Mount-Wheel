@@ -18,6 +18,12 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 **Pourquoi garder les .txt ?** Le mod lit les traductions des menus dans `QuickMountWheel.<langue>.txt`. La roue lit aussi les données des armes et des accessoires dans `QuickMountWheel.txt`. Seul le contenu de `plugins/` doit être installé.
 
+### 1.0.2-rc2 · Local controller test / Test manette local
+
+The local build reads an already connected DualSense, DualSense Edge or DualShock 4 through shared, read-only HID. Xbox still uses ViceHook. Wheel input stays with the initiating pad until release. The public download above remains 1.0.1.
+
+Cette version de test détecte la manette Sony même si Vodka l’a ouverte avant le chargement du mod. Dans QuickMountWheel.log, vérifie la version puis cherche « MANETTE roue » au premier maintien de L1 ou LB. Teste avec la manette déjà branchée, puis débranche et rebranche-la. Le lien public ci-dessus reste celui de la 1.0.1.
+
 ### 1.0.1 · VISE HUD fix / Correctif d’affichage VISE
 
 VISE could show the 3D weapon with empty attachment slots. The plugin now identifies itself to VISE so it can draw the wheel overlay. With `StateIcons = 1`, fitted or confirmed parts appear in color, available parts in grayscale and locked slots in solid black. Keep the 42 images in `QuickMountWheel/states/`.

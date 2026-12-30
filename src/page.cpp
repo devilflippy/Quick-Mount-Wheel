@@ -7,6 +7,7 @@
 #include <cstdarg>
 #include "roue.hpp"
 #include "sony.hpp"
+#include "wheel_controller.hpp"
 #include "touches.hpp"
 #include "options_roue.hpp"
 #include "memoire.hpp"
@@ -30,12 +31,9 @@ BOOL (*g_mouse)(VhMouse*);
 BOOL (*g_label)(uint32_t, const char*);
 
 int (*g_read_label)(uint32_t, char*, int);
-BOOL (*g_pad_state)(manette::Raw*); // absentes d'un ViceHook trop ancien : pas de manette
-int (*g_pad_kind)();
 void (*g_block_input)(uint32_t);
-manette::Pad g_pad;
-bool g_sony = false; // la manette PlayStation lue par Vodka est la derniere utilisee
-bool g_pad_on = true; // [Manette] Active
+manette::ControllerInput<WheelSonyReader<>> g_controller;
+const manette::Pad& g_pad = g_controller.state.pad;
 void (*g_block)(int); // garde une touche hors du jeu pendant une image ; absente d'un ViceHook trop ancien
 touches::Keys g_keys;
 char g_ini[MAX_PATH + 8] = "";
@@ -126,27 +124,27 @@ bool keep_from_game(int action) { // rend vrai si la touche est tenue ; sans mes
     return held;
 }
 tenue::Keeper g_keeper;
-void read_pad() { // une fois par image
-    static bool heard = false; if (!heard && sony::g_reports > 0) heard = true, say("MANETTE PlayStation : premiere lecture recue");
-    manette::Raw r{};
-    {
-        const auto used = [](const manette::Raw& x) { return x.buttons || x.lt > 60 || x.rt > 60 || std::abs(x.lx) > 12000 || std::abs(x.ly) > 12000 || std::abs(x.rx) > 12000 || std::abs(x.ry) > 12000; };
-        manette::Raw s{};
-        const bool one = g_pad_on && g_pad_state && g_pad_state(&r), two = g_pad_on && sony::read(s);
-        const bool before = g_sony;
-        if (two && (used(s) || !one)) g_sony = true; else if (one && (used(r) || !two)) g_sony = false; // la derniere manette touchee
-        if (g_sony != before) g_keys.on_pad = false; // les symboles suivent
-        g_pad.read(g_sony ? two ? &s : nullptr : one ? &r : nullptr);
-        if (g_sony != before && (g_pad.held || g_pad.x != 0 || g_pad.y != 0)) g_pad.moved = true;
-    }
-    const bool keyed = InterlockedExchange(&g_keyed, 0);
-    const bool was = g_keys.on_pad;
-    if (g_pad.moved) g_keys.on_pad = true; else if (keyed || !g_pad.there) g_keys.on_pad = false;
-    if (g_keys.on_pad && !was) {
-        char t[8]; GetPrivateProfileStringA("Manette", "Symboles", "auto", t, sizeof t, g_ini);
-        const int kind = g_sony ? 2 : g_pad_kind ? g_pad_kind() : 0; // 2 : PlayStation
-        dessin::g_playstation = _strnicmp(t, "ps", 2) == 0 || (_strnicmp(t, "xbox", 4) && kind == 2);
-        static int told = 0; if (told++ < 20) say("MANETTE en main, sorte %d, boutons %05X", kind, g_pad.held);
+bool pad_holds_wheel() {
+    for (const int button : g_keys.pad[touches::tenir]) if (g_pad.down(button)) return true;
+    return false;
+}
+void read_pad() {
+    auto& state = g_controller.state;
+    const int previous = state.source;
+    g_controller.poll(pad_holds_wheel());
+    const bool keyed = InterlockedExchange(&g_keyed, 0) != 0;
+    const bool switched = previous != state.source;
+    const bool held = pad_holds_wheel();
+    if (g_pad.moved || (switched && (held || g_pad.held || g_pad.x || g_pad.y))) g_keys.on_pad = true;
+    else if (keyed || !g_pad.there || switched) g_keys.on_pad = false;
+    if (g_keys.on_pad) dessin::g_playstation = state.playstation;
+    if (held) {
+        const int route = state.source == 0 ? 0 : g_controller.sony.viaVodka ? 1 : 2;
+        static int lastRoute = -1;
+        if (lastRoute != route) {
+            lastRoute = route;
+            say("MANETTE roue : %s", route == 0 ? "ViceHook" : route == 1 ? "Vodka" : "PlayStation HID");
+        }
     }
 }
 void let_go() { g_keeper.keep = false; tenue::drop(); tenue::give_wheel(); tenue::give_aim(); }
@@ -379,7 +377,7 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
     g_stats = touches::option(g_ini, "Options", "Statistiques", true);
-    g_pad_on = touches::option(g_ini, "Manette", "Active", true);
+    g_controller.configure(touches::option(g_ini, "Manette", "Active", true), g_ini);
 }
 bool g_direct = true; // les pieces changees sur l'arme tenue, sans la ranger ; non : elle est rangee puis reprise
 montage::Ped gun_object(montage::Ped p, montage::Guid gun);
@@ -802,6 +800,10 @@ void script() {
     CadenceRoue cadence;
     for (;; g_wait(0)) {
         read_pad();
+        if (g_controller.state.lost && g_on && !any(touches::tenir)) {
+            give_back("manette deconnectee", false);
+            continue;
+        }
         HWND window;
         const uint64_t now = GetTickCount64();
         g_gun3d.step(now);
@@ -1150,7 +1152,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.2-rc2, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
@@ -1160,9 +1162,11 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     void (*listen)(void (*)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL)) = nullptr;
     if (from(g_block, "blockGameKey") && from(listen, "keyboardHandlerRegister")) listen(on_key); else g_block = nullptr;
     g_panel.free = tenue::install(GetModuleHandleW(nullptr)); say("TOUCHE de la roue : %s", g_panel.free ? "peut etre gardee tenue" : "lecture du jeu introuvable, il faudra la tenir");
-    from(g_pad_state, "getPadState"); from(g_pad_kind, "getPadKind"); from(g_block_input, "blockGameInput");
+    g_controller.bind(from);
+    g_controller.sony.observed = sony::read;
+    from(g_block_input, "blockGameInput");
     say("MANETTE PlayStation : lectures de Vodka %s", sony::install(GetModuleHandleW(nullptr)) ? "suivies" : "introuvables");
-    say("MANETTE : lecture %s", g_pad_state ? "prete" : "absente de ce ViceHook");
+    say("MANETTE : %s, ViceHook %s", g_controller.enabled ? "active" : "inactive", g_controller.readHost ? "pret" : "absent");
     from(icones::g_create, "createTexture"); from(icones::g_draw, "drawImage"); from(icones::g_preload, "preloadTextures"); from(icones::g_release, "releaseTexture");
 
     dessin::g_words = &g_table;

@@ -1,6 +1,6 @@
 // QuickMountWheel : les manettes PlayStation. Vodka les lit lui-meme par HID, sans SDL : ViceHook ne les voit pas (essai du 26/12, 21 h 12, DualSense en USB).
 // Ses propres lectures passent donc par ici, au retour : l'etat est copie pour la page et, panneau ouvert, la croix directionnelle, croix et rond sont
-// caches au jeu. Aucun peripherique n'est ouvert par nous ; vibrations et gachettes restent a Vodka.
+// caches au jeu. Le lecteur partage independant ouvre les manettes en lecture seule. Vibrations et gachettes restent a Vodka.
 #pragma once
 #include "manette.hpp"
 #include "tenue.hpp"
