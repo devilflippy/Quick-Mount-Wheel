@@ -6,11 +6,11 @@ root = Path(__file__).resolve().parents[1]
 mod = "QuickMountWheel"
 wheel = mod == "QuickMountWheel"
 langs = "de en es es-mx fr it ja ko pl pt-br ru zh-cn zh-tw".split()
-assets = [mod + ".ini", *(f"{mod}.{lang}.txt" for lang in langs)]
+assets = [f"{mod}/{mod}.default.ini", *(f"{mod}/Languages/{mod}.{lang}.txt" for lang in langs)]
 if wheel:
-    assets += [mod + ".txt", *(f"{mod}/jeu-{n:02}.png" for n in range(2, 14))]
+    assets += [f"{mod}/Data/{mod}.txt", *(f"{mod}/Icons/jeu-{n:02}.png" for n in range(2, 14))]
     images = sorted(p.relative_to(root / "mods").as_posix()
-                    for p in (root / "mods/QuickMountWheel/states").glob("*.png"))
+                    for p in (root / "mods/QuickMountWheel/Icons/states").glob("*.png"))
     if len(images) != 42:
         raise ValueError("Expected 42 attachment icons")
     assets += images

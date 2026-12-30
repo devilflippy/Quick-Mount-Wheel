@@ -3,10 +3,10 @@ Italiano
 Modalità Storia • Guida
 Impostazioni
 Valori predefiniti. Usa 1 per attivare e 0 per disattivare. Riavvia dopo le modifiche.
-mods/QuickMountWheel.it.txt
+mods/QuickMountWheel/Languages/QuickMountWheel.it.txt
 -
 Installazione
-Fai una copia del salvataggio e chiudi il gioco. Dopo aver installato VISE e ViceHook, copia mods + plugins dal pacchetto compilato (ZIP) accanto a vodka.exe. Lo ZIP dei sorgenti da solo non basta.
+Fai una copia del salvataggio e chiudi il gioco. Dopo aver installato VISE e ViceHook, copia mods + plugins dal pacchetto compilato (ZIP) accanto a vodka.exe. Lo ZIP dei sorgenti da solo non basta. Avvia il gioco una volta per creare il file INI. Salvalo prima di ogni aggiornamento.
 Comandi
 Tieni Tab e fai clic sinistro oppure tieni LB/L1 e premi RT/R2. Scegli uno spazio con il mouse o la levetta destra. Scorri con Q/E (A/E su AZERTY) o sinistra/destra. Conferma con Spazio, A o Croce. Rilascia la ruota per montare i pezzi. Tieni premuto 1, 2, 3 o Y/Triangolo per le configurazioni. F o giù ripristina l’ultimo pezzo. R o X/Quadrato controlla il silenziatore, su la torcia. L’officina richiede l’inventario delle armi nel bagagliaio. Conserva il file .memoire.txt.
 Lingua

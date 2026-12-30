@@ -4,6 +4,7 @@
 // carte, A et E la piece. Rien n'est monte avant la fermeture de la roue : tous les choix partent alors ensemble. Rien n'est lu dans le coffre.
 #include <windows.h>
 #include "hote.hpp"
+#include "modfiles.hpp"
 #include <cstdarg>
 #include "roue.hpp"
 #include "sony.hpp"
@@ -754,7 +755,7 @@ bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
 }
 
 // La langue, relue a chaque ouverture de la page : un traducteur voit son fichier sans relancer le jeu
-std::wstring g_words_at; // le chemin du module, sans son extension
+modfiles::Files g_files;
 void speak() {
     static std::string told;
     char set[24]; GetPrivateProfileStringA("Langue", "Langue", "auto", set, sizeof set, g_ini);
@@ -769,7 +770,7 @@ void speak() {
     std::string used = "en";
     g_table.words.clear();
     for (const std::string& c : langue::files(code)) {
-        FILE* w = _wfopen((g_words_at + L"." + std::wstring(c.begin(), c.end()) + L".txt").c_str(), L"r");
+        FILE* w = _wfopen(g_files.language(c).c_str(), L"r");
         if (!w) continue;
         count = g_table.speak(w); fclose(w); used = c;
         break;
@@ -1133,26 +1134,25 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     const DWORD n = GetModuleFileNameW(self, path, MAX_PATH);
     wchar_t* dot = n && n < MAX_PATH ? wcsrchr(path, L'.') : nullptr;
     if (!dot) return TRUE;
-    icones::g_folder.assign(path, dot);
-    wcscpy(dot, L".log"); g_log = _wfopen(path, L"w");
-    wcscpy(dot, L".memoire.txt"); g_memory.path = path;
-    if (FILE* f = _wfopen(path, L"r")) { g_memory.load(f); fclose(f); }
-    wcscpy(dot, L".ini");
+    g_files.init(path);
+    icones::g_folder = g_files.oldBase;
+    g_log = _wfopen((g_files.base+L".log").c_str(), L"w");
+    g_memory.path = g_files.presets();
+    if (FILE* f = _wfopen(g_memory.path.c_str(), L"r")) { g_memory.load(f); fclose(f); }
+    const auto config = g_files.config();
     BOOL lost = FALSE;
-    if (WideCharToMultiByte(CP_ACP, 0, path, -1, g_ini, sizeof g_ini, nullptr, &lost) <= 0 || lost) g_ini[0] = 0; // les touches d'origine alors
+    if (WideCharToMultiByte(CP_ACP, 0, config.c_str(), -1, g_ini, sizeof g_ini, nullptr, &lost) <= 0 || lost) g_ini[0] = 0; // les touches d'origine alors
     g_keys.load(g_ini, GetKeyboardLayout(0));
     load_options();
     g_direct = touches::option(g_ini, "Montage", "Direct", true);
     icones::g_photos = touches::option(g_ini, "Icones", "Photos", false);
-    g_words_at.assign(path, dot);
-    wcscpy(dot, L".txt");
-    FILE* f = _wfopen(path, L"r");
+    FILE* f = _wfopen(g_files.table().c_str(), L"r");
     const bool ok = f && g_table.load(f);
     if (f) fclose(f);
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.2-rc3, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.0.2-rc4, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||

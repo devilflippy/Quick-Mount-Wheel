@@ -3,10 +3,10 @@ Español (Latinoamérica)
 Modo Historia • Guía
 Ajustes
 Valores predeterminados. Usa 1 para activar y 0 para desactivar. Reinicia tras los cambios.
-mods/QuickMountWheel.es-mx.txt
+mods/QuickMountWheel/Languages/QuickMountWheel.es-mx.txt
 -
 Instalación
-Haz una copia de la partida y cierra el juego. Con VISE y ViceHook instalados, copia mods + plugins del paquete compilado (ZIP) junto a vodka.exe. El ZIP del código fuente por sí solo no basta.
+Haz una copia de la partida y cierra el juego. Con VISE y ViceHook instalados, copia mods + plugins del paquete compilado (ZIP) junto a vodka.exe. El ZIP del código fuente por sí solo no basta. Inicia el juego una vez para crear tu INI. Haz una copia antes de actualizar.
 Controles
 Mantén Tab y haz clic izquierdo o mantén LB/L1 y presiona RT/R2. Elige la casilla con el mouse o el joystick derecho. Explora con Q/E (A/E en AZERTY) o izquierda/derecha. Confirma con Espacio, A o Cruz. Suelta la rueda para montar las piezas. Mantén 1, 2, 3 o Y/Triángulo para los ajustes guardados. F o abajo recupera la última pieza. R o X/Cuadrado controla el silenciador, arriba la linterna. El taller requiere el inventario de armas de la cajuela. Conserva el archivo .memoire.txt.
 Idioma

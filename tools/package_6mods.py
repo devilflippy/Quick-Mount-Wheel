@@ -1,4 +1,4 @@
-"""Repackage the verified public v1.0.1 ZIP for 6Mods. No game or build tools needed."""
+"""Repackage the verified 1.0.2-rc4 ZIP for 6Mods. No game or build tools needed."""
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -7,20 +7,20 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-NAME = "Quick-Mount-Wheel-1.0.1"
-DIGEST = "19c018abc97aa3dcd068a14084338f0966387a60d21a217c01a6368c046c4a97"
+NAME = "Quick-Mount-Wheel-1.0.2-rc4"
+DIGEST = "c1c0193d0545af7e72aacff6560bb4027b1901ecbd31bbe0d2fc6a53e309dd48"
 LANGUAGES = "de en es es-mx fr it ja ko pl pt-br ru zh-cn zh-tw".split()
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit" / "6mods"
 
 
 def check_layout(payload, docs):
-    allowed = {"QuickMountWheel.asi", "QuickMountWheel.ini"}
-    allowed.update(f"QuickMountWheel.{lang}.txt" for lang in LANGUAGES)
-    allowed.update({"QuickMountWheel.txt", "QuickMountWheelCircle.asi"})
-    allowed.update(f"QuickMountWheel/jeu-{i:02d}.png" for i in range(2, 14))
+    allowed = {"QuickMountWheel.asi", "QuickMountWheel/QuickMountWheel.default.ini"}
+    allowed.update(f"QuickMountWheel/Languages/QuickMountWheel.{lang}.txt" for lang in LANGUAGES)
+    allowed.update({"QuickMountWheel/Data/QuickMountWheel.txt", "QuickMountWheelCircle.asi"})
+    allowed.update(f"QuickMountWheel/Icons/jeu-{i:02d}.png" for i in range(2, 14))
     shapes = "angled brake can choke curved drum handstop holo iron reflex scope straight torch vertical".split()
-    allowed.update(f"QuickMountWheel/states/{shape}-{state}.png"
+    allowed.update(f"QuickMountWheel/Icons/states/{shape}-{state}.png"
                    for shape in shapes for state in ("available", "fitted", "locked"))
     expected = {"plugins/" + name for name in allowed}
     guides = {"docs/README.md", "docs/LICENSE", "docs/licenses/vicehook.txt", "docs/licenses/vise.txt"}
@@ -33,7 +33,7 @@ def check_layout(payload, docs):
 
 def build(source):
     if sha256(source.read_bytes()).hexdigest() != DIGEST:
-        raise ValueError("Expected the unmodified public " + NAME + ".zip")
+        raise ValueError("Expected the unmodified " + NAME + ".zip")
     payload = {}
     docs = {"docs/README.md": (EDIT / "README.md").read_bytes()}
     with ZipFile(source) as original:

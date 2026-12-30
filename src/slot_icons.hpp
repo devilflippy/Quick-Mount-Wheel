@@ -68,7 +68,7 @@ inline int image(Shape form, State state){
     if(t.id==-2){
         t.id=-1;
         const std::string file=std::string(names[form])+"-"+modes[unsigned(state)]+".png";
-        const std::wstring path=icones::g_folder+L"\\states\\"+std::wstring(file.begin(),file.end());
+        const std::wstring path=modfiles::icon(icones::g_folder,L"\\states\\"+std::wstring(file.begin(),file.end()));
         char utf8[MAX_PATH*3];
         if(GetFileAttributesW(path.c_str())!=INVALID_FILE_ATTRIBUTES &&
             WideCharToMultiByte(CP_UTF8,0,path.c_str(),-1,utf8,sizeof utf8,nullptr,nullptr)){

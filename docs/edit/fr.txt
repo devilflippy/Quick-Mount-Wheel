@@ -3,10 +3,10 @@ Français
 Mode histoire • Guide d’utilisation
 Réglages
 Valeurs par défaut. Mets 1 pour activer ou 0 pour désactiver. Redémarre après modification.
-mods/QuickMountWheel.fr.txt
+mods/QuickMountWheel/Languages/QuickMountWheel.fr.txt
 -
 Installation
-Sauvegarde ta partie et ferme le jeu. Une fois VISE et ViceHook installés, copie mods + plugins depuis la version compilée (ZIP) à côté de vodka.exe. Le ZIP des sources seul ne suffit pas.
+Sauvegarde ta partie et ferme le jeu. Une fois VISE et ViceHook installés, copie mods + plugins depuis la version compilée (ZIP) à côté de vodka.exe. Le ZIP des sources seul ne suffit pas. Lance le jeu une fois pour créer ton fichier INI. Sauvegarde-le avant une mise à jour.
 Commandes
 Maintiens Tab et fais un clic gauche, ou maintiens LB/L1 et appuie sur RT/R2. Choisis une case à la souris ou au stick droit. Fais défiler avec A/E (Q/E sur QWERTY) ou gauche/droite. Valide avec Espace, A ou Croix. Relâche la roue pour monter les pièces. Maintiens 1, 2, 3 ou Y/Triangle pour les préréglages. F ou Bas reprend la dernière pièce. R ou X/Carré agit sur le silencieux, Haut sur la lampe. L’atelier exige l’inventaire d’armes du coffre. Garde le fichier .memoire.txt.
 Langue

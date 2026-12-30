@@ -1,5 +1,6 @@
 // Nos images de pieces (viseurs vus du tireur, le reste de profil), dessinees par ViceHook sur les cartes de la roue.
 #pragma once
+#include "modfiles.hpp"
 #include <windows.h>
 #include <string>
 
@@ -37,7 +38,7 @@ inline int load() {
     for (Icon& i : g_all) {
         if (!g_photos && i.kind) continue;
         const auto one = [&](const wchar_t* head, int& id) {
-            const std::wstring path = g_folder + head + std::wstring(i.file, i.file + strlen(i.file)) + L".png";
+            const std::wstring path = modfiles::icon(g_folder, head + std::wstring(i.file, i.file + strlen(i.file)) + L".png");
             char utf8[MAX_PATH * 3];
             if (GetFileAttributesW(path.c_str()) == INVALID_FILE_ATTRIBUTES || !WideCharToMultiByte(CP_UTF8, 0, path.c_str(), -1, utf8, sizeof utf8, nullptr, nullptr)) return;
             if ((id = g_create(utf8)) >= 0) ids[n++] = id;

@@ -72,7 +72,7 @@ void pads() {
 void checkTranslations() {
     roue::Table table;
     for (const char* locale : {"en","fr","de","it","es","es-mx","pt-br","pl","ru","ja","ko","zh-cn","zh-tw"}) {
-        const auto path = std::string("../mods/QuickMountWheel.") + locale + ".txt";
+        const auto path = std::string("../mods/QuickMountWheel/Languages/QuickMountWheel.") + locale + ".txt";
         auto f = fopen(path.c_str(), "r");
         assert(f);
         const int count = table.speak(f);
@@ -155,7 +155,7 @@ void test_icons() {
     drop();
     OK(released==43);
     roue::Table table;
-    FILE* data=fopen("../mods/QuickMountWheel.txt","rb");
+    FILE* data=fopen("../mods/QuickMountWheel/Data/QuickMountWheel.txt","rb");
     OK(data);
     if(data){
         OK(table.load(data)); fclose(data);
@@ -457,11 +457,11 @@ int main() {
     { // Public artwork and weapon table, no game data required
         for (int i = 2; i <= 13; ++i) {
             char path[80];
-            snprintf(path, sizeof path, "../mods/QuickMountWheel/jeu-%02d.png", i);
+            snprintf(path, sizeof path, "../mods/QuickMountWheel/Icons/jeu-%02d.png", i);
             OK(GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES);
         }
         roue::Table table_;
-        FILE* f = fopen("../mods/QuickMountWheel.txt", "r");
+        FILE* f = fopen("../mods/QuickMountWheel/Data/QuickMountWheel.txt", "r");
         OK(f && table_.load(f) && !table_.places.empty());
         if (f) fclose(f);
     }

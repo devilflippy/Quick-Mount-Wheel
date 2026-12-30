@@ -3,10 +3,10 @@ English
 Story Mode • User guide
 Settings
 Default values shown. Use 1 to enable and 0 to disable. Restart after editing.
-mods/QuickMountWheel.en.txt
+mods/QuickMountWheel/Languages/QuickMountWheel.en.txt
 -
 Installation
-Back up your save and close the game. With VISE and ViceHook installed, copy mods + plugins from the compiled package (ZIP) next to vodka.exe. The source ZIP alone cannot run.
+Back up your save and close the game. With VISE and ViceHook installed, copy mods + plugins from the compiled package (ZIP) next to vodka.exe. The source ZIP alone cannot run. Launch once to create your INI. Back it up before updating.
 Controls
 Hold Tab and left-click, or hold LB/L1 and press RT/R2. Pick a slot with the mouse or right stick. Browse with Q/E (A/E on AZERTY) or D-pad left/right. Confirm with Space, A or Cross. Release the wheel to fit your choices. Hold 1, 2, 3 or Y/Triangle for presets. F or D-pad down restores the last part. R or X/Square toggles the suppressor. Up toggles the light. The workshop requires the trunk weapon inventory. Keep the .memoire.txt file.
 Language
