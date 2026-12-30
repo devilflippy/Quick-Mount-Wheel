@@ -4,6 +4,8 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 Change les accessoires depuis la roue, compare les statistiques avec l’aperçu 3D et conserve trois préréglages par arme. Ouvre l’inventaire d’armes du coffre pour les modifications d’atelier compatibles.
 
+[Known issues and planned features](#known-issues-and-planned-features) · [Défauts connus et nouveautés prévues](#défauts-connus-et-nouveautés-prévues)
+
 **GTA VI · Story Mode · PC · 1.0.2**
 
 **[Download / Télécharger · Quick-Mount-Wheel-1.0.2-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.sha256)
@@ -41,6 +43,66 @@ La roue pouvait afficher l’arme en 3D avec des cases vides. VISE reconnaît d�
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
 Télécharge le ZIP du mod dans Releases. Les archives de code source ne contiennent aucun module compilé.
+
+## Known issues and planned features
+
+Please check these lists before opening an [issue](https://github.com/devilflippy/Quick-Mount-Wheel/issues): everything here is already known or planned.
+
+### Known issues
+
+- The wheel can display incorrectly the first time it opens in a session. *Fix in progress.*
+- The wheel can stay unavailable for several seconds after you take a weapon out of the trunk. *Fix in progress.*
+- Up to 1.0.3-rc1, the mouse can stick to the bottom or right slots when the Windows display scale is above 100%. *Fixed in 1.0.3-rc2.*
+
+### Planned features
+
+No release date yet.
+
+- An in-game settings page, so you no longer need to edit the INI file.
+- Support for reticles from other sight mods.
+- With Under Cover Carry: an icon that warns you when an attachment would make the weapon impossible to conceal.
+
+### Bugs and ideas
+
+**Found a bug or have an idea?** Open an [issue](https://github.com/devilflippy/Quick-Mount-Wheel/issues/new) on GitHub and include:
+- your mod version and PC port (for example Vodka or Vodka Continued) with its version
+- what you did, what happened and what you expected, with a video or screenshot if you can
+- keyboard and mouse, or controller model and USB or Bluetooth
+- your other gameplay or control mods
+- for display or mouse problems, your resolution and Windows display scale
+- `QuickMountWheel.log` and `vise.log` from the same session. Remove any personal paths first.
+
+For an idea, just describe what you would like and why.
+
+## Défauts connus et nouveautés prévues
+
+Vérifie ces listes avant d’ouvrir un [ticket (issue)](https://github.com/devilflippy/Quick-Mount-Wheel/issues) : tout ce qui est ici est déjà connu ou prévu.
+
+### Défauts connus
+
+- La roue peut mal s’afficher à sa première ouverture dans une partie. *Correction en cours.*
+- La roue peut rester indisponible plusieurs secondes après avoir sorti une arme du coffre. *Correction en cours.*
+- Jusqu’à la 1.0.3-rc1, la souris peut rester bloquée sur les cases du bas ou de droite quand la mise à l’échelle de Windows dépasse 100 %. *Corrigé dans la 1.0.3-rc2.*
+
+### Nouveautés prévues
+
+Pas encore de date de sortie.
+
+- Une page de réglages en jeu, pour ne plus modifier le fichier INI.
+- La prise en charge des réticules venant d’autres mods de viseurs.
+- Avec Under Cover Carry : une icône qui prévient quand un accessoire rendrait l’arme impossible à cacher.
+
+### Bugs et idées
+
+**Un bug ou une idée ?** Ouvre un [ticket (issue)](https://github.com/devilflippy/Quick-Mount-Wheel/issues/new) sur GitHub et indique :
+- la version du mod, ton portage PC (par exemple Vodka ou Vodka Continued) et sa version
+- ce que tu as fait, ce qui s’est passé et ce que tu attendais, avec une vidéo ou une capture si possible
+- clavier et souris, ou modèle de manette et USB ou Bluetooth
+- tes autres mods de jeu ou de commandes
+- pour un problème d’affichage ou de souris, ta résolution et la mise à l’échelle de Windows
+- `QuickMountWheel.log` et `vise.log` de la même partie. Retire d’abord les chemins personnels.
+
+Pour une idée, décris simplement ce que tu aimerais et pourquoi.
 
 ## Manuals for the manual ZIP / Guides de la version manuelle
 
