@@ -183,6 +183,56 @@ void test_icons() {
 }
 #include "hote.hpp"
 #include <cstring>
+#include "montage.hpp"
+
+static void test_game_base() {
+    // Read-only checks against a local data buffer, without a running game or either loader.
+    static unsigned char* image;
+    static size_t calls;
+    static std::string message;
+    size_t size = 0;
+    for (const auto& c : montage::kCode)
+        if (size < c.at + sizeof c.bytes) size = c.at + sizeof c.bytes;
+    image = static_cast<unsigned char*>(VirtualAlloc(nullptr,size,MEM_RESERVE | MEM_COMMIT,PAGE_READWRITE));
+    assert(image);
+    for (const auto& c : montage::kCode) memcpy(image+c.at,c.bytes,sizeof c.bytes);
+    const auto legacy = +[](uint64_t id,const uint64_t*,int,uint64_t* out){
+        assert(id == montage::kGameBase);
+        ++calls; out[0] = reinterpret_cast<uint64_t>(image); return true;
+    };
+    const auto log = +[](const char* s){ message = s; };
+    const auto bind = [](auto& fn,const char* key){
+        assert(strcmp(key,"getGameBase")==0);
+        fn = +[]()->void* {return image;}; return true;
+    };
+    montage::GameImage host{};
+    assert(!montage::start(legacy,log,host));
+    assert(!calls && !montage::g_base && message.find("missing")!=std::string::npos);
+    host.getBase = +[]()->void* {return nullptr;};
+    assert(!montage::start(legacy,log,host));
+    assert(!calls && !montage::g_base && message.find("null")!=std::string::npos);
+    host.bind(bind,false);
+    assert(montage::start(legacy,log,host) && !calls);
+    host.bind(bind,true);
+    assert(montage::start(legacy,log,host) && !calls);
+    host.getBase = nullptr;
+    assert(montage::start(legacy,log,host) && calls==1);
+    host.getBase = +[]()->void* {return nullptr;};
+    assert(montage::start(legacy,log,host) && calls==2);
+    host.bind(bind,false);
+    for (const auto& c : montage::kCode) {
+        image[c.at] ^= 1;
+        assert(!montage::start(legacy,log,host));
+        assert(!montage::g_base && message.find("unexpected")!=std::string::npos);
+        image[c.at] ^= 1;
+    }
+    assert(calls==2);
+    assert(VirtualFree(image,0,MEM_RELEASE));
+    image=nullptr;
+    montage::g_call=nullptr;
+    montage::g_log=nullptr;
+}
+
 static void test_host() {
     using namespace hote;
     const auto local = GetModuleHandleW(nullptr);
@@ -209,6 +259,7 @@ static void test_host() {
 }
 int main() {
     test_host();
+    test_game_base();
 
 
     test_icons();

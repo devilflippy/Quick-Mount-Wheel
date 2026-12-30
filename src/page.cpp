@@ -43,9 +43,10 @@ FILE* g_log = nullptr;
 roue::Table g_table;
 roue::Wheel g_wheel;
 
+montage::GameImage g_image;
 constexpr bool g_detail = false;
 bool useful(const char* t) {
-    for (const char* k : {"ViceHook", "version", "table", "PRET", "LANGUE", "ICONES", "MANETTE", "MEMOIRE", "REFUS", "DIRECT", "PREREGLAGE", "COFFRE",
+    for (const char* k : {"START", "ViceHook", "version", "table", "PRET", "LANGUE", "ICONES", "MANETTE", "MEMOIRE", "REFUS", "DIRECT", "PREREGLAGE", "COFFRE",
         "ROUE DISPARUE"}) if (!strncmp(t, k, strlen(k))) return true;
     return false;
 }
@@ -784,9 +785,10 @@ void speak() {
 void script() {
     g_wait(2000);
     g_optionsRoue = qmw::Options::depuisIni(g_ini);
+    if (!montage::start(native, [](const char* t) { say("START %s", t); }, g_image)) return;
+    if (!page::start(montage::g_base)) { say("START wheel: incompatible UI code"); return; }
     const bool all = tenue::install_raw();
     say("SOURIS : lecture brute %s", all ? "filtree pour tous" : tenue::install_wheel(GetModuleHandleW(nullptr)) ? "filtree pour Vodka seul" : "introuvable, seul le guet garde la molette");
-    if (!montage::start(native, [](const char* t) { say("%s", t); }) || !page::start(montage::g_base)) { say("version du jeu inconnue : pas de page"); return; }
     if (!arme3d::start()) say("ARME3D : code du jeu different, pas d'arme au centre");
     say("PRET %u armes dans la table", (unsigned)g_table.places.size());
     speak();
@@ -1147,7 +1149,8 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (f) fclose(f);
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
-    say("ViceHook : %s", from.name());
+    g_image.bind(from, from.provider == hote::Provider::bridge);
+    say("ViceHook : %s, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
