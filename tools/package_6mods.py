@@ -1,4 +1,4 @@
-"""Repackage the verified 1.0.2-rc4 ZIP for 6Mods. No game or build tools needed."""
+"""Repackage the verified 1.0.2 ZIP for 6Mods. No game or build tools needed."""
 from hashlib import sha256
 from pathlib import Path
 import sys
@@ -7,8 +7,8 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-NAME = "Quick-Mount-Wheel-1.0.2-rc4"
-DIGEST = "c1c0193d0545af7e72aacff6560bb4027b1901ecbd31bbe0d2fc6a53e309dd48"
+NAME = "Quick-Mount-Wheel-1.0.2"
+DIGEST = "c797f63d7e114f8c5c81f3690502e575e0c84faf6502f10200002c881b58e167"
 LANGUAGES = "de en es es-mx fr it ja ko pl pt-br ru zh-cn zh-tw".split()
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit" / "6mods"

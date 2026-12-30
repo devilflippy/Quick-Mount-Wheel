@@ -4,13 +4,13 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 Change les accessoires depuis la roue, compare les statistiques avec l’aperçu 3D et conserve trois préréglages par arme. Ouvre l’inventaire d’armes du coffre pour les modifications d’atelier compatibles.
 
-**GTA VI · Story Mode · PC · 1.0.2-rc4**
+**GTA VI · Story Mode · PC · 1.0.2**
 
-**[Previous public version / Ancienne version publique 1.0.1](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.1/Quick-Mount-Wheel-1.0.1-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.1/Quick-Mount-Wheel-1.0.1-6Mods.sha256)
+**[Download / Télécharger · Quick-Mount-Wheel-1.0.2-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2-6Mods.sha256)
 
-**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.0.2-rc4-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
+**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.0.2-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
 
-**6Mods + VISE** — Dans **Mes mods → Installer une archive du PC**, sélectionne Quick-Mount-Wheel-1.0.2-rc4-6Mods.zip. Vérifie que les **71 fichiers** vont dans **Plugins VISE**. Les 13 guides, le README et les licences restent dans `docs/` dans le ZIP. Utilise le pont ViceHook fourni par VISE. Garde une seule installation. Sauvegarde tes réglages et tes préréglages avant de retirer une ancienne copie.
+**6Mods + VISE** — Dans **Mes mods → Installer une archive du PC**, sélectionne Quick-Mount-Wheel-1.0.2-6Mods.zip. Vérifie que les **71 fichiers** vont dans **Plugins VISE**. Les 13 guides, le README et les licences restent dans `docs/` dans le ZIP. Utilise le pont ViceHook fourni par VISE. Garde une seule installation. Sauvegarde tes réglages et tes préréglages avant de retirer une ancienne copie.
 
 [6Mods package guide / Guide du paquet 6Mods](docs/edit/6mods/README.md)
 
@@ -18,7 +18,11 @@ Change les accessoires depuis la roue, compare les statistiques avec l’aperçu
 
 **Pourquoi garder les .txt ?** Le mod lit les traductions des menus dans `QuickMountWheel/Languages/QuickMountWheel.<langue>.txt`. La roue lit aussi les données des armes et des accessoires dans `QuickMountWheel/Data/QuickMountWheel.txt`. Seul le contenu de `plugins/` doit être installé.
 
-### 1.0.2-rc4 · Installation
+### 1.0.2 · DualSense & installation
+
+**EN** · This release adds PS5 DualSense support and fixes dropped L1 input when Windows batches USB reports. It also improves game detection with standalone ViceHook and the VISE bridge. The tested binaries retain the build ID `1.0.2-rc4` in diagnostic logs.
+
+**FR** · Cette version ajoute la prise en charge de la DualSense PS5 et corrige les interruptions de L1 quand Windows regroupe plusieurs rapports USB. La détection du jeu a aussi été améliorée avec ViceHook autonome et le pont VISE. Les modules validés conservent l’identifiant `1.0.2-rc4` dans les journaux.
 
 **FR** · Sauvegarde aussi QuickMountWheel.memoire.txt s’il existe. Sauvegarde ton QuickMountWheel.ini avant l’installation. Garde le dossier `QuickMountWheel/` à côté de `QuickMountWheel.asi`. Le premier lancement crée `QuickMountWheel/QuickMountWheel.ini` depuis ton ancien fichier s’il est encore présent ou depuis le modèle `QuickMountWheel.default.ini`. Les réglages personnels existants sont conservés. Les traductions sont dans `QuickMountWheel/Languages/`. Cette version garde la lecture directe de la DualSense, le correctif des doubles rapports USB et le support Xbox via ViceHook.
 
@@ -32,7 +36,7 @@ La roue pouvait afficher l’arme en 3D avec des cases vides. VISE reconnaît d�
 
 ### Manual installation / Installation manuelle
 
-[Previous public version / Ancienne version publique Quick-Mount-Wheel-1.0.1.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.1/Quick-Mount-Wheel-1.0.1.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.1/SHA256SUMS.txt)
+[Download / Télécharger · Quick-Mount-Wheel-1.0.2.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/Quick-Mount-Wheel-1.0.2.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.2/SHA256SUMS.txt)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
@@ -72,7 +76,7 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 
 ## Editing and rebuilding
 
-- To reproduce the 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2-rc4.zip` using the verified manual test ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
+- To reproduce the 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2.zip` using the verified manual release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
 - [Settings template](mods/QuickMountWheel/QuickMountWheel.default.ini) groups options by feature and includes English explanations. The second page of each guide explains the switches in that language. Keep the original key names. Restart after edits.
 - In [Languages](mods/QuickMountWheel/Languages), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. Keep each line under 398 bytes. Set **Langue = auto** or choose a code such as **fr** or **es-mx**.
 - The [editable guides](docs/edit) use one line per field. Rows below the text use **key|default|description**. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.
