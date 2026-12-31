@@ -610,7 +610,9 @@ void draw_choice(LONG width, LONG height) {
         const int i = int(&m - g_wheel.spots.data());
         if (active_slots.index[m.kind] != i) continue;
         const int state = i == g_wheel.hover ? g_conceal.seen : g_conceal.fitted[m.kind] == dissimulation::red ? dissimulation::red : 0;
-        if (state) eye(at[seat(i)][0] + w / 2 - .0165f, at[seat(i)][1] + h / 2 - .0130f, .0115f, state); // petit : l'ecran reste leger (Julien, 31/12)
+        // Dehors, contre le haut de la case : visible d'un coup d'oeil, au-dessus des touches de la case choisie (Julien, 31/12)
+        const float px = at[seat(i)][0], out = px < 0 ? -1.f : 1.f;
+        if (state) eye(px + out * (w / 2 + .0190f), at[seat(i)][1] - h / 2 + .0085f, .0125f, state);
     }
     for (int kind = 0; kind < roue::kKinds; ++kind) if (locked(kind)) {
         const float* p = at[kSeat[kind]];
