@@ -16,6 +16,7 @@
 #include <vector>
 #include "montage.hpp"
 #include "regles.hpp"
+#include "uniques.hpp"
 
 namespace roue {
 // Exception : sur la M306, la platine des micro-viseurs n'est pas le rail des grands. Hors du coffre et du marchand, un micro contre un micro,
@@ -101,6 +102,7 @@ struct Wheel {
     std::vector<montage::Record> bought_; // et ce qui est range avec lui
     std::vector<montage::Record> parts_; // tout ce que porte l'exemplaire montre
 
+    bool unique = false;               // arme unique : ses pieces ne se changent pas
     bool workshop = false;             // seulement dans la page Personnaliser de l’inventaire du coffre
     bool can_remove = false;           // [Options] RetraitViseur : le viseur d'une arme d'armurier peut s'enlever
     bool everything = false;           // [Options] ToutesLesPieces : toutes celles du marchand, possedees ou non ; montees, elles sont donnees
@@ -241,7 +243,7 @@ struct Wheel {
     }
     template <class F> std::vector<Swap> swaps(F part_of) const { // part_of : la piece voulue dans chaque emplacement
         std::vector<Swap> out;
-        if (!workshop) return out;
+        if (!workshop || unique) return out;
         std::vector<uint32_t> carried;
         for (const Spot& s : spots) if (const uint32_t c = part_of(s)) carried.push_back(c);
         for (const montage::Record& r : parts_) if (r.fitted()) if (const uint32_t b = other_base(r, carried)) out.push_back({r.slot(), r.item(), b, r.guid()});
@@ -284,6 +286,7 @@ private:
         gun = the_gun;
         const auto all = parts_ = montage::parts(montage::inventory(p), gun);
         bought_ = montage::parts(montage::inventory(p), gun, true);
+        unique = std::any_of(all.begin(), all.end(), [](const montage::Record& r) { return r.fitted() && uniques::has(r.item()); });
         spots.clear();
         for (const Place& place : table->places.at(weapon)) {
             Spot s;
@@ -306,6 +309,7 @@ private:
             // P90 : la poignee d'origine fait partie de l'avant de l'arme, elle se remplace mais ne se retire pas
             const bool part_of_gun = s.kind == 3 && std::any_of(place.order.begin(), place.order.end(), [&](uint32_t c) { const auto it = table->names.find(c); return it != table->names.end() && it->second == "Standard"; });
             if (kCanBare[s.kind] && !part_of_gun && (!stays || can_remove) && !s.choices.empty()) s.choices.push_back(0);
+            if (unique) s.choices.clear();
             for (size_t i = 0; i < s.choices.size(); ++i) if (s.choices[i] == s.on) s.pick = i;
             if (s.choices.size() > 1) s.turn(1); // le clic propose tout de suite un changement
             spots.push_back(s);

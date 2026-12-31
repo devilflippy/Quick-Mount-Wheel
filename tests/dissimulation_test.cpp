@@ -58,5 +58,6 @@ int main(int count, char** args) {
     // le meme sans arme cachee : tout est monte
     p.too_big = nullptr; p.show(m, w, 0);
     assert(p.again(m, w) == prereglages::Panel::loaded && w.spots[0].kept == 130 && w.spots[1].kept == 145);
+    static_assert(uniques::has(0xE2E00556) && uniques::has(0x2C65966E) && !uniques::has(0xD92E72FA)); // Scrapper et Pete ; pas la crosse de Pete
     puts("Dissimulation : yeux, refus et prereglages OK");
 }
