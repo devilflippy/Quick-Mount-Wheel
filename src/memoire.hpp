@@ -82,11 +82,12 @@ inline bool active(const Memory& m, const roue::Wheel& w, int n) {
 }
 inline void store(Memory& m, const roue::Wheel& w, int n) { Set& set = m.preset[n][w.weapon]; set.clear(); for (const auto& s : w.spots) set[s.slot] = s.kept; }
 // -1 : prereglage vide ; sinon le nombre de pieces que le joueur n'a pas, laissees comme elles sont
-inline int recall(const Memory& m, roue::Wheel& w, int n) {
+// left : les emplacements a ne pas toucher
+inline int recall(const Memory& m, roue::Wheel& w, int n, const std::vector<uint32_t>& left = {}) {
     const auto it = m.preset[n].find(w.weapon);
     if (it == m.preset[n].end()) return -1;
     int missing = 0;
-    for (auto& s : w.spots) if (const auto p = it->second.find(s.slot); p != it->second.end()) { if (owned(s, p->second)) keep(s, p->second); else if (!stays(s, p->second)) ++missing; }
+    for (auto& s : w.spots) if (const auto p = it->second.find(s.slot); p != it->second.end() && std::find(left.begin(), left.end(), s.slot) == left.end()) { if (owned(s, p->second)) keep(s, p->second); else if (!stays(s, p->second)) ++missing; }
     return missing;
 }
 }

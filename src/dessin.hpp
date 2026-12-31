@@ -36,6 +36,26 @@ inline void round_box(float x, float y, float w, float h, float r, uint32_t c) {
     g_poly(v, n / 2, c);
 }
 inline void disc(float x, float y, float r, uint32_t c) { float v[96]; for (int i = 0; i < 48; ++i) v[2 * i] = sx(x + r * cosf(2 * kPi * i / 48)), v[2 * i + 1] = sy(y + r * sinf(2 * kPi * i / 48)); g_poly(v, 48, c); }
+// L'oeil d'Under Cover Carry : 1 vert, 2 rouge, 3 barre d'une croix. k : demi-largeur.
+inline void eye(float x, float y, float k, int state) {
+    constexpr uint32_t dark = 0x080808FF, red = 0xE0303CFF, green = 0x35C46AFF;
+    for (int j = 0; j < 2; ++j) {
+        float v[52];
+        for (int i = 0; i < 26; ++i) {
+            const float t = (i <= 12 ? i : 25 - i) / 6.f - 1;
+            v[2 * i] = sx(x + t * k * (j ? .86f : 1)); v[2 * i + 1] = sy(y + (i <= 12 ? -1 : 1) * k * (j ? .53f : .64f) * (1 - t * t));
+        }
+        g_poly(v, 26, j ? state == 1 ? green : state == 2 ? red : kWhite : dark);
+    }
+    disc(x, y, k * .41f, dark);
+    if (state != 3) { disc(x - k * .12f, y - k * .12f, k * .11f, kWhite); return; }
+    for (int j = 0; j < 2; ++j) {
+        const float d = .7071f * k * (j ? .10f : .21f), e = .61f * k;
+        const uint32_t c = j ? red : dark;
+        shape({-e - d, e - d, e - d, -e - d, e + d, -e + d, -e + d, e + d}, x, y, c);
+        shape({-e + d, -e - d, e + d, e - d, e - d, e + d, -e - d, -e + d}, x, y, c); // un quart de tour, meme sens de trace
+    }
+}
 inline void text(const char* s, float x, float y, float size, uint32_t c, int align = 1, bool edge = true) {
     if (edge) for (int i = 0; i < 8; ++i) g_text(s, sx(x + .0016f * sinf(i * kPi / 4)), sy(y + .0016f * cosf(i * kPi / 4)), size, (kInk & ~0xFFu) | (c & 0xFF), align, g_font);
     g_text(s, sx(x), sy(y), size, c, align, g_font);

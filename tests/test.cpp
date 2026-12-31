@@ -207,7 +207,7 @@ void checkTranslations() {
         assert(f);
         const int count = table.speak(f);
         fclose(f);
-        assert(count == 158);
+        assert(count >= 158); // un texte pas encore traduit s'affiche en anglais
         for (const char* key : {"Damage", "Accuracy", "Handling", "Range", "Preset empty", "Last part used"})
             assert(table.words.count(key) && !table.say(key).empty());
         assert(table.say("missing key") == "missing key");

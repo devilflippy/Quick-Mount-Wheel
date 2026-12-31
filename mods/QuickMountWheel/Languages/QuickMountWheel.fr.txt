@@ -38,6 +38,7 @@ Replace this preset with the weapon as shown? = Remplacer ce préréglage par l'
 adapter to be fitted at the gun shop = adaptateur à poser à l'armurerie
 does not fit: = incompatible avec
 does not fit this weapon as it is = incompatible avec cette arme
+too big for the hidden weapon = trop grande pour l'arme cachée
 not owned = pas achetée pour cette arme
 The wheel key can be released = Tu peux lâcher la touche de la roue
 Preset renamed = Préréglage renommé

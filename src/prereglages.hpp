@@ -18,6 +18,8 @@ struct Panel {
     std::vector<Missing> missing;
     std::wstring typed;
     float slide = 0;
+    std::vector<uint32_t> (*too_big)(const roue::Wheel&, const memoire::Set&) = nullptr; // arme cachee : les emplacements qui la feraient depasser
+    std::vector<uint32_t> left;
     bool pad = false;  // a la manette : pas de clavier, donc pas de nom a ecrire
     bool free = false; // la touche de la roue peut etre lachee pendant l'ecriture
 
@@ -55,9 +57,12 @@ struct Panel {
     Done load_now(const memoire::Memory& m, roue::Wheel& w, bool anyway) {
         if (!set(m, w)) return nothing;
         missing = lacking(m, w, n);
+        left = too_big ? too_big(w, *set(m, w)) : std::vector<uint32_t>{};
+        for (const auto& s : w.spots) if (std::find(left.begin(), left.end(), s.slot) != left.end())
+            missing.push_back({set(m, w)->at(s.slot), roue::Wheel::concealed, 0, s.kind});
         if (!missing.empty() && !anyway) { go(problem, {rest, cancel}); return nothing; }
         const bool all = missing.empty();
-        memoire::recall(m, w, n); close();
+        memoire::recall(m, w, n, left); close();
         return all ? loaded : partly;
     }
     Done again(const memoire::Memory& m, roue::Wheel& w) { return state == menu ? load_now(m, w, false) : nothing; } // la meme touche une seconde fois
@@ -107,6 +112,7 @@ inline std::string automatic(const roue::Table& t, const roue::Wheel& w, const m
     return out;
 }
 inline std::string reason(const roue::Table& t, const Missing& m) {
+    if (m.why == roue::Wheel::concealed) return t.say("too big for the hidden weapon");
     if (m.why == roue::Wheel::adapter) return t.say("adapter to be fitted at the gun shop");
     if (m.why == roue::Wheel::clash) for (const regles::Base& b : regles::kBases) if (b.part == m.base) return t.say("does not fit:") + " " + t.say(b.slot) + " " + t.say(b.name);
     return t.say(m.why == roue::Wheel::clash ? "does not fit this weapon as it is" : "not owned");

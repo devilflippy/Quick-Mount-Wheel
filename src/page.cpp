@@ -24,6 +24,7 @@
 #include "jauges.hpp"
 #include "slot_icons.hpp"
 #include "langue.hpp"
+#include "dissimulation.hpp"
 
 namespace {
 struct VhMouse { uint32_t size; float x, y; BOOL inside; uint32_t buttons; int32_t wheel; };
@@ -235,6 +236,8 @@ bool g_stats = true; // [Options] Statistiques : barres, ecarts et pastilles sui
 bool g_hiddenSheet = false;
 qmw::Options g_optionsRoue{};
 bool g_ready = false;
+dissimulation::Link g_conceal; // les yeux et les raisons d'Under Cover Carry
+bool g_eyes = true;             // [Options.Display.Icons] ConcealmentEyes
 void check_notes() { // avant d'ecrire quoi que ce soit : le calcul doit redonner les chiffres du jeu
     g_lines = {};
     g_sheet_root = g_view.root;
@@ -385,6 +388,7 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true);
     a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
+    g_eyes = touches::option(g_ini, "Options.Display.Icons", "ConcealmentEyes", true);
     g_stats = touches::option(g_ini, "Options", "Statistiques", true);
     g_controller.configure(touches::option(g_ini, "Manette", "Active", true), g_ini);
 }
@@ -592,12 +596,24 @@ void draw_choice(LONG width, LONG height) {
         draw_slot(m.kind, px, py, i == g_wheel.hover);
         if (m.kind == 0 && shown) if (const std::string z = zoom_of(item); !z.empty()) text(z.c_str(), px - w / 2 + .007f + dessin::width(z.c_str(), .023f) / 2, py + h / 2 - .030f, .023f, kWhite);
     }
+    if (g_conceal.shown) for (const roue::Spot& m : g_wheel.spots) { // la piece regardee toujours, les autres seulement si elles empechent
+        const int i = int(&m - g_wheel.spots.data());
+        if (active_slots.index[m.kind] != i) continue;
+        const int state = i == g_wheel.hover ? g_conceal.seen : g_conceal.fitted[m.kind] == dissimulation::red ? dissimulation::red : 0;
+        if (state) eye(at[seat(i)][0] + w / 2 - .0165f, at[seat(i)][1] + h / 2 - .0130f, .0125f, state);
+    }
     for (int kind = 0; kind < roue::kKinds; ++kind) if (locked(kind)) {
         const float* p = at[kSeat[kind]];
         if (kSeat[kind] == g_focus) card(p[0], p[1], false);
         draw_slot(kind,p[0],p[1],false);
     }
     if (!g_title.empty()) dessin::fit(capitals(g_title), 0, -.3560f, .0360f, .40f, kTeal);
+    g_conceal.update(g_wheel, kept_of, looked_at);
+    if (g_conceal.shown && g_conceal.gun) { // l'arme telle qu'elle est montree, et pourquoi elle ne se cache pas
+        const float title = std::min(.40f, dessin::width(capitals(g_title).c_str(), .0360f));
+        eye(-title / 2 - .030f, -.3350f, .0170f, g_conceal.gun);
+        if (!g_conceal.reason.empty()) dessin::fit(capitals(g_conceal.reason), 0, -.3830f, .0195f, .80f, kWhite);
+    }
     const roue::Spot& s = g_wheel.spots[g_wheel.hover];
     const float cx = at[seat(g_wheel.hover)][0], cy = at[seat(g_wheel.hover)][1] + .001f, x = cx - w / 2, y = cy - h / 2;
     frame(x - t, y - t, w + 2 * t, h + 2 * t, t, kWhite);
@@ -747,6 +763,8 @@ bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
         say("TITRE %08X « %s », texte direct %016llX", from, name, (unsigned long long)page::peek<uint64_t>(g_view.root + page::kName + 8));
         if (from) g_name_label = from;
     }
+    g_conceal.open(g_eyes);
+    g_panel.too_big = g_hiddenSheet && g_conceal.active ? +[](const roue::Wheel& w, const memoire::Set& set) { return g_conceal.too_big(w, set); } : nullptr;
     const auto all = montage::parts(montage::inventory(p), g_wheel.gun);
     tell_effects(all);
     read_worn(all);
@@ -1137,12 +1155,25 @@ void script() {
         if (hit[touches::piece_apres]) g_wheel.scroll(1), ours = true;
         if (hit[touches::valider] && g_wheel.hover >= 0) {
             roue::Spot& s = g_wheel.spots[g_wheel.hover];
-            if (s.pick < s.choices.size() && s.kept != s.choices[s.pick]) say("RETENU %s : %08X -> %08X", roue::kKindName[s.kind], s.kept, s.choices[s.pick]), s.kept = s.choices[s.pick], g_wheel.agree(s), ours = true;
+            std::string why;
+            if (s.pick < s.choices.size() && s.kept != s.choices[s.pick] && g_hiddenSheet && g_conceal.refuses(g_wheel, s, s.choices[s.pick], why))
+                g_notice = why, g_notice_until = now + 3000, say("REFUS arme cachee, %08X : %s", s.choices[s.pick], why.c_str());
+            else if (s.pick < s.choices.size() && s.kept != s.choices[s.pick]) say("RETENU %s : %08X -> %08X", roue::kKindName[s.kind], s.kept, s.choices[s.pick]), s.kept = s.choices[s.pick], g_wheel.agree(s), ours = true;
         }
         if (hit[touches::derniere]) {
+            const uint32_t before = g_wheel.hover >= 0 ? g_wheel.spots[g_wheel.hover].kept : 0;
             const bool done = memoire::back(g_memory, g_wheel);
+            std::string why;
+            if (done && g_hiddenSheet) {
+                roue::Spot& s = g_wheel.spots[g_wheel.hover];
+                if (const uint32_t item = s.kept; g_conceal.refuses(g_wheel, s, item, why)) {
+                    memoire::keep(s, before); g_notice = why; g_notice_until = now + 3000; ours = true;
+                    say("REFUS arme cachee, %08X : %s", item, why.c_str());
+                }
+            }
             say("PIECE D'AVANT %s : %d", g_wheel.hover >= 0 ? roue::kKindName[g_wheel.spots[g_wheel.hover].kind] : "", done);
-            if (done) g_wheel.agree(g_wheel.spots[g_wheel.hover]), ours = true; else notice("No previous part", now);
+            if (!why.empty()) ours = true;
+            else if (done) g_wheel.agree(g_wheel.spots[g_wheel.hover]), ours = true; else notice("No previous part", now);
         }
         // R est une touche du jeu dans ce mode : on relit l'arme un peu apres
         if (hit[touches::silencieux]) refill = now + 600;
@@ -1221,7 +1252,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.0.3, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.1.0-dev, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
@@ -1246,4 +1277,11 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
 // Optional coordination with Under Cover Carry. No dependency at load time.
 extern "C" __declspec(dllexport) BOOL QmwPacesWheel() {
     return g_ready && g_optionsRoue.stabiliser;
+}
+
+// The parts chosen for this gun and not fitted yet, as { slot, part } pairs: Under Cover Carry judges the gun with them.
+extern "C" __declspec(dllexport) int QmwPendingParts(const montage::Guid* gun, uint32_t* pairs, int most) {
+    int n = 0;
+    if (gun && pairs) for (const Order& o : g_orders) if (o.gun == *gun && n < most) pairs[2 * n] = o.slot, pairs[2 * n + 1] = o.part, ++n;
+    return n;
 }

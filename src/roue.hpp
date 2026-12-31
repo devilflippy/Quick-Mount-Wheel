@@ -266,7 +266,7 @@ struct Wheel {
         }
     }
 
-    enum Why { absent, clash, adapter }; // pourquoi une piece n'est pas proposee
+    enum Why { absent, clash, adapter, concealed }; // pourquoi une piece n'est pas proposee ; concealed : l'arme cachee depasserait
     Why why(const Spot& s, uint32_t part, uint32_t& base) const {
         if (!everything && std::none_of(bought_.begin(), bought_.end(), [&](const montage::Record& r) { return r.slot() == s.slot && r.item() == part; })) return absent;
         for (const regles::Clash& k : regles::kAll) if (k.gun == weapon && k.part == part)

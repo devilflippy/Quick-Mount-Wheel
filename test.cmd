@@ -9,6 +9,8 @@ cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /DNOMINMAX /Isrc tests\wheel_
 build\wheel_controller_test.exe || exit /b 1
 cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /DNOMINMAX /Isrc tests\modfiles_test.cpp /Fo:build\modfiles_test.obj /Fe:build\modfiles_test.exe /link user32.lib || exit /b 1
 build\modfiles_test.exe || exit /b 1
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /D_CRT_SECURE_NO_WARNINGS /DNOMINMAX /DPUBLIE /Isrc tests\dissimulation_test.cpp /Fo:build\dissimulation_test.obj /Fe:build\dissimulation_test.exe /link user32.lib || exit /b 1
+build\dissimulation_test.exe || exit /b 1
 cd build
 tests.exe || exit /b 1
 exit /b 0

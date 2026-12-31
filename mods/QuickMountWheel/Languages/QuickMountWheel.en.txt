@@ -38,6 +38,7 @@ Replace this preset with the weapon as shown? = Replace this preset with the wea
 adapter to be fitted at the gun shop = adapter to be fitted at the gun shop
 does not fit: = does not fit:
 does not fit this weapon as it is = does not fit this weapon as it is
+too big for the hidden weapon = too big for the hidden weapon
 not owned = not owned
 The wheel key can be released = The wheel key can be released
 Preset renamed = Preset renamed
