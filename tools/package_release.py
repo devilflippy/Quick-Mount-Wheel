@@ -69,8 +69,8 @@ def build(output):
         raise ValueError("Run build.cmd first: the module does not report " + VERSION)
     assets = {p.relative_to(ROOT / "mods").as_posix(): p.read_bytes()
               for p in (ROOT / "mods" / "QuickMountWheel").rglob("*") if p.is_file()}
-    if len(assets) != 69:
-        raise ValueError(f"Expected 69 data files, found {len(assets)}")
+    if len(assets) != 111:
+        raise ValueError(f"Expected 111 data files, found {len(assets)}")
     legal = {"LICENSE": (ROOT / "LICENSE").read_bytes()}
     legal.update({"licenses/" + p.name: p.read_bytes() for p in (ROOT / "licenses").glob("*.txt")})
     manuals.VERSION = VERSION
