@@ -101,9 +101,9 @@ inline bool closed() { const uint64_t c = control(); return c && !peek<int>(c + 
 constexpr bool workshop(int screen, bool enabled) { return enabled && screen == kTrunkScreen; }
 // [Customize] TrunkOnly : hors de l'inventaire du coffre, la page reste fermee et la roue du jeu n'est pas touchee
 constexpr bool kept_shut(int screen, bool trunk_only) { return trunk_only && screen != kTrunkScreen; }
-// How long the button is held before the mod opens Customize itself. In the field the game does it after about 0.7 s, so the mod only steps in
-// later. In the trunk the game fills its ring in that same time but never opens anything: waiting longer made a full ring look refused.
-constexpr unsigned hold_to_open(int screen) { return screen == kTrunkScreen ? 700 : 1000; }
+// How long the button is held before the mod opens Customize itself. In the field the game does it when its ring is full, so the mod only steps in
+// later. In the trunk the game fills the ring and plays the sound after about 0.8 s (filmed) but opens nothing: waiting longer looked like a refusal.
+constexpr unsigned hold_to_open(int screen) { return screen == kTrunkScreen ? 800 : 1000; }
 inline bool write(uint64_t at, const void* what, size_t n) {
     __try { memcpy((void*)at, what, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
 }
