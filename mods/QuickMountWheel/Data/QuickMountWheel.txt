@@ -34,6 +34,22 @@ P 7B3D4A9F Convert Holo
 P 8CDDEDE0 Brighthour Holo
 P 725DF018 Flexor 2× Fixed Zoom
 P 1763698F Flexor 3× Fixed Zoom
+E 6 866A777A
+P 3ADA1B5B 16.5" Standard
+P CE2CC1FE 10.5" Short
+P 824F2A44 14.5" Carbine
+E 7 D7E3F96B
+P 472885B2 Standard Polymer
+P 7EECC10B Heavy
+P 7B031D14 Lightweight
+P 91645FC2 Standard Wood
+E 8 C61BF458
+P E491431A Polymer
+P C2A9A855 Wood
+E 9 4469D777
+P C9D3CE77 Standard Polymer
+P BB61E330 Standard Wood
+P 77A8AA12 Tactical
 ARME D1882243 AdB M350
 E 3 D84DCC82
 P A3CBBD1F Treadbound Tactical
@@ -66,6 +82,12 @@ P 7E74BEAD Brighthour Micro
 P 8C335A2A Convert Micro
 P 18ACBE3F Flexor 2× Fixed Zoom
 P 45F9B013 Flexor 3× Fixed Zoom
+E 6 893952CC
+P 4A54C2BB 18.5" Standard
+P 7EE9F937 14.5" Short
+E 7 5A2D7964
+P 7BFD7EB5 Standard
+P D86FF228 Lightweight
 ARME 78F78BAD AdB PD-90
 E 3 2B99CEE9
 P 52B9BAA4 Standard
@@ -94,6 +116,16 @@ P 7245024F Stiff Tip Red Dot
 P 6FAE7D22 Flexor Red Dot
 P BD02787A Convert Holo
 P 23E84644 Brighthour Holo
+E 6 0685733C
+P 4FCD4837 10.5" Standard
+P E953AFEB 16" Long
+E 14 611CBAF9
+P 6C3BD892 Standard
+P D389CB9D Competition
+E 15 126D51DC
+P 01CE1635 Standard
+P 19C66212 Integrated Optic
+P C3AFC9E7 Removed
 ARME A13BCF8E Assault Rifle (Story Version)
 E 3 0762CAE7
 P DAAE91F8 Treadbound Tactical
@@ -133,6 +165,20 @@ P A774730F Convert Holo
 P 910AC650 Brighthour Holo
 P C7D07A01 Flexor 2× Fixed Zoom
 P E421A649 Flexor 3× Fixed Zoom
+E 6 BD53ED9A
+P 9B083A9C 11" Standard
+P 2CCAA71E 16.5" Long
+P CBD9D028 7" Short
+E 7 F7E63D5E
+P 4A0639B1 Standard
+P 604F6643 Lightweight
+E 8 FC830A40
+P E7BE1115 Standard
+P 14956AC3 Straight
+E 9 EFF157AB
+P CFCD58D8 Standard
+P B4F613BD Long
+P 59FFCFF5 Short
 ARME 5EA6E528 BZI Vatra
 E 4 3C7F65B9
 P 257183AC Brighthour Tactical
@@ -156,6 +202,17 @@ P D9BAC15C Stiff Tip Red Dot
 P 9CFB47DA Flexor Red Dot
 P 63052D27 Convert Holo
 P C703F56B Brighthour Holo
+E 6 369F6322
+P FA88DB8A 10" Standard
+P DD72BC5B 8.5" Short
+E 7 69B0600C
+P 8B1FC4EC Standard
+P 8EF369CF Heavy
+P 63D01389 Lightweight
+P C7588786 Removed
+E 9 017AB80B
+P E7C6E159 Standard
+P 0AFD1EBB Tactical
 ARME 3B209582 Deever Tech DSG
 E 3 943031FA
 P E7B0FB0A Treadbound Compact
@@ -181,6 +238,9 @@ P BAB3BC99 Stiff Tip Red Dot
 P D7287582 Flexor Red Dot
 P C231D23C Convert Holo
 P D109EFEC Brighthour Holo
+E 7 BCA99C60
+P 297672F9 Standard
+P C63E209B Removed
 ARME 7115D13A Deever Tech GLR40
 E 3 20D21CDC
 P E03724F3 Aftermath Tactical
@@ -208,6 +268,23 @@ P 895DF602 Stiff Tip Micro
 P 79C256CF Flexor Micro
 P EB644A7B Brighthour Micro
 P 669A40E5 Convert Micro
+E 6 907F4F9E
+P 5BEE4058 Standard
+P 4EB1A5DF Heavy
+E 8 2C3AF0A6
+P 9B92B564 Standard Wood
+P 8CFF983E Modern Polymer
+P BADA9982 Modern Wood
+P 847EABEB Standard Polymer
+E 12 A0372EEC
+P 49EEA88B Standard
+P 9BA8CBFE Tactical
+E 13 9F76B69D
+P C08D9253 Standard
+P D2E336FE Modern
+E 14 F14EB819
+P F1EEF8F5 Standard
+P 2F54897F Competition
 ARME 298D4E30 Duke 556
 E 3 57515B88
 P 9308FFA4 Treadbound Tactical
@@ -247,6 +324,35 @@ P 799A1CB0 Convert Holo
 P E3D4F124 Brighthour Holo
 P C46E2FAE Flexor 2× Fixed Zoom
 P CEFBB8B9 Flexor 3× Fixed Zoom
+E 6 D63DF56E
+P 276D19EB 16.5" Standard
+P 3BF0C2F2 10.5" Short
+P EDA1A655 14.5" Carbine
+P DBB90284 18" Long
+P 0D9EE64F 7" Pistol
+E 7 A6768E58
+P 456F700D Standard
+P 0ACBC3F4 Heavy
+P 0D4E3DF8 Lightweight
+P 5242F7D1 Removed
+E 8 19164E97
+P BFFA971C Standard
+P CE3D33A1 Tactical
+E 9 15CEBAD3
+P D4AFB193 Standard
+P F83A78A8 Classic
+P 8A8D1D4B Military
+P E5185264 Modern
+P 2910C2CC Tactical Carbine
+P 2F384F1F Tactical Long
+P 4482F9B0 Tactical Midlength
+P 390B62C5 Tactical Pistol
+E 11 8B1087B1
+P 39C3A142 Standard
+P 0C05C5C7 Tactical
+E 14 EEFA72F4
+P D56C1F76 Competition
+P 03AAFBF3 Standard
 ARME 63900E61 Duke Mustang .357
 E 1 42FF17F1
 P 6F9BD0BC Standard
@@ -256,6 +362,15 @@ P B0AC74F1 Stiff Tip Micro
 P 7E669066 Flexor Micro
 P 33ABBB3F Brighthour Micro
 P 055ADE9A Convert Micro
+E 6 AC694091
+P DB385B42 4.5" Standard
+P FBB67209 2.5" Short
+P 41BE9AC7 6.5" Long
+E 8 9B4AC63A
+P 2337EDD4 Standard Wood
+P 75959292 Modern Polymer
+P 83F568A2 Modern Wood
+P F6F7D441 Standard Polymer
 ARME F6F083A9 Fairview FF-50
 E 3 9A37E24F
 P F268089D Treadbound Tactical
@@ -282,6 +397,9 @@ E 0 56270167
 P FA933EE2 Convert 4-12× Variable Zoom
 P DC1E3E4B Aftermath 3-9× Variable Zoom
 E 0 D8985C8C
+E 6 CBB11597
+P 917CB083 22" Standard
+P 3923660B 20" Short
 ARME 29EB8AE0 Fairview Kalinga .50
 E 1 C2CE5BCB
 P 896CEA4D Standard
@@ -297,6 +415,15 @@ P 4F279F29 Stiff Tip Micro
 P 5D6D3BB4 Flexor Micro
 P 926A6E30 Brighthour Micro
 P 68959A87 Convert Micro
+E 6 FE360A25
+P 138EECE5 Standard
+P 04D04F68 Heavy
+E 8 098627D6
+P FDD6DB0F Polymer
+P 44D1492F Wood
+E 14 09195D59
+P 9FADA6FD Standard
+P 51D00B43 Competition
 ARME 73C0E6BD Fortune & Son Gorse 425
 E 3 5B2F1205
 P 7CD2468C Treadbound Tactical
@@ -321,6 +448,18 @@ P C4945EFB Stiff Tip Red Dot
 P 87BF6552 Flexor Red Dot
 P 45E3C0DC Convert Holo
 P 2086F623 Brighthour Holo
+E 7 30472525
+P 9102221D Polymer
+P D3A5B7C4 Removed
+P FD9C4B8E Wood
+E 8 8DC06053
+P A657BDAF Standard
+P 8AA88651 Classic
+E 10 F54B0E11
+P D1F4B261 Wood
+P 56A8BBCB Aftermarket part
+P 21E3517E Polymer
+P 2C2966C9 Tactical
 ARME 13A8DC79 Fortune & Son Laird 350
 E 2 3272EEDB
 P EEAD0309 Aftermath Suppressor
@@ -328,6 +467,23 @@ P 246E6E8B Deever Tech Suppressor
 E 0 1360B058
 P C9A22553 Aftermath 3-9× Variable Zoom
 P 77B7FB86 Convert 4-12× Variable Zoom
+E 6 1FAD91BB
+P 47E8B229 19" Standard
+P 3BAE99B5 16.5" Short
+E 7 5C17DA18
+P 3968C3FA Standard Wood
+P 3391B84C Modern Polymer
+P 9C511527 Modern Wood
+P D9C532A7 Riser Polymer
+P 29CE70C1 Riser Wood
+P 958608F1 Standard Polymer
+E 11 1FBDD9E9
+P 6A28ED32 Standard
+P 4BB7B050 Modern
+E 11 7DC15439
+P EAC8528E Standard
+P D84AAD93 Modern
+P 1C9E3639 Tactical
 ARME F238661C Fortune & Son Moreland 850
 E 3 5B2F1205
 P 7CD2468C Treadbound Tactical
@@ -356,6 +512,24 @@ P C4945EFB Stiff Tip Red Dot
 P 87BF6552 Flexor Red Dot
 P 45E3C0DC Convert Holo
 P 2086F623 Brighthour Holo
+E 6 C52DA6A6
+P C470AE9D 18" Standard
+P E84AF651 22.5" Long
+E 7 DAE7139A
+P FB6607A7 Standard Wood
+P 0FC49ED1 Lightweight
+P 533C104D Modular
+P B2C3A5F2 Padded Polymer
+P 9C827970 Padded Wood
+P A5B75C47 Standard Polymer
+E 8 8DC06053
+P A657BDAF Standard
+P 8AA88651 Classic
+E 10 F54B0E11
+P D1F4B261 Wood
+P 56A8BBCB Aftermarket part
+P 21E3517E Polymer
+P 2C2966C9 Tactical
 ARME 2E40179C Girardi AZ1200
 E 3 64F33302
 E 1 08666F6B
@@ -376,6 +550,15 @@ P F414BF6D Stiff Tip Red Dot
 P 4660E404 Flexor Red Dot
 P 5B2282C2 Convert Holo
 P 7168AF4E Brighthour Holo
+E 7 700DE90D
+P FAAB9E05 Polymer
+P D58B8DB8 Wood
+E 10 456C2F82
+P B139CA1C Polymer
+P 5BAF210B Wood
+E 11 5A55E8E9
+P 253E19B9 Standard
+P 32E43505 Tactical
 ARME B46F4EFE Girardi ES18
 E 1 FCD39FE0
 P 629F205A Standard
@@ -396,6 +579,18 @@ P 78DCC30C Stiff Tip Micro
 P 8DB9ECC6 Flexor Micro
 P A4226C5F Brighthour Micro
 P 92DBC9D2 Convert Micro
+E 6 741525AB
+P 505E4B62 Standard
+P EEC89F67 Heavy
+E 8 E5120B4E
+P EE48726A Polymer
+P BC8A0EEE Wood
+E 13 747EB7EB
+P 67D95084 Standard
+P 798CF3EB Modern
+E 14 D819B52F
+P 8E5FDF83 Standard
+P 5987EB56 Competition
 ARME 362C337E Girardi ES9
 E 1 FCD39FE0
 P 629F205A Standard
@@ -419,6 +614,21 @@ P 78DCC30C Stiff Tip Micro
 P 8DB9ECC6 Flexor Micro
 P A4226C5F Brighthour Micro
 P 92DBC9D2 Convert Micro
+E 6 741525AB
+P 505E4B62 Standard
+P EEC89F67 Heavy
+E 8 E5120B4E
+P EE48726A Polymer
+P BC8A0EEE Wood
+E 12 ADD6759E
+P 2AE4A682 Standard
+P 03B35814 Tactical
+E 13 747EB7EB
+P 67D95084 Standard
+P 798CF3EB Modern
+E 14 D819B52F
+P 8E5FDF83 Standard
+P 5987EB56 Competition
 ARME A4C51AAE Girardi Super400
 E 3 5FE04E87
 P FD8AAE9B Treadbound Tactical
@@ -440,6 +650,15 @@ P A2F43154 Stiff Tip Red Dot
 P C64FF80B Flexor Red Dot
 P 68159061 Convert Holo
 P 79AB338C Brighthour Holo
+E 7 F1A766E4
+P BE1CE184 Standard
+P F3264B96 Lightweight
+E 9 E5CAC313
+P D964E748 Standard
+P 83263ACC Tactical
+E 11 A58ED36F
+P B82AF9A0 Standard
+P 384679D9 Tactical
 ARME 218CBD7D Girardi Verro
 E 3 64F33302
 E 1 08666F6B
@@ -460,6 +679,15 @@ P F414BF6D Stiff Tip Red Dot
 P 4660E404 Flexor Red Dot
 P 5B2282C2 Convert Holo
 P 7168AF4E Brighthour Holo
+E 7 760574E6
+P 22A082D6 Polymer
+P A56CB0F0 Wood
+E 10 456C2F82
+P B139CA1C Polymer
+P 5BAF210B Wood
+E 11 5A55E8E9
+P 253E19B9 Standard
+P 32E43505 Tactical
 ARME 8A47693C Goodwin Comshot 12
 E 4 6269CE3F
 P 1246F617 Brighthour Tactical
@@ -476,6 +704,9 @@ P C0C350A4 Stiff Tip Red Dot
 P EE582BCD Flexor Red Dot
 P EB51E1F7 Convert Holo
 P E234CFBD Brighthour Holo
+E 7 7BDAA6D8
+P 74567EBF Standard
+P A3C787A9 Removed
 ARME F2FB85F4 Goodwin LMG 6
 E 3 5BEA2223
 P 95E830F0 Treadbound Tactical
@@ -514,6 +745,17 @@ P 977DDC41 Stiff Tip Micro
 P C1C930D7 Flexor Micro
 P 12D2EDE0 Brighthour Micro
 P 3899B971 Convert Micro
+E 6 68CE64DA
+P 33369E6D 4" Standard
+P 3B07612A 2.5" Short
+P 53F4B29C 6" Long
+E 8 B54315C0
+P DBEF5706 Wood
+P 402460CA Polymer
+P A2B46489 Rubber
+E 14 2BE9C133
+P 7345A6A8 Standard
+P 858ECB3A Competition
 ARME E685E32F Hawk & Little Mediator
 E 3 11B0C37F
 P B4812AE8 Treadbound Tactical
@@ -550,6 +792,22 @@ P A31BD57B Brighthour Holo
 P FDFF618B Flexor 2× Fixed Zoom
 P 4A914336 Flexor 3× Fixed Zoom
 P 04FB457E Aftermath 3-9× Variable Zoom
+E 6 9C36260F
+P EC3EDF2A 16" Standard
+P 8C469F6B 14" Carbine
+E 7 932F7752
+P 4894C49F Standard
+P 7C9FF641 Lightweight
+P 4F6A9BD7 Modular
+E 8 637963D4
+P B3EB9A47 Standard
+P 34D51C0C Tactical
+E 9 F81C2155
+P FEF2B284 Standard
+P A6C09D9E Tactical
+E 14 AE14354A
+P 4F824592 Standard
+P 00EBA866 Competition
 ARME 1CDD313E Hillinger Heathen
 E 3 5F7B9511
 P 7E1DBE09 Treadbound Tactical
@@ -586,6 +844,24 @@ P E7574F43 Convert Holo
 P A822D0DB Brighthour Holo
 P 88D2D81B Flexor 2× Fixed Zoom
 P 61141D6E Flexor 3× Fixed Zoom
+E 6 FB42D686
+P B7AF74ED 16" Standard
+P 816E086B 18" Long
+E 7 D0C15A3B
+P 7549AB39 Standard
+P 5B8A77BB Heavy
+E 8 94E13DB5
+P 13229DD1 Standard
+P 20BB3902 Tactical
+E 9 37CCA895
+P 3B3EB55D Standard
+P 5D1B0B6F Tactical
+E 14 B89AF8B2
+P D197DFD3 Standard
+P DAEDF27F Competition
+E 15 59B77B43
+P 39DDC11D Standard
+P BDB41DD7 Integrated Optic
 ARME ACBF3E81 Hillinger M306
 E 5 E1A080E9
 P 23BE111D 20-Round
@@ -612,6 +888,15 @@ P 68DDAE1F Brighthour Holo
 P AC021A7D Flexor 2× Fixed Zoom
 P D51E03B0 Flexor 3× Fixed Zoom
 P F37E5781 Aftermath 3-9× Variable Zoom
+E 6 03D6567C
+P FF4DF941 20" Standard
+P 8E0A16BB 18" Short
+E 16 130043F4
+P 18CFE777 Polymer
+P 0979C8CB Wood
+E 16 F24CEFBB
+P 68A0EF81 Wood
+P 5570491C Polymer
 ARME CF339C0D Hillinger M306 TMR
 E 3 C3689853
 P 1735499B Treadbound Tactical
@@ -646,6 +931,9 @@ P 68DDAE1F Brighthour Holo
 P AC021A7D Flexor 2× Fixed Zoom
 P D51E03B0 Flexor 3× Fixed Zoom
 P F37E5781 Aftermath 3-9× Variable Zoom
+E 6 03D6567C
+P FF4DF941 20" Standard
+P 8E0A16BB 18" Short
 ARME 5875B5DC Klose K17
 E 1 A22589B9
 P 3BFF743D Standard
@@ -670,6 +958,18 @@ P 4D521C5E Stiff Tip Micro
 P 00F483A4 Flexor Micro
 P 51E8FD87 Brighthour Micro
 P 3FB2591A Convert Micro
+E 6 B580DDAB
+P 1F1E807F Standard
+P 55E4EE0B Heavy
+E 12 CFE1986B
+P FD17E8EA Standard
+P EF4D4D55 Tactical
+E 13 AC2FA8CB
+P 2C5F7133 Standard
+P 1E2CD4CE Tactical
+E 14 0A8F7D14
+P 5FF0D82F Standard
+P 8A9E6FF7 Competition
 ARME 58A6DAA2 Klose K17 MCD
 E 1 A22589B9
 P 3BFF743D Standard
@@ -693,6 +993,18 @@ P 4D521C5E Stiff Tip Micro
 P 00F483A4 Flexor Micro
 P 51E8FD87 Brighthour Micro
 P 3FB2591A Convert Micro
+E 6 B580DDAB
+P 1F1E807F Standard
+P 55E4EE0B Heavy
+E 12 CFE1986B
+P FD17E8EA Standard
+P EF4D4D55 Tactical
+E 13 AC2FA8CB
+P 2C5F7133 Standard
+P 1E2CD4CE Tactical
+E 14 0A8F7D14
+P 5FF0D82F Standard
+P 8A9E6FF7 Competition
 ARME 01B42DD9 Kozlov Hind
 E 5 A06E8236
 P D34CB9CA 30-Round Metal
@@ -720,6 +1032,14 @@ P 06F68DE5 Convert Holo
 P 18C1B17B Brighthour Holo
 P 9D4BE927 Flexor 2× Fixed Zoom
 P D08776A7 Flexor 3× Fixed Zoom
+E 8 B422CFEC
+P E4F12915 Standard Resin
+P 8DDDFAF8 Classic
+P 7124C186 Modern
+P D12ABBB8 Standard Polymer
+E 14 5630957F
+P 30E2574A Standard
+P 756B4863 Competition
 ARME 62315124 Kozlov KVGA-12
 E 3 89F4038B
 P CCB5C7C8 Treadbound Tactical
@@ -748,6 +1068,23 @@ P D0653D95 Stiff Tip Red Dot
 P 608F5DE7 Flexor Red Dot
 P CB806816 Convert Holo
 P 4A4B65AE Brighthour Holo
+E 6 7C007222
+P F19AFA3A 17" Standard
+P 7F5C15BE 12.5" Short
+E 7 97848529
+P 83105DA7 Standard
+P 7434BFF0 Classic
+P 66380051 Heavy
+P 2D73099B Lightweight
+P F336A913 Modern
+E 8 ECFAB70E
+P C38AF2B1 Standard
+P A1652EE2 Classic
+P 8F1A8A4D Modern
+P B4DFD55B Resin
+E 9 1A4FA682
+P 1E3588D9 Standard
+P 6C8B2583 Tactical
 ARME 5DD5E66D Kozlov KZ-59
 E 3 B48F3761
 P 8AF15AEE Treadbound Tactical
@@ -788,6 +1125,29 @@ P 06F68DE5 Convert Holo
 P 18C1B17B Brighthour Holo
 P 9D4BE927 Flexor 2× Fixed Zoom
 P D08776A7 Flexor 3× Fixed Zoom
+E 6 FA402287
+P AAED2F06 16" Standard
+P 0671660D 10" Short
+P 993F8BAB 12" Carbine
+E 7 86E3A25B
+P A6845D23 Standard Wood
+P D14D7BEA Heavy
+P 327F35E0 Lightweight
+P DA2FC475 Modern
+P D92E72FA Standard Polymer
+E 8 B422CFEC
+P D12ABBB8 Standard Polymer
+P 8DDDFAF8 Classic
+P 7124C186 Modern
+P E4F12915 Standard Resin
+E 9 E235AC22
+P 021FACA8 Standard Polymer
+P E1E506CF Modern
+P 145B6BBB Standard Wood
+P EF43A18C Tactical
+E 14 5630957F
+P 30E2574A Standard
+P 756B4863 Competition
 ARME 6EE185AC Mason & Keen Longshot
 E 1 A8CEF847
 P 3B9E8AEE Standard
@@ -804,6 +1164,14 @@ P B932301A Stiff Tip Red Dot
 P 97B06D17 Flexor Red Dot
 P 626E17A2 Convert Holo
 P 9020F307 Brighthour Holo
+E 7 904B2244
+P 939011A3 Standard Wood
+P 37F1FD05 Padded Polymer
+P 8DAD100A Padded Wood
+P 48663C0C Standard Polymer
+E 16 7D657720
+P 00C691A4 Wood
+P B8508683 Polymer
 ARME DD26FA33 Mason & Keen Shortstraw
 E 0 1AC39994
 P C5EDD58D Stiff Tip Micro
@@ -814,6 +1182,9 @@ P B932301A Stiff Tip Red Dot
 P 97B06D17 Flexor Red Dot
 P 626E17A2 Convert Holo
 P 9020F307 Brighthour Holo
+E 16 7D657720
+P 00C691A4 Wood
+P B8508683 Polymer
 ARME 7F0243FE Pistol (Story Version)
 E 1 C2CE5BCB
 P 896CEA4D Standard
@@ -829,6 +1200,15 @@ P 4F279F29 Stiff Tip Micro
 P 5D6D3BB4 Flexor Micro
 P 926A6E30 Brighthour Micro
 P 68959A87 Convert Micro
+E 6 FE360A25
+P 138EECE5 Standard
+P 04D04F68 Heavy
+E 8 098627D6
+P FDD6DB0F Polymer
+P 44D1492F Wood
+E 14 09195D59
+P 9FADA6FD Standard
+P 51D00B43 Competition
 ARME 9FCAD864 Schlamm DRX
 E 1 835411AC
 P 4B27E3B3 Standard
@@ -852,6 +1232,15 @@ P 2A496CE7 Stiff Tip Micro
 P B88E0972 Flexor Micro
 P C18F7831 Brighthour Micro
 P 7BD36CBA Convert Micro
+E 6 7337715E
+P AEFA0506 Standard
+P 2140E992 Heavy
+E 13 4A23A3B0
+P BA33C783 Standard
+P 0D116D3D Vented
+E 14 73104416
+P 1F865C42 Standard
+P BA4691C4 Competition
 ARME 42A2194A Schlamm DW-9
 E 3 0D6177DA
 P 4194B149 Treadbound Tactical
@@ -874,6 +1263,16 @@ P EE8220AD Stiff Tip Red Dot
 P 0C13DBD0 Flexor Red Dot
 P 0A128596 Convert Holo
 P 8F2F8FAE Brighthour Holo
+E 6 55F8E085
+P 644E96CB 7" Standard
+P 9745D31D 5.5" Short
+P 7149C682 9" Integral Suppressor
+P 169D84B4 9" Long
+E 7 0A2FBFBF
+P 3CFF68A3 Standard
+P 61691D5A Heavy
+P 7DE6435A Lightweight
+P C2ECAAD7 Removed
 ARME A96D4140 Scorpio Akulus
 E 1 8504D67A
 P 464AC00A Standard
@@ -885,6 +1284,10 @@ P 3E8E8C0C Stiff Tip Micro
 P 2FC5EE7B Flexor Micro
 P CB378A7C Brighthour Micro
 P DD622ED1 Convert Micro
+E 6 B7349D3B
+P 91A7607C 6" Standard
+P 25D19ECB 4" Short
+P 4EFA14F8 8" Long
 ARME A0F6D6A7 Scorpio Nipper .38
 E 1 9649F2DF
 P 2D2BE48E Standard
@@ -903,6 +1306,21 @@ P B652EDC8 Stiff Tip Micro
 P 801F8162 Flexor Micro
 P 37290385 Brighthour Micro
 P 4802A538 Convert Micro
+E 6 D2D947AE
+P A73204B2 Standard
+P D8D1A801 Heavy
+E 8 C771068F
+P 007CC8A4 Standard Polymer
+P F1E22B6F Oversized Polymer
+P F02B3285 Oversized Wood
+P B389BA23 Standard Wood
+E 13 D2F8CC54
+P 2367DC88 Standard
+P 9DD9D172 Modern
+P 42259A07 Tactical
+E 14 E4698365
+P 6A89A4D9 Standard
+P BB6217A4 Competition
 ARME E33BF980 Shotgun (Story Version)
 E 4 6269CE3F
 P 1246F617 Brighthour Tactical
@@ -919,6 +1337,9 @@ P C0C350A4 Stiff Tip Red Dot
 P EE582BCD Flexor Red Dot
 P EB51E1F7 Convert Holo
 P E234CFBD Brighthour Holo
+E 7 7BDAA6D8
+P 74567EBF Standard
+P A3C787A9 Removed
 ARME 3A7F4DE1 Shrewsbury Drifter
 E 1 F9B1712A
 P 45D2DDA5 Standard
@@ -934,6 +1355,12 @@ P 20905EE8 Stiff Tip Red Dot
 P 4E333AA1 Flexor Red Dot
 P 532474F4 Convert Holo
 P 78E74079 Brighthour Holo
+E 7 BC3A3488
+P 69E99EBB Wood
+P 46DED10A Polymer
+E 16 6CCF0699
+P FD7F40E7 Wood
+P E9322BD2 Polymer
 ARME F6A49C8C Shrewsbury Hobo
 E 0 FE733DBC
 P F4CB297C Stiff Tip Micro
@@ -954,6 +1381,17 @@ P 5CAB5062 Suppressor
 E 0 B15A34AD
 P DFB3D1E8 Aftermath 3-9× Variable Zoom
 P 022E369B Convert 4-12× Variable Zoom
+E 6 17E5A82D
+P AEEEB143 24" Standard
+P A49B9C9D 26" Long
+E 7 4760BDA4
+P F3419D2E Standard Polymer
+P BFAF7CC4 Riser Polymer
+P 12B69766 Riser Wood
+P 01743993 Standard Wood
+E 11 65C4047B
+P 0CDF0A9F Standard
+P F5EBD4A5 Modern
 ARME C4E9D4ED Shrewsbury SMS-01
 E 5 1C2A61E1
 P 76E95185 10-Round External
@@ -964,6 +1402,12 @@ P 5CAB5062 Suppressor
 E 0 B15A34AD
 P DFB3D1E8 Aftermath 3-9× Variable Zoom
 P 022E369B Convert 4-12× Variable Zoom
+E 6 17E5A82D
+P AEEEB143 24" Standard
+P A49B9C9D 26" Long
+E 11 65C4047B
+P 0CDF0A9F Standard
+P F5EBD4A5 Modern
 ARME B371B958 Vom Feuer VF-G1
 E 3 0762CAE7
 P DAAE91F8 Treadbound Tactical
@@ -1003,6 +1447,20 @@ P A774730F Convert Holo
 P 910AC650 Brighthour Holo
 P C7D07A01 Flexor 2× Fixed Zoom
 P E421A649 Flexor 3× Fixed Zoom
+E 6 BD53ED9A
+P 9B083A9C 11" Standard
+P 2CCAA71E 16.5" Long
+P CBD9D028 7" Short
+E 7 F7E63D5E
+P 4A0639B1 Standard
+P 604F6643 Lightweight
+E 8 FC830A40
+P E7BE1115 Standard
+P 14956AC3 Straight
+E 9 EFF157AB
+P CFCD58D8 Standard
+P B4F613BD Long
+P 59FFCFF5 Short
 ARME 9B877501 Vom Feuer VF5
 E 3 3BF0F8D3
 P F3A382F8 Treadbound Tactical
@@ -1028,6 +1486,19 @@ P 7DCDE75B Stiff Tip Red Dot
 P 5ED6296C Flexor Red Dot
 P 7579A82D Convert Holo
 P 6372841F Brighthour Holo
+E 7 019D465D
+P B1907884 Standard
+P A093831E Heavy
+P BB150CD0 Lightweight
+E 8 04F5E469
+P 4E61A277 Standard
+P 44EC8F8D Tactical
+E 9 94371C67
+P 2457D75E Standard
+P FF378D1E Tactical
+E 14 8E2A190E
+P 899B9E02 Standard
+P 1D930FCF Competition
 ARME EDDA1BF8 Vom Feuer VF5C
 E 3 351DA01B
 P 6A8AF0CD Treadbound Compact
@@ -1052,6 +1523,20 @@ P 7DCDE75B Stiff Tip Red Dot
 P 5ED6296C Flexor Red Dot
 P 7579A82D Convert Holo
 P 6372841F Brighthour Holo
+E 7 8BC7F872
+P DEEA4961 Removed
+P A093831E Heavy
+P BB150CD0 Lightweight
+P B1907884 Standard
+E 8 04F5E469
+P 4E61A277 Standard
+P 44EC8F8D Tactical
+E 9 15336AB2
+P E8F5609A Standard
+P DB9CC5E9 Tactical
+E 14 8E2A190E
+P 899B9E02 Standard
+P 1D930FCF Competition
 ARME 241C85A2 Wortham W-10
 E 4 0F1FD519
 P 2DB2BC78 Brighthour Compact
@@ -1070,6 +1555,16 @@ P C883EE49 Stiff Tip Micro
 P 8A5871F3 Flexor Micro
 P 34961F54 Brighthour Micro
 P 42B7BB97 Convert Micro
+E 6 BDD96FBD
+P 9B4BD939 6" Standard
+P 8DF9C969 9" Long
+E 7 F3BE9DAB
+P 1878BE48 Standard
+P 4A642CF0 Removed
+P E699DA8B Tactical
+E 8 6A73547B
+P 12706346 Polymer
+P 401EBFBE Wood
 ARME 77080F3E Wortham W-14
 E 4 3E282F21
 P 7E2B4F59 Brighthour Compact
@@ -1099,6 +1594,12 @@ P 61D60133 Brighthour Holo
 P 6FB2A4F7 Flexor 2× Fixed Zoom
 P 14838762 Flexor 3× Fixed Zoom
 P 7AF81535 Aftermath 3-9× Variable Zoom
+E 6 10E9A31D
+P 70CB9AF5 18.5" Standard
+P 7D1A8FB8 13" Short
+E 16 16BCD734
+P E6285436 Wood
+P 33C7A314 Polymer
 ARME 5694B416 Wortham W-22
 E 5 373E2346
 P C012F70D 15-Round
@@ -1119,10 +1620,25 @@ P 66D92116 Brighthour Holo
 P 15CE76F0 Flexor 2× Fixed Zoom
 P 9DD88DB8 Flexor 3× Fixed Zoom
 P 53345927 Aftermath 3-9× Variable Zoom
+E 7 3D7CE30B
+P 470B460A Wood
+P A10C91EB Polymer
+E 14 62DF0D38
+P BFE5B607 Standard
+P B21C9A75 Competition
 ARME 40C2BFB8 Wortham WCR1
 E 1 11FF9864
 P 64A178F1 Standard
 P 3817BC35 Aftermarket
+E 6 D0A57453
+P 58B67D62 2" Standard
+P 2AEE21D2 2" Heavy
+E 8 D243D714
+P B299B8B0 Standard Polymer
+P 57AD4056 Oversized Polymer
+P C83C63F5 Oversized Wood
+P 844EDC1B Rubber
+P D9FC4296 Standard Wood
 ARME 817F229B Zhang Wu Type 9
 E 3 5BCC2E89
 P C81450E7 Bespoke
@@ -1237,3 +1753,36 @@ P 4C556505 Stiff Tip Ranger
 P 4C556504 Convert 4-12× Variable Zoom
 P 4C556502 Flexor 3× Fixed Zoom
 P 4C556501 Flexor 2× Fixed Zoom
+E 6 AEF16385
+P 49162828 5" Standard
+P F2580644 3" Short
+P D2F842E1 7.5" Long
+E 7 A0FA1D37
+P B06B0820 Lightweight
+P 409C5E6D Tactical
+E 11 397D4A02
+P F88A2D13 Standard
+P E95F8EBE Tactical
+ARME 796A1F2A Hawk & Little Morgan
+E 6 F7FBD35C
+P 3F69A34E 8" Standard
+P 0574A516 8" Heavy
+E 16 CE4ECCF2
+P F40C4569 Polymer
+P 56481C72 Rubber
+P 80D05EF3 Wood
+E 17 547C6158
+P E9B2CF80 Standard
+P 3DB9C836 Engraved
+ARME 9A605B86 Hillinger Boomer
+E 7 499D1B91
+P 9A68249D Standard Wood
+P 65B51DE1 Lightweight
+P 6EFC306F Modular
+P 87A41DEA Standard Polymer
+E 8 43062157
+P C16D5888 Standard
+P E3951CCB Tactical
+E 16 69CE2ADD
+P 022B6EE0 Wood
+P 5C7F1241 Polymer

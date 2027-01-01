@@ -6,9 +6,11 @@
 
 namespace slot_icons {
 enum class State : unsigned { fitted, available, locked };
-enum Shape : unsigned { reflex, iron, brake, angled, torch, curved, can, vertical, straight, scope, holo, choke, handstop, drum, count };
-inline constexpr const char* names[] = {"reflex","iron","brake","angled","torch","curved","can","vertical","straight","scope","holo","choke","handstop","drum"};
-static_assert(std::size(names)==count && roue::kKinds==6);
+enum Shape : unsigned { reflex, iron, brake, angled, torch, curved, can, vertical, straight, scope, holo, choke, handstop, drum,
+    barrel, stock, stocklight, pistolgrip, handguard, railguard, forend, trigger, receiver, frame, slide, handle, furniture, engraving, count }; // from barrel on: the second page, at the trunk
+inline constexpr const char* names[] = {"reflex","iron","brake","angled","torch","curved","can","vertical","straight","scope","holo","choke","handstop","drum",
+    "barrel","stock","stocklight","pistolgrip","handguard","railguard","forend","trigger","receiver","frame","slide","handle","furniture","engraving"};
+static_assert(std::size(names)==count && roue::kKinds==6 && roue::kFamilies==18);
 inline constexpr const char* modes[]={"fitted","available","locked"};
 struct Glass { float center, diameter; };
 constexpr Glass glass(Shape form) {
@@ -19,14 +21,19 @@ constexpr Glass glass(Shape form) {
 inline constexpr uint64_t native[] = {page::kSight, page::kSight, page::kMuzzle, page::kGrip, page::kAccessory, page::kMagazine};
 // A Vatra has two accessory mounts, and a Fairview FF-SR has two sight slots.
 // Match the actual hover target, otherwise use the first usable slot as aim() does.
+// kind: what each of the six places holds, -1 when the second page has nothing there (the first page keeps its six).
 struct Selection {
     int index[roue::kKinds];
+    int kind[roue::kKinds];
     void update(const roue::Wheel& wheel) {
         std::fill_n(index,roue::kKinds,-1);
+        for(int cell=0;cell<roue::kKinds;++cell)kind[cell]=wheel.page?-1:cell;
         for(int i=0;i<int(wheel.spots.size());++i) {
             const auto& spot=wheel.spots[i];
+            if(spot.page()!=wheel.page)continue;
+            kind[spot.cell()]=spot.kind;
             if(spot.nothing())continue;
-            auto& current=index[spot.kind];
+            auto& current=index[spot.cell()];
             if(current<0 || i==wheel.hover)current=i;
         }
     }
@@ -52,6 +59,18 @@ inline Shape shape(int kind, std::string_view n) {
     case 2: return has("Suppressor")?can:has("Choke")||has("Thread Cap")?choke:brake;
     case 3: return has("Handstop")?handstop:has("Tactical")?vertical:angled;
     case 4: return torch;
+    case 6: return barrel;
+    case 7: return has("Light")||has("Modular")||has("Removed")?stocklight:stock;
+    case 8: return pistolgrip;
+    case 9: return has("Tactical")?railguard:handguard;
+    case 10: return forend;
+    case 11: return receiver;
+    case 12: return frame;
+    case 13: return slide;
+    case 14: return trigger;
+    case 15: return handle;
+    case 16: return furniture;
+    case 17: return engraving;
     default: return has("100-Round")||has("200-Round")?drum:has("20-Round")||n.starts_with("5-Round")||
              n.starts_with("7-Round")||n.starts_with("8-Round")||n.starts_with("1")?straight:curved;
     }
@@ -63,7 +82,7 @@ struct Texture {
 inline Texture cache[count][3];
 inline bool enabled=true;
 inline int image(Shape form, State state){
-    if (!enabled || !icones::g_create || !icones::g_draw || icones::g_folder.empty()) return -1;
+    if ((!enabled && form<barrel) || !icones::g_create || !icones::g_draw || icones::g_folder.empty()) return -1; // the game has no picture for the second page
     auto& t=cache[form][unsigned(state)];
     if(t.id==-2){
         t.id=-1;
@@ -84,9 +103,10 @@ inline int image(Shape form, State state){
 }
 // ViceHook decodes queued textures before it paints its next frame, so asking for them as the page opens leaves the cards
 // empty for a few frames. Called while the normal wheel is shown, a few per tick. True once everything has been asked for.
-inline bool warm(int budget){
-    if(!enabled || !icones::g_create || !icones::g_draw || icones::g_folder.empty())return true;
-    for(unsigned i=0;i<count;++i)for(unsigned j=0;j<3;++j){
+// The second page is only asked for at the trunk, so it costs no memory elsewhere.
+inline bool warm(int budget, bool workshop=false){
+    if(!icones::g_create || !icones::g_draw || icones::g_folder.empty())return true;
+    for(unsigned i=enabled?0u:unsigned(barrel);i<(workshop?unsigned(count):unsigned(barrel));++i)for(unsigned j=0;j<3;++j){
         const auto& t=cache[i][j];
         if(t.live || t.id==-1)continue;
         if(budget--<=0)return false;
@@ -113,7 +133,7 @@ inline Visual resolve(int kind, State state, std::string_view label, bool focus)
     Visual v{state,form,image(form,state)};
     // Native cards accept a picture key but have no verified three-way tint.
     // The game hides the focused weapon's card while its stats are open.
-    if(v.texture<0 && !focus){
+    if(v.texture<0 && !focus && kind<roue::kKinds){
         v.picture=native[kind];
         if(!kind && state==State::fitted){
             if(label.find("Flexor 2×")!=label.npos)v.picture=0x77F90F565FB609EE;

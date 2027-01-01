@@ -51,6 +51,7 @@ struct Panel {
             x.why = w.why(s, it->second, x.base); x.kind = s.kind;
             out.push_back(x);
         }
+        if (const memoire::Set* p = of(m, w, n)) for (const roue::Place& x : w.far_slots()) if (const uint32_t* part = memoire::far_part(w, *p, x.slot)) out.push_back({*part, roue::Wheel::trunk, 0, x.kind});
         return out;
     }
     enum Done { nothing, loaded, partly, saved, renamed };
@@ -113,6 +114,7 @@ inline std::string automatic(const roue::Table& t, const roue::Wheel& w, const m
 }
 inline std::string reason(const roue::Table& t, const Missing& m) {
     if (m.why == roue::Wheel::concealed) return t.say("too big for the hidden weapon");
+    if (m.why == roue::Wheel::trunk) return t.say("Only at the trunk");
     if (m.why == roue::Wheel::adapter) return t.say("adapter to be fitted at the gun shop");
     if (m.why == roue::Wheel::clash) for (const regles::Base& b : regles::kBases) if (b.part == m.base) return t.say("does not fit:") + " " + t.say(b.slot) + " " + t.say(b.name);
     return t.say(m.why == roue::Wheel::clash ? "does not fit this weapon as it is" : "not owned");
@@ -182,7 +184,7 @@ inline void draw(const Panel& p, const memoire::Memory& m, const roue::Wheel& w,
     }
     if (p.state == problem) {
         line(say("These parts cannot be fitted:"), in, y, size, room, 0xFF8A70FF); y += .028f;
-        for (const Missing& x_ : p.missing) { line((x_.kind == 3 ? t.say("Foregrip") + " " : x_.kind == 4 ? t.say("Light") + " " : "") + t.name(x_.part) + " : " + reason(t, x_), in, y, .0175f, room, kWhite); y += .028f; }
+        for (const Missing& x_ : p.missing) { line((x_.kind == 3 || x_.kind == 4 || x_.kind >= roue::kKinds ? t.say(roue::kKindName[x_.kind]) + " " : "") + t.name(x_.part) + " : " + reason(t, x_), in, y, .0175f, room, kWhite); y += .028f; }
     }
     if (p.state == sure) { line(say("Replace this preset with the weapon as shown?"), in, y, size, room, kWhite); y += .028f; }
     for (int i = 0; i < (int)p.choices.size(); ++i, y += .028f) {

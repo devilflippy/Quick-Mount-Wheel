@@ -278,18 +278,25 @@ void test_icons() {
         int id=image(Shape(i),State(j));
         OK(id>=0 && image(Shape(i),State(j))==id);
     }
-    OK(created==42 && loaded==42);
+    OK(created==84 && loaded==84);
     OK(!resolve(0,State::fitted,"",false).picture);
     drop(); drop();
-    OK(released==42 && image(reflex,State::fitted)==0 && created==42 && loaded==43);
-    drop();
-    OK(released==43);
-    int ticks=1;
-    while(!warm(3) && ticks<100)++ticks;
-    OK(ticks==14 && created==42 && loaded==85);
-    OK(warm(3) && loaded==85);
+    OK(released==84 && image(reflex,State::fitted)==0 && created==84 && loaded==85);
     drop();
     OK(released==85);
+    int ticks=1;
+    while(!warm(3) && ticks<100)++ticks;
+    OK(ticks==14 && created==84 && loaded==127); // away from the trunk, only the 42 images of the first page
+    OK(warm(3) && loaded==127);
+    ticks=1;
+    while(!warm(3,true) && ticks<100)++ticks;
+    OK(ticks==14 && loaded==169);
+    drop();
+    OK(released==169);
+    enabled=false;
+    OK(image(reflex,State::fitted)<0 && image(barrel,State::fitted)>=0); // the second page has no picture of the game to fall back on
+    enabled=true; drop();
+    OK(shape(7,"Lightweight")==stocklight && shape(7,"Heavy")==stock && shape(9,"Tactical Long")==railguard && shape(17,"")==engraving);
     roue::Table table;
     FILE* data=fopen("../mods/QuickMountWheel/Data/QuickMountWheel.txt","rb");
     OK(data);
@@ -301,6 +308,7 @@ void test_icons() {
             wheel.spots.clear();
             bool seen[roue::kKinds]={};
             for(const auto& place:places){
+                if(place.kind>=roue::kKinds)continue;
                 if(seen[place.kind])++duplicates;
                 seen[place.kind]=true;
                 roue::Spot slot{};
@@ -400,12 +408,101 @@ static void test_host() {
     assert(width("test",1,0)==.74f);
     assert(bindWidth([](auto&,const char* k){return !strcmp(k,"getTextWidthFont");},width));
 }
+// Second page: every gun of the table, as if the player owned everything.
+void test_workshop() {
+    roue::Table table;
+    FILE* data=fopen("../mods/QuickMountWheel/Data/QuickMountWheel.txt","rb");
+    assert(data && table.load(data)); fclose(data);
+    const auto build=[&](uint32_t gun){
+        roue::Wheel w{}; w.table=&table; w.weapon=gun; w.workshop=w.all_parts=true;
+        for(const auto& place:table.places.at(gun)){
+            roue::Spot s; s.kind=place.kind; s.slot=place.slot; s.choices=place.order;
+            const bool grip=std::any_of(std::begin(regles::kPairs),std::end(regles::kPairs),[&](const regles::Pair& r){return r.gun==gun && r.slot==s.slot && !r.other;});
+            if(roue::kCanBare[s.kind] || (s.page() && grip))s.choices.push_back(0);
+            if(s.page())s.on=s.kept=s.choices.empty()?0:s.choices[0];
+            w.spots.push_back(s);
+        }
+        std::stable_sort(w.spots.begin(),w.spots.end(),[](const auto& a,const auto& b){return a.kind<b.kind;});
+        w.seat_second();
+        return w;
+    };
+    const auto clash_in=[](const roue::Wheel& w){
+        for(size_t a=0;a<w.spots.size();++a)for(size_t b=a+1;b<w.spots.size();++b)
+            if(w.conflict(w.spots[a].slot,w.spots[a].kept,w.spots[b].slot,w.spots[b].kept))return true;
+        return false;
+    };
+    int guns=0,slots=0,tried=0,pulled=0;
+    std::map<uint32_t,int> used;
+    for(const auto& [gun,places]:table.places){
+        roue::Wheel w=build(gun);
+        const auto second=std::count_if(places.begin(),places.end(),[](const auto& p){return p.kind>=roue::kKinds;});
+        int cells=0;
+        for(const auto& s:w.spots)if(s.page()){OK(s.home>=0 && !(cells>>s.home&1)); cells|=1<<s.home; ++slots;}
+        OK(std::count_if(w.spots.begin(),w.spots.end(),[](const auto& s){return s.page();})==second && second<=roue::kKinds);
+        guns+=second>0;
+        // the factory gun may break a rule (a grip its stock hides): settle it first
+        for(int i=0;i<(int)w.spots.size();++i){std::vector<roue::Wheel::Change> more; uint32_t blame; if(w.spots[i].page())OK(w.choose(i,w.spots[i].kept,more,blame));}
+        OK(!clash_in(w));
+        for(int i=0;i<(int)w.spots.size();++i)for(const uint32_t part:w.spots[i].choices){
+            std::vector<roue::Wheel::Change> more; uint32_t blame=0;
+            roue::Wheel x=w;
+            const bool good=x.choose(i,part,more,blame);
+            if(!good)printf("  %s %s: no solution, %08X\n",table.name(gun).c_str(),table.name(part).c_str(),blame);
+            OK(good && !clash_in(x) && x.spots[i].kept==part);
+            ++tried; pulled+=!more.empty();
+            OK(x.choose(i,w.spots[i].kept,more,blame)); // back to where it was: what came along goes back too
+            for(size_t k=0;k<w.spots.size();++k)OK(x.spots[k].kept==w.spots[k].kept);
+        }
+        for(const auto& r:regles::kPairs)if(r.gun==gun){
+            OK(table.names.count(r.part) && (!r.other || table.names.count(r.other)));
+            const auto in=[&](uint32_t part){return std::any_of(places.begin(),places.end(),[&](const auto& p){return std::find(p.order.begin(),p.order.end(),part)!=p.order.end();});};
+            OK(in(r.part) && (!r.other || in(r.other)) && std::any_of(places.begin(),places.end(),[&](const auto& p){return p.slot==r.slot;}));
+        }
+    }
+    for(const auto& r:regles::kPairs)OK(table.places.count(r.gun));
+    // Duke 556: the 7" barrel brings the pistol handguard, and the foregrip it cannot carry is not lost when the barrel goes back
+    roue::Wheel d=build(0x298D4E30);
+    const auto at=[&](int kind){for(int i=0;i<(int)d.spots.size();++i)if(d.spots[i].kind==kind)return i;return -1;};
+    std::vector<roue::Wheel::Change> more; uint32_t blame=0;
+    OK(d.choose(at(6),0x0D9EE64F,more,blame) && more.size()==1 && d.spots[at(9)].kept==0x390B62C5);
+    OK(d.choose(at(6),d.spots[at(6)].on,more,blame) && d.spots[at(9)].kept==d.spots[at(9)].on);
+    std::erase(d.spots[at(9)].choices,0x390B62C5u); // not owned: refused, and nothing moves
+    OK(!d.choose(at(6),0x0D9EE64F,more,blame) && blame==d.spots[at(9)].on && d.spots[at(6)].kept==d.spots[at(6)].on);
+    // a preset stored in the field keeps the workshop parts, and only the trunk may change them
+    {
+        roue::Wheel f=build(0x298D4E30);
+        std::erase_if(f.spots,[](const auto& s){return s.page();}); f.workshop=false;
+        montage::Record barrel{}; const uint32_t slot=0xD63DF56E,standard=0x276D19EB;
+        barrel.b[0x28]=1; memcpy(barrel.b+0x10,&standard,4);
+        f.parts_={barrel};
+        const auto far_=f.far_slots(); OK(far_.size()>=5);
+        memoire::Memory m; m.preset[0][f.weapon]={{slot,0x0D9EE64F}}; m.preset[1][f.weapon]={};
+        for(const auto& s:f.spots)m.preset[0][f.weapon][s.slot]=s.kept,m.preset[1][f.weapon][s.slot]=s.kept;
+        OK(!memoire::active(m,f,0) && memoire::active(m,f,1)); // the second one is from before 1.2.0
+        const auto lacking=prereglages::Panel::lacking(m,f,0);
+        OK(lacking.size()==1 && lacking[0].why==roue::Wheel::trunk && lacking[0].kind==6);
+        OK(prereglages::reason(table,lacking[0])=="Only at the trunk" && memoire::recall(m,f,0)==1);
+        roue::Wheel t=build(0x298D4E30);
+        OK(memoire::recall(m,t,0)==0); // at the trunk: fitted, and the handguard follows
+        for(const auto& s:t.spots){if(s.kind==6)OK(s.kept==0x0D9EE64F); if(s.kind==9)OK(s.kept==0x390B62C5);}
+        OK(!clash_in(t));
+    }
+    // the first page alone: nothing of the second one is ever touched
+    roue::Wheel off=build(0x298D4E30); off.all_parts=false;
+    OK(off.resolve(0,0,more,blame) && more.empty());
+    OK(!off.usable(0x9A605B86,false) && off.usable(0x9A605B86,true) && off.usable(0x298D4E30,false));
+    LARGE_INTEGER a,b,hz; QueryPerformanceFrequency(&hz); QueryPerformanceCounter(&a);
+    roue::Wheel big=build(0x298D4E30); for(int i=0;i<1000;++i)big.resolve(at(6),0x0D9EE64F,more,blame);
+    QueryPerformanceCounter(&b);
+    printf("Second page: %d guns, %d slots, %d choices, %d bring another part, %.1f us for one check, %d errors\n",guns,slots,tried,pulled,(b.QuadPart-a.QuadPart)*1000./hz.QuadPart,bad);
+}
 int main() {
     test_host();
     test_game_base();
 
 
     test_icons();
+    test_workshop();
     checkTranslations();
     {
         float buf[12]{};

@@ -42,7 +42,7 @@ int main(int count, char** args) {
     for (int i = 0; i < 100; ++i) g.update(w, kept, looked);
     assert(calls == 1);
     w.hover = 1; w.spots[1].want(145); g.update(w, kept, looked);
-    assert(calls == 2 && g.gun == red && g.seen == red && g.reason == "Too long" && g.fitted[2] == red);
+    assert(calls == 2 && g.gun == red && g.seen == red && g.reason == "Too long" && g.fitted[0] == red);
     // un silencieux 130 passe avec le petit chargeur, un chargeur 145 non
     assert(!g.refuses(w, w.spots[0], 130, why) && !g.refuses(w, w.spots[0], 0, why));
     assert(g.refuses(w, w.spots[1], 145, why) && why == "Too long");

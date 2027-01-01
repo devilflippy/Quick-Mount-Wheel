@@ -144,6 +144,9 @@ inline constexpr Clash kAll[] = {
     {0xE685E32F, 0x04F63E8D, 0xA6C09D9E},
     {0x817F229B, 0xC81450E7, 0xF2580644},
 };
+// Deuxieme page, au coffre : « part » ne va pas quand l'emplacement « slot » porte « other » ; 0 : quand il est vide. Vaut dans les deux sens.
+struct Pair { uint32_t gun, part, slot, other; };
+#include "regles_pieces.inc"
 // Viseur pose avec un adaptateur : `shop`, il faut l'armurier, sauf si `rail` est montee. QuickMountWheel.ini, [OpticMounts], decide.
 struct Mount { uint32_t gun, rail; bool shop; constexpr Mount(uint32_t g, uint32_t r, bool s, const char*) : gun(g), rail(r), shop(s) {} };
 inline constexpr Mount kMounts[] = {

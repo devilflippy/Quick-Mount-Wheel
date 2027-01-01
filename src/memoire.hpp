@@ -73,14 +73,26 @@ inline bool can_back(const Memory& m, const roue::Wheel& w) { // la touche ferai
     const auto it = gun->second.find(s.slot);
     return it != gun->second.end() && it->second != s.on && owned(s, it->second);
 }
+// Sur le terrain, une piece de la deuxieme page differe-t-elle du prereglage ? Elle ne se change qu'au coffre.
+inline const uint32_t* far_part(const roue::Wheel& w, const Set& set, uint32_t slot) {
+    const auto p = set.find(slot);
+    return p != set.end() && p->second && p->second != w.fitted_in(slot) ? &p->second : nullptr;
+}
+inline bool far_change(const roue::Wheel& w, const Set& set) {
+    for (const roue::Place& x : w.far_slots()) if (far_part(w, set, x.slot)) return true;
+    return false;
+}
 // L'arme telle que la page la montre est-elle deja ce prereglage ?
 inline bool active(const Memory& m, const roue::Wheel& w, int n) {
     const auto it = m.preset[n].find(w.weapon);
     if (it == m.preset[n].end()) return false;
-    for (const auto& s : w.spots) if (const auto p = it->second.find(s.slot); p == it->second.end() || (p->second != s.kept && !stays(s, p->second))) return false;
-    return true;
+    for (const auto& s : w.spots) {
+        const auto p = it->second.find(s.slot);
+        if (p == it->second.end() ? !s.page() : p->second != s.kept && !stays(s, p->second)) return false; // un prereglage d'avant la 1.2.0 ne dit rien des pieces de la deuxieme page
+    }
+    return !far_change(w, it->second);
 }
-inline void store(Memory& m, const roue::Wheel& w, int n) { Set& set = m.preset[n][w.weapon]; set.clear(); for (const auto& s : w.spots) set[s.slot] = s.kept; }
+inline void store(Memory& m, const roue::Wheel& w, int n) { Set& set = m.preset[n][w.weapon]; set.clear(); for (const auto& s : w.spots) set[s.slot] = s.kept; for (const roue::Place& x : w.far_slots()) set[x.slot] = w.fitted_in(x.slot); }
 // -1 : prereglage vide ; sinon le nombre de pieces que le joueur n'a pas, laissees comme elles sont
 // left : les emplacements a ne pas toucher
 inline int recall(const Memory& m, roue::Wheel& w, int n, const std::vector<uint32_t>& left = {}) {
@@ -88,6 +100,8 @@ inline int recall(const Memory& m, roue::Wheel& w, int n, const std::vector<uint
     if (it == m.preset[n].end()) return -1;
     int missing = 0;
     for (auto& s : w.spots) if (const auto p = it->second.find(s.slot); p != it->second.end() && std::find(left.begin(), left.end(), s.slot) == left.end()) { if (owned(s, p->second)) keep(s, p->second); else if (!stays(s, p->second)) ++missing; }
+    for (const roue::Place& x : w.far_slots()) missing += far_part(w, it->second, x.slot) != nullptr;
+    w.mend();
     return missing;
 }
 }

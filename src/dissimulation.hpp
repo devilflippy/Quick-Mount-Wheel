@@ -14,7 +14,7 @@ struct Link {
     bool active = false, shown = false;
     std::vector<uint32_t> last;     // l'assemblage du dernier calcul
     Eye gun = none, seen = none;    // l'arme telle que la page la montre ; la piece regardee
-    Eye fitted[roue::kKinds] = {};  // les pieces retenues des autres cases
+    std::vector<Eye> fitted;        // les pieces retenues des autres cases, dans l'ordre de la roue
     std::string reason;
 
     void open(bool eyes) {
@@ -57,11 +57,11 @@ struct Link {
         now.resize(now.size() - 2);
         gun = ask(w.weapon, now, &reason);
         seen = none;
-        for (auto& e : fitted) e = none;
+        fitted.assign(w.spots.size(), none);
         for (int i = 0; i < (int)w.spots.size(); ++i) {
             const auto& s = w.spots[i];
             if (i == w.hover) seen = part(w.weapon, now, s.slot, looked(s));
-            else fitted[s.kind] = part(w.weapon, now, s.slot, kept(s));
+            else fitted[i] = part(w.weapon, now, s.slot, kept(s));
         }
     }
     // Arme cachee : cette piece la ferait depasser. Une piece sans effet reste permise, meme si la tenue a change depuis.

@@ -4,6 +4,7 @@
 // Table des emplacements (QuickMountWheel.txt, faite par table.py) :
 //   ARME arme nom
 //   E genre emplacement           genre : 0 lunette, 1 mires, 2 bouche, 3 poignee avant, 4 lampe, 5 chargeur
+//                                 a partir de 6, les pieces de la deuxieme page, au coffre seulement (kKindName ; lignes faites par tools/workshop_parts.py)
 //   P piece nom                   une piece de l'emplacement juste au-dessus ; seul son nom sert
 // Les textes sont en anglais ici ; QuickMountWheel.<langue>.txt les traduit, une ligne « anglais = traduction » chacun. Sans
 // traduction, l'anglais s'affiche.
@@ -24,11 +25,16 @@ namespace roue {
 inline constexpr std::initializer_list<uint32_t> kApart = {0xACBF3E81};
 constexpr bool micro(uint32_t part) { return part == 0xA7E9BD14 || part == 0x7650D9E3 || part == 0xC1B0D23E || part == 0xD30374E3; }
 using montage::Ped;
-constexpr int kKinds = 6;
+constexpr int kKinds = 6, kFamilies = 18; // six places par page ; les genres 6 a 17 sont ceux de la deuxieme page
 constexpr int kSeat[kKinds] = {0, 7, 1, 3, 2, 4}; // le chargeur en bas au centre : la gauche est a l'arme 3D
-constexpr const char* kKindName[kKinds] = {"Optic", "Iron Sights", "Muzzle", "Foregrip", "Light", "Magazine"};
+constexpr const char* kKindName[kFamilies] = {"Optic", "Iron Sights", "Muzzle", "Foregrip", "Light", "Magazine",
+    "Barrel", "Stock", "Grip", "Handguard", "Forend", "Receiver", "Frame", "Slide", "Trigger", "Handle", "Furniture", "Engraving"};
+// Deuxieme page : la place preferee de chaque genre (rang dans kSeat), la meme d'une arme a l'autre ; prise, la premiere libre de kSpare.
+// Canon a droite de la bouche, crosse a gauche, poignee en bas, comme sur l'arme.
+constexpr int kHome[kFamilies - kKinds] = {2, 1, 5, 4, 4, 0, 4, 0, 3, 0, 4, 0};
+constexpr int kSpare[kKinds] = {4, 5, 3, 0, 1, 2};
 // un fusil ne va pas sans chargeur ; sans mires il ne se vise plus : ces deux-la se changent, sans se retirer
-constexpr bool kCanBare[kKinds] = {true, false, true, true, true, false};
+constexpr bool kCanBare[kFamilies] = {true, false, true, true, true, false};
 
 struct Place { int kind; uint32_t slot; std::vector<uint32_t> order = {}; }; // order : les pieces, dans l'ordre du jeu
 struct Table {
@@ -56,7 +62,7 @@ struct Table {
         while (fgets(line, sizeof line, f)) {
             name[0] = 0;
             if (sscanf(line, "ARME %x %199[^\r\n]", &a, name) >= 1) { weapon = a; places[a]; if (name[0]) names[a] = name; }
-            else if (weapon && sscanf(line, "E %d %x", &kind, &a) == 2 && kind >= 0 && kind < kKinds) places[weapon].push_back({kind, a});
+            else if (weapon && sscanf(line, "E %d %x", &kind, &a) == 2 && kind >= 0 && kind < kFamilies) places[weapon].push_back({kind, a});
             else if (sscanf(line, "P %x %199[^\r\n]", &a, name) == 2) { names[a] = name; if (weapon && !places[weapon].empty() && a >> 16 != 0x4C55) places[weapon].back().order.push_back(a); }
         }
         return !places.empty();
@@ -65,6 +71,8 @@ struct Table {
     std::string name(uint32_t item) const {
         const auto it = names.find(item);
         if (it != names.end()) {
+            const size_t inch = it->second.find("\" "); // « 10.5" Short » : seul le mot se traduit
+            if (inch != std::string::npos && !words.count(it->second)) return it->second.substr(0, inch + 2) + say(it->second.substr(inch + 2));
             return say(it->second); }
         char t[24]; snprintf(t, sizeof t, " %08X", item);
         return say("Part") + t;
@@ -73,6 +81,9 @@ struct Table {
 
 struct Spot {
     int kind = 0;
+    int home = -1;                   // deuxieme page : sa place sur la roue (rang dans kSeat)
+    int page() const { return kind >= kKinds; }
+    int cell() const { return home < 0 ? kind : home; }
     uint32_t slot = 0, on = 0;       // on : la piece montee, 0 aucune
     std::vector<uint32_t> choices;   // les pieces possedees, puis 0 (retirer) quand c'est permis
     size_t pick = 0;                 // ce que le clic ferait
@@ -104,6 +115,9 @@ struct Wheel {
 
     bool unique = false;               // arme unique : ses pieces ne se changent pas
     bool workshop = false;             // seulement dans la page Personnaliser de l’inventaire du coffre
+    int page = 0;                      // la page montree : 0 les accessoires, 1 les pieces de l'arme
+    bool all_parts = false;            // [Customize] TrunkParts : la deuxieme page existe, au coffre
+    bool full() const { return workshop && all_parts; }
     bool can_remove = false;           // [Options] RetraitViseur : le viseur d'une arme d'armurier peut s'enlever
     bool everything = false;           // [Options] ToutesLesPieces : toutes celles du marchand, possedees ou non ; montees, elles sont donnees
 
@@ -112,17 +126,23 @@ struct Wheel {
     bool cycle_slot(int direction) {
         if (!direction || busy() || spots.empty()) return false;
         const bool current = hover >= 0 && hover < (int)spots.size();
-        const int start = current ? kSeat[spots[hover].kind] : direction > 0 ? 7 : 0;
+        const int start = current ? kSeat[spots[hover].cell()] : direction > 0 ? 7 : 0;
         int next_slot = -1, best = 8;
         for (int i = 0; i < (int)spots.size(); ++i) {
-            if (i == hover || spots[i].nothing()) continue;
-            const int distance = ((kSeat[spots[i].kind] - start) * direction + 8) % 8;
+            if (i == hover || spots[i].nothing() || spots[i].page() != page) continue;
+            const int distance = ((kSeat[spots[i].cell()] - start) * direction + 8) % 8;
             if (distance < best) best = distance, next_slot = i;
         }
         if (next_slot < 0) return false;
         if (current) spots[hover].want(spots[hover].kept);
         hover = next_slot;
         return true;
+    }
+    bool has_page(int which) const { return std::any_of(spots.begin(), spots.end(), [&](const Spot& s) { return s.page() == which && !s.nothing(); }); }
+    // une arme qui n'a que des pieces de la deuxieme page ne s'ouvre qu'au coffre
+    bool usable(uint32_t w, bool trunk) const {
+        const auto it = table->places.find(w);
+        return it != table->places.end() && std::any_of(it->second.begin(), it->second.end(), [&](const Place& p) { return p.kind < kKinds || trunk; });
     }
     bool known(uint32_t w) const { const auto it = table->places.find(w); return it != table->places.end() && !it->second.empty(); }
     // une fois par seconde, roue fermee : retient l'arme en main, car elle peut etre rangee quand la roue du jeu s'ouvre
@@ -243,7 +263,7 @@ struct Wheel {
     }
     template <class F> std::vector<Swap> swaps(F part_of) const { // part_of : la piece voulue dans chaque emplacement
         std::vector<Swap> out;
-        if (!workshop || unique) return out;
+        if (!workshop || unique || all_parts) return out; // avec la deuxieme page, le garde-main est une case comme les autres
         std::vector<uint32_t> carried;
         for (const Spot& s : spots) if (const uint32_t c = part_of(s)) carried.push_back(c);
         for (const montage::Record& r : parts_) if (r.fitted()) if (const uint32_t b = other_base(r, carried)) out.push_back({r.slot(), r.item(), b, r.guid()});
@@ -253,9 +273,126 @@ struct Wheel {
         for (const montage::Record& r : parts_) if (r.fitted() && clashes(weapon, part, r.item()) && !(workshop && other_base(r, {part}))) return false;
         return true;
     }
+    // ---- la deuxieme page : toutes les pieces sont des cases, et un choix peut en entrainer d'autres
+    // ces deux pieces ne vont pas ensemble ; 0 : l'emplacement est vide
+    bool conflict(uint32_t slot_a, uint32_t a, uint32_t slot_b, uint32_t b) const {
+        if (a && b && (clashes(weapon, a, b) || clashes(weapon, b, a))) return true;
+        for (const regles::Pair& r : regles::kPairs) if (r.gun == weapon)
+            if ((a && r.part == a && r.slot == slot_b && r.other == b) || (b && r.part == b && r.slot == slot_a && r.other == a)) return true;
+        return false;
+    }
+    struct Change { int spot; uint32_t part; };
+    struct Forced { int by, spot; uint32_t was, now; }; // « by » a entraine ce changement : rendu s'il change encore
+    std::vector<Forced> forced_;
+    // Ce que le choix de « part » dans la case « first » change ailleurs. Une piece de la deuxieme page, ou une piece qui ne se retire pas, est
+    // remplacee par une autre du joueur ; un accessoire est retire. Faux : rien de possede ne convient, « blame » est la piece qui gene.
+    bool resolve(int first, uint32_t part, std::vector<Change>& out, uint32_t& blame) const {
+        out.clear(); blame = 0;
+        if (!full()) return true;
+        std::vector<Change> fixed{{first, part}};
+        std::vector<uint32_t> start; // d'abord, ce que le choix precedent de cette meme case avait entraine est rendu
+        for (const Spot& s : spots) start.push_back(s.kept);
+        for (const Forced& f : forced_) if (f.by == first && spots[f.spot].kept == f.now) start[f.spot] = f.was;
+        const auto now = [&](int i) { for (const Change& c : fixed) if (c.spot == i) return c.part; return start[i]; };
+        const auto against = [&](int i, uint32_t x) { // la piece deja decidee qui refuse x dans la case i, ou -1
+            for (const Change& c : fixed) if (c.spot != i && conflict(spots[i].slot, x, spots[c.spot].slot, c.part)) return c.spot;
+            return -1;
+        };
+        for (bool again = true; again;) {
+            again = false;
+            for (const int turn : {1, 0}) for (int i = 0; i < (int)spots.size(); ++i) { // les pieces de l'arme d'abord, puis ce qu'elles portent
+                const Spot& s = spots[i];
+                if (s.page() != turn || against(i, now(i)) < 0) continue;
+                if (std::any_of(fixed.begin(), fixed.end(), [&](const Change& c) { return c.spot == i; })) { blame = now(i) ? now(i) : now(against(i, 0)); return false; }
+                const bool bare = std::find(s.choices.begin(), s.choices.end(), 0u) != s.choices.end();
+                int least = 99; uint32_t best = 0; bool found = false;
+                for (const uint32_t c : s.choices) { // celle qui derange le moins le reste ; a egalite, l'ordre du marchand
+                    if (c == start[i] || against(i, c) >= 0 || (!c && !bare) || (c && bare && !turn && start[i])) continue; // un accessoire ne s'ajoute que s'il est exige
+                    int trouble = !c ? 50 : 0;
+                    for (int k = 0; k < (int)spots.size(); ++k) if (k != i) trouble += conflict(s.slot, c, spots[k].slot, now(k));
+                    if (trouble < least) least = trouble, best = c, found = true;
+                }
+                if (!found) { blame = start[i] ? start[i] : part; return false; }
+                fixed.push_back({i, best}); again = true;
+            }
+        }
+        for (int i = 0; i < (int)spots.size(); ++i) if (i != first && now(i) != spots[i].kept) out.push_back({i, now(i)});
+        return true;
+    }
+    // Le choix de la page : la piece, et tout ce qu'elle entraine. Faux : impossible, rien n'a change.
+    bool choose(int i, uint32_t part, std::vector<Change>& more, uint32_t& blame) {
+        if (!resolve(i, part, more, blame)) return false;
+        std::vector<Forced> after;
+        for (const Forced& f : forced_) if (f.by == i && spots[f.spot].kept == f.now) after.push_back(f);
+        std::erase_if(forced_, [&](const Forced& f) { return f.by == i; });
+        for (const Change& c : more) {
+            const auto before = std::find_if(after.begin(), after.end(), [&](const Forced& f) { return f.spot == c.spot; });
+            const uint32_t was = before == after.end() ? spots[c.spot].kept : before->was;
+            if (before != after.end()) after.erase(before);
+            if (c.part != was) forced_.push_back({i, c.spot, was, c.part});
+            take(c.spot, c.part);
+        }
+        for (const Forced& f : after) forced_.push_back(f); // entraine par l'ancien choix, et encore vrai avec le nouveau
+        take(i, part);
+        return true;
+    }
+    void take(int i, uint32_t part) { spots[i].kept = part; spots[i].want(part); }
+    // Apres un prereglage dont il manque des pieces : ce qui ne tient plus avec le reste est regle comme un choix, ou rendu
+    void mend() {
+        forced_.clear();
+        if (!full()) return;
+        for (const int turn : {1, 0}) for (int i = 0; i < (int)spots.size(); ++i) {
+            if (spots[i].page() != turn || spots[i].kept == spots[i].on) continue;
+            std::vector<Change> more; uint32_t blame;
+            if (!resolve(i, spots[i].kept, more, blame)) { take(i, spots[i].on); continue; }
+            for (const Change& c : more) take(c.spot, c.part);
+        }
+    }
+    // L'ordre de montage : ce qui part, puis les pieces de l'arme (celle qui en porte une autre d'abord, suivie de ce qu'elle portait et garde), puis le reste.
+    std::vector<int> order_of_changes() const {
+        std::vector<int> out;
+        const auto record = [&](int i) -> const montage::Record* { for (const montage::Record& r : parts_) if (r.fitted() && r.slot() == spots[i].slot) return &r; return nullptr; };
+        const auto owner = [&](int i) { // la case qui porte la piece de celle-ci, ou -1
+            if (const montage::Record* r = record(i)) for (int k = 0; k < (int)spots.size(); ++k) if (k != i) if (const montage::Record* o = record(k); o && r->parent() == o->guid()) return k;
+            return -1;
+        };
+        const auto depth = [&](int i) { int n = 0; for (int k = owner(i); k >= 0 && n < 6; k = owner(k)) ++n; return n; };
+        const auto changed = [&](int i) { return spots[i].kept != spots[i].on; };
+        const int n = (int)spots.size();
+        for (int i = 0; i < n; ++i) if (changed(i) && !spots[i].kept) out.push_back(i);
+        std::vector<int> again; // remontees parce que leur support change
+        for (int level = 0; level < 7; ++level) for (int i = 0; i < n; ++i) {
+            if (depth(i) != level || !spots[i].kept) continue;
+            const int o = owner(i);
+            const bool lost = o >= 0 && ((changed(o) && spots[o].kept) || std::find(again.begin(), again.end(), o) != again.end());
+            if (changed(i) ? spots[i].page() : lost) out.push_back(i);
+            if (!changed(i) && lost) again.push_back(i);
+        }
+        for (int i = 0; i < n; ++i) if (changed(i) && spots[i].kept && !spots[i].page()) out.push_back(i);
+        return out;
+    }
+    // La piece que porte une case de la deuxieme page, meme sur le terrain ou ces cases n'existent pas ; 0 : inconnue
+    uint32_t fitted_in(uint32_t slot) const { for (const montage::Record& r : parts_) if (r.fitted() && r.slot() == slot) return r.item(); return 0; }
+    // les emplacements de la deuxieme page quand elle n'est pas ouverte, pour les prereglages
+    std::vector<Place> far_slots() const {
+        std::vector<Place> out;
+        if (!all_parts || full() || !table) return out;
+        if (const auto it = table->places.find(weapon); it != table->places.end()) for (const Place& p : it->second) if (p.kind >= kKinds) out.push_back({p.kind, p.slot});
+        return out;
+    }
+    // Les cases de la deuxieme page sur la roue : d'abord leur place a elles, puis une place libre
+    void seat_second() {
+        bool used[kKinds] = {};
+        for (const bool first : {true, false}) for (Spot& s : spots) if (s.page() && s.home < 0) {
+            const int want = kHome[s.kind - kKinds];
+            if (first && !used[want]) used[s.home = want] = true;
+            else if (!first) for (const int c : kSpare) if (!used[c]) { used[s.home = c] = true; break; }
+        }
+        std::erase_if(spots, [](const Spot& s) { return s.page() && s.home < 0; }); // six places : jamais plus dans la table, controle par les tests
+    }
     // « first » vient d'etre choisi : ce qui ne tient avec lui sur aucun garde-main achete est retire
     void agree(const Spot& first) {
-        if (!workshop) return;
+        if (!workshop || all_parts) return;
         std::vector<uint32_t> carried; if (first.kept) carried.push_back(first.kept);
         for (Spot& s : spots) {
             if (&s == &first || !s.kept) continue;
@@ -268,11 +405,12 @@ struct Wheel {
         }
     }
 
-    enum Why { absent, clash, adapter, concealed }; // pourquoi une piece n'est pas proposee ; concealed : l'arme cachee depasserait
+    enum Why { absent, clash, adapter, concealed, trunk }; // pourquoi une piece n'est pas proposee ; concealed : l'arme cachee depasserait ; trunk : au coffre seulement
     Why why(const Spot& s, uint32_t part, uint32_t& base) const {
         if (!everything && std::none_of(bought_.begin(), bought_.end(), [&](const montage::Record& r) { return r.slot() == s.slot && r.item() == part; })) return absent;
         for (const regles::Clash& k : regles::kAll) if (k.gun == weapon && k.part == part)
             for (const auto& r : parts_) if (r.fitted() && r.item() == k.base) { base = k.base; return clash; }
+        if (full()) return clash; // achetee, mais rien de possede ne la porte
         return s.kind == 0 && needs_shop(parts_) ? adapter : absent;
     }
 
@@ -287,8 +425,9 @@ private:
         const auto all = parts_ = montage::parts(montage::inventory(p), gun);
         bought_ = montage::parts(montage::inventory(p), gun, true);
         unique = std::any_of(all.begin(), all.end(), [](const montage::Record& r) { return r.fitted() && uniques::has(r.item()); });
-        spots.clear();
+        spots.clear(); forced_.clear();
         for (const Place& place : table->places.at(weapon)) {
+            if (place.kind >= kKinds && !full()) continue;
             Spot s;
             s.kind = place.kind; s.slot = place.slot;
             for (const montage::Record& r : all) if (r.slot() == s.slot && r.fitted()) s.on = r.item();
@@ -299,7 +438,7 @@ private:
             if (everything) for (const uint32_t item : place.order)
                 if (std::find(s.choices.begin(), s.choices.end(), item) == s.choices.end()) s.choices.push_back(item);
             // refusee par le garde-main, le canon... monte : absente de la case, qui se verrouille s'il ne reste rien
-            std::erase_if(s.choices, [&](uint32_t c) { return c != s.on && !can_carry(c); });
+            if (!full()) std::erase_if(s.choices, [&](uint32_t c) { return c != s.on && !can_carry(c); });
             const bool stays = s.kind == 0 && needs_shop(all); // un viseur monte se change, sans se retirer
             if (stays && !s.on) s.choices.clear();
             if (stays && std::find(kApart.begin(), kApart.end(), weapon) != kApart.end())
@@ -308,13 +447,30 @@ private:
             std::stable_sort(s.choices.begin(), s.choices.end(), [&](uint32_t a, uint32_t b) { return rank(a) < rank(b); });
             // P90 : la poignee d'origine fait partie de l'avant de l'arme, elle se remplace mais ne se retire pas
             const bool part_of_gun = s.kind == 3 && std::any_of(place.order.begin(), place.order.end(), [&](uint32_t c) { const auto it = table->names.find(c); return it != table->names.end() && it->second == "Standard"; });
+            // Une poignee pistolet separee ne va qu'avec certaines crosses : elle seule peut manquer. Une piece d'usine que l'inventaire ne nomme pas se retrouve aussi en vidant la case.
+            const bool can_be_empty = s.page() && (!s.on || std::any_of(std::begin(regles::kPairs), std::end(regles::kPairs), [&](const regles::Pair& r) { return r.gun == weapon && r.slot == s.slot && !r.other; }));
+            if (can_be_empty && !s.choices.empty()) s.choices.push_back(0);
             if (kCanBare[s.kind] && !part_of_gun && (!stays || can_remove) && !s.choices.empty()) s.choices.push_back(0);
             if (unique) s.choices.clear();
+            s.kept = s.on;
             for (size_t i = 0; i < s.choices.size(); ++i) if (s.choices[i] == s.on) s.pick = i;
             if (s.choices.size() > 1) s.turn(1); // le clic propose tout de suite un changement
             spots.push_back(s);
         }
         std::stable_sort(spots.begin(), spots.end(), [](const Spot& a, const Spot& b) { return a.kind < b.kind; });
+        if (!full()) return;
+        seat_second();
+        std::vector<Change> more; uint32_t blame;
+        std::vector<std::vector<uint32_t>> good;
+        for (int i = 0; i < (int)spots.size(); ++i) { // ce qu'aucune piece possedee ne permet n'est pas propose
+            auto list = spots[i].choices;
+            std::erase_if(list, [&](uint32_t c) { return c != spots[i].on && !resolve(i, c, more, blame); });
+            good.push_back(std::move(list));
+        }
+        for (int i = 0; i < (int)spots.size(); ++i) {
+            Spot& s = spots[i]; s.choices = std::move(good[i]); s.pick = 0; s.want(s.on);
+            if (s.choices.size() > 1) s.turn(1);
+        }
     }
 };
 } // namespace roue

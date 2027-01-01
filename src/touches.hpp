@@ -11,15 +11,15 @@
 #include "wheel_pointer.hpp"
 
 namespace touches {
-enum Action { tenir, ouvrir, precedent, suivant, piece_avant, piece_apres, valider, silencieux, lampe, fermer, derniere, preset1, preset2, preset3, objets, kActions };
+enum Action { tenir, ouvrir, precedent, suivant, piece_avant, piece_apres, valider, silencieux, lampe, fermer, derniere, preset1, preset2, preset3, objets, page, kActions };
 constexpr int kWheelUp = 0x101, kWheelDown = 0x102;
 struct Default { const char* key; const char* value; };
 constexpr Default kDefaults[kActions] = {
     {"OpenWheel", "Tab"}, {"OpenCustomize", "Mouse1"}, {"PreviousSlot", "None"}, {"NextSlot", "None"}, {"PreviousPart", "auto"},
     {"NextPart", "auto"}, {"Confirm", "Space"}, {"Suppressor", "R"}, {"Flashlight", "Up"}, {"Close", "Ctrl, Esc"},
-    {"RestorePart", "F"}, {"Preset1", "1"}, {"Preset2", "2"}, {"Preset3", "3"}, {"Items", "Mouse2"}};
+    {"RestorePart", "F"}, {"Preset1", "1"}, {"Preset2", "2"}, {"Preset3", "3"}, {"Items", "Mouse2"}, {"SwitchPage", "C"}};
 // La manette, [Controller]. OpenWheel, OpenCustomize, Suppressor, Flashlight et Close sont ceux du jeu : les changer ici ne les change pas dans le jeu.
-constexpr const char* kPad[kActions] = {"LB", "RT", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB"};
+constexpr const char* kPad[kActions] = {"LB", "RT", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB", "RS"};
 struct Name { const char* name; int vk; const char* shown; };
 constexpr Name kNames[] = { // plusieurs noms pour une touche : le premier sert a l'affichage
     {"Mouse1", VK_LBUTTON, "Left click"}, {"Mouse2", VK_RBUTTON, "Right click"}, {"Mouse3", VK_MBUTTON, "Middle click"}, {"Mouse4", VK_XBUTTON1, "Mouse 4"},
@@ -103,6 +103,7 @@ struct Keys {
         const auto cut = [&](int a) { of[a].clear(); pad[a].clear(); }; // une fonction coupee n'a plus de touche, donc plus rien a l'ecran
         if (!settings::flag(ini, "Customize", "Presets")) cut(preset1), cut(preset2), cut(preset3);
         if (!settings::flag(ini, "Customize", "RestorePart")) cut(derniere);
+        if (!settings::flag(ini, "Customize", "TrunkParts") || !settings::flag(ini, "Customize", "TrunkWorkshop")) cut(page);
     }
     std::string first(int action) const { return of[action].empty() ? "" : shown(of[action][0]); }
 };

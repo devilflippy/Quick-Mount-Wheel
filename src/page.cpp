@@ -211,6 +211,47 @@ memoire::Memory g_memory;
 prereglages::Panel g_panel; // le prereglage ouvert ; l'arme, les notes et les cases le montrent avant qu'il soit charge
 uint32_t kept_of(const roue::Spot& s) { uint32_t part; return g_panel.preview(g_memory, g_wheel, s, part) ? part : s.kept; }
 uint32_t looked_at(const roue::Spot& s) { if (g_panel.open()) return kept_of(s); return s.pick < s.choices.size() ? s.choices[s.pick] : s.on; }
+// Deuxieme page : ce que la piece regardee entrainerait ailleurs. Calcule seulement quand la page change ; l'arme, les barres et les yeux le montrent.
+struct Plan {
+    std::vector<uint32_t> of;               // ce pour quoi il a ete calcule
+    std::vector<roue::Wheel::Change> more;
+    bool good = true; uint32_t blame = 0;
+    void update() {
+        std::vector<uint32_t> now;
+        const int i = g_wheel.hover;
+        if (g_wheel.full() && !g_panel.open() && i >= 0 && i < (int)g_wheel.spots.size()) {
+            now = {g_wheel.weapon, (uint32_t)i, looked_at(g_wheel.spots[i])};
+            for (const auto& s : g_wheel.spots) now.push_back(s.kept);
+        }
+        if (now == of) return;
+        of = std::move(now); more.clear(); good = true; blame = 0;
+        if (!of.empty() && of[2] != g_wheel.spots[i].kept) good = g_wheel.resolve(i, of[2], more, blame);
+    }
+} g_plan;
+// la piece que la page montre dans cette case : regardee, entrainee par elle, ou retenue
+uint32_t shown_in(const roue::Spot& s) {
+    const int i = int(&s - g_wheel.spots.data());
+    if (i == g_wheel.hover) return looked_at(s);
+    for (const auto& c : g_plan.more) if (c.spot == i) return c.part;
+    return kept_of(s);
+}
+// « Garde-main Tactical Long » : le nom seul ne dit pas de quelle piece il s'agit
+std::string named_part(const roue::Spot& s, uint32_t part) { return (s.page() ? g_table.say(roue::kKindName[s.kind]) + " " : "") + g_table.name(part); }
+std::string consequences() { // dit avant de valider ce qui serait retire ou change ailleurs
+    std::string off, on;
+    for (const auto& c : g_plan.more) {
+        const roue::Spot& s = g_wheel.spots[c.spot];
+        auto& list = c.part ? on : off;
+        list += (list.empty() ? "" : ", ") + named_part(s, c.part ? c.part : s.kept);
+    }
+    if (!g_plan.good) {
+        for (const auto& s : g_wheel.spots) if (g_plan.blame && (s.kept == g_plan.blame || s.on == g_plan.blame)) return g_table.say("does not fit:") + " " + named_part(s, g_plan.blame);
+        return g_table.say("does not fit this weapon as it is");
+    }
+    std::string out = off.empty() ? "" : g_table.say("Also removes:") + " " + off;
+    if (!on.empty()) out += (out.empty() ? "" : ". ") + g_table.say("Also fits:") + " " + on;
+    return out;
+}
 
 // Le panneau des notes : les chiffres suivent les pieces retenues, l'ecart de la piece regardee se montre en vert ou en rouge.
 std::vector<uint32_t> g_worn; // toutes les pieces montees sur l'arme, au moment ou la page l'a lue
@@ -222,9 +263,8 @@ bool g_trunk_only = false;     // [Customize] TrunkOnly
 bool g_trunk_screen = false;   // la page est ouverte dans l'inventaire du coffre
 std::vector<uint32_t> with(bool looking) { // les pieces portees, choix de la page compris
     std::vector<uint32_t> all = g_worn;
-    for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
-        const roue::Spot& s = g_wheel.spots[i];
-        const uint32_t part = looking && i == g_wheel.hover ? looked_at(s) : looking ? kept_of(s) : s.kept;
+    for (const roue::Spot& s : g_wheel.spots) {
+        const uint32_t part = looking ? shown_in(s) : s.kept;
         if (part == s.on) continue;
         if (const auto at = std::find(all.begin(), all.end(), s.on); at != all.end()) all.erase(at);
         if (part) all.push_back(part);
@@ -292,7 +332,7 @@ void show_chips(bool back) {
         const auto was = g_state_was.find(c.icon);
         if (was == g_state_was.end() || c.icon == page::kAccessory) continue; // la lampe : le jeu la montre grisee meme montee
         int kind = -1; bool fitted = false; // un silencieux range par R reste monte ici, comme pour le jeu
-        for (const auto& s : g_wheel.spots) if (of[s.kind] == c.icon) kind = s.kind, fitted |= kept_of(s) != 0;
+        for (const auto& s : g_wheel.spots) if (!s.page() && of[s.kind] == c.icon) kind = s.kind, fitted |= kept_of(s) != 0;
         if (kind < 0) continue;
         const uint32_t want = fitted ? 2 : c.icon == page::kGrip ? was->second : 1; // la poignee : le jeu l'allume meme sans poignee avant ; releve a l'essai 9 : 2 allumee, 1 grisee
         if (want == was->second) continue;
@@ -339,9 +379,16 @@ void commit() { // la page se ferme : ses choix remplacent ceux deja en attente 
         for (const auto& s : g_wheel.spots) if (s.kept && s.kept == s.on) for (const auto& r : g_wheel.parts_) if (r.fitted() && r.slot() == s.slot && r.parent() == b.old)
             g_orders.push_back({g_wheel.gun, g_wheel.weapon, s.slot, s.kept, 0}), say("CHOIX %s remontee sur le nouveau garde-main", roue::kKindName[s.kind]);
     }
-    for (const auto& s : g_wheel.spots) if (s.kept != s.on) {
+    const auto order = [](const roue::Spot& s) {
         g_orders.push_back({g_wheel.gun, g_wheel.weapon, s.slot, s.kept, s.on});
         say("CHOIX %s : %08X -> %08X", roue::kKindName[s.kind], s.on, s.kept);
+    };
+    if (!g_wheel.full()) { for (const auto& s : g_wheel.spots) if (s.kept != s.on) order(s); }
+    else for (const int i : g_wheel.order_of_changes()) {
+        const auto& s = g_wheel.spots[i];
+        if (s.kept != s.on) { order(s); continue; }
+        g_orders.push_back({g_wheel.gun, g_wheel.weapon, s.slot, s.kept, 0}); // inchangee, mais portee par une piece remplacee
+        say("CHOIX %s remontee sur sa nouvelle piece", roue::kKindName[s.kind]);
     }
     if (memoire::note(g_memory, g_wheel) && !g_memory.save()) say("MEMOIRE pas enregistree");
     g_run_at = 0; g_again = 0;
@@ -390,6 +437,7 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     g_eyes = on("Display", "ConcealmentEyes");
     g_stats = on("Display", "StatBars");
     g_trunk_only = on("Customize", "TrunkOnly");
+    g_wheel.all_parts = on("Customize", "TrunkParts") && on("Customize", "TrunkWorkshop");
     g_direct = on("Advanced", "DirectMounting");
     g_optionsRoue = qmw::Options::depuisIni(g_ini);
     icones::g_photos = on("Advanced", "PhotoIcons");
@@ -456,7 +504,8 @@ uint64_t g_lamp_at = 0;
 montage::Guid g_lamp_gun;
 void mode(uint8_t on) { page::put(g_view.root + page::kModify, &on, 1, tell); g_mine = on != 0; }
 uint32_t weapon_of(uint64_t picture) {
-    for (const auto& w : g_table.places) if (page::shows(w.first, picture)) return w.first;
+    const bool parts = g_wheel.all_parts && page::screen_id() == page::kTrunkScreen; // une arme qui n'a que des pieces de la deuxieme page ne s'ouvre qu'au coffre
+    for (const auto& w : g_table.places) if (page::shows(w.first, picture)) return g_wheel.usable(w.first, parts) ? w.first : 0;
     return 0;
 }
 montage::Ped gun_object(montage::Ped p, montage::Guid gun) {
@@ -469,15 +518,15 @@ int lamp_on(montage::Ped p, montage::Guid gun) { // -1 : arme non sortie
     const montage::Ped o = gun_object(p, gun);
     return o.a | o.b ? montage::native_true(0x0EDAF24C4F42011D, o) : -1;
 }
-int seat(int spot) { return kSeat[g_wheel.spots[spot].kind]; } // toujours la meme place, quelle que soit l'arme (demande de DevilFlippy, 26/12)
+int seat(int spot) { return kSeat[g_wheel.spots[spot].cell()]; } // toujours la meme place, quelle que soit l'arme (demande de DevilFlippy, 26/12)
 slot_icons::Selection active_slots{};
-bool locked(int kind) { return active_slots.index[kind]<0; }
-int first_open() { for (int i = 0; i < (int)g_wheel.spots.size(); ++i) if (!g_wheel.spots[i].nothing()) return i; return 0; }
+bool locked(int cell) { return active_slots.kind[cell]>=0 && active_slots.index[cell]<0; } // une place sans emplacement, sur la deuxieme page, ne montre rien
+int first_open() { for (int i = 0; i < (int)g_wheel.spots.size(); ++i) if (!g_wheel.spots[i].nothing() && g_wheel.spots[i].page() == g_wheel.page) return i; return 0; }
 // La piece regardee ou retenue, et celle dont la carte montre l'image : « retirer » montre la piece montee, ou la premiere possedee, sous une croix
-uint32_t now_on(int k) { const roue::Spot& s = g_wheel.spots[k]; return k == g_wheel.hover ? looked_at(s) : kept_of(s); }
-slot_icons::Visual visuals[roue::kKinds];
+uint32_t now_on(int k) { return shown_in(g_wheel.spots[k]); }
+slot_icons::Visual visuals[roue::kKinds]; // une par place de la roue
 bool g_stowed = false;
-bool lit(int k) { return visuals[g_wheel.spots[k].kind].state==slot_icons::State::fitted; }
+bool lit(int k) { return visuals[g_wheel.spots[k].cell()].state==slot_icons::State::fitted; }
 uint32_t pictured(int k) {
     const roue::Spot& s = g_wheel.spots[k];
     if (const uint32_t item = now_on(k)) return item;
@@ -491,10 +540,12 @@ bool g_warmed = false; // the normal wheel was shown on this tick
 void prepare_icons() {
     using namespace slot_icons;
     active_slots.update(g_wheel);
-    for (int kind=0;kind<roue::kKinds;++kind) {
-        const bool focus = kSeat[kind]==g_focus;
-        const int idx=active_slots.index[kind];
-        auto& v=visuals[kind];
+    for (int cell=0;cell<roue::kKinds;++cell) {
+        const int kind=active_slots.kind[cell];
+        const bool focus = kSeat[cell]==g_focus;
+        const int idx=active_slots.index[cell];
+        auto& v=visuals[cell];
+        if(kind<0) { v={}; continue; }
         if(idx<0) { v=resolve(kind, State::locked, {}, focus); continue; }
         const auto& spot=g_wheel.spots[idx];
         const uint32_t part=now_on(idx);
@@ -508,14 +559,15 @@ void prepare_icons() {
         }
     }
 }
-void draw_slot(int kind, float x,float y,bool named){
+void draw_slot(int cell, float x,float y,bool named){
     using namespace dessin;
-    const auto& v=visuals[kind];
+    const auto& v=visuals[cell];
+    const int kind=active_slots.kind[cell];
     if(v.picture)return;
     const float h=named?.056f:.077f, w=h*(192.f/114.f);
     y+=named?.002f:0;
     if(v.texture>=0)icones::g_draw(v.texture,sx(x-w/2),sy(y-h/2),w/g_ratio,h,1);
-    else if(v.reticle<0){
+    else if(v.reticle<0 && kind<roue::kKinds){
         const uint32_t tint=v.state==slot_icons::State::locked?0x000000FF:
                             v.state==slot_icons::State::fitted?kTeal:kWhite;
         badge_glyph(kind,x,y,.030f,v.state==slot_icons::State::fitted,false,tint);
@@ -533,7 +585,7 @@ void aim(float x, float y) { // la carte occupee la plus proche de la direction 
     const int was = g_wheel.hover;
     float best = 9;
     for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
-        if (g_wheel.spots[i].nothing()) continue;
+        if (g_wheel.spots[i].nothing() || g_wheel.spots[i].page() != g_wheel.page) continue;
         const float d = std::fabs(std::remainder(a - seat(i) * .78539816f, 6.2831853f)) - (i == was ? .05f : 0); // on the border, the slot already chosen wins, as in the game
         if (d < best) best = d, g_wheel.hover = i;
     }
@@ -561,8 +613,38 @@ void draw_reason(const std::string& s) {
     box(-wide / 2, y - .0130f, wide, .026f, 0x15151CA0);
     fit(u, 0, y - size * .62f, size, most, kWhite, false);
 }
+// Au coffre, au-dessus du nom de l'arme : les deux pages, et la touche qui passe de l'une a l'autre
+void draw_pages() {
+    using namespace dessin;
+    if (!g_wheel.full() || !g_wheel.has_page(1) || g_panel.open()) return;
+    constexpr float y = -.3900f, size = .0200f, gap = .014f;
+    const std::string left = capitals(dessin::say("Attachments")), right = capitals(dessin::say("Weapon parts"));
+    const float a = std::min(width(left.c_str(), size), .22f), b = std::min(width(right.c_str(), size), .22f);
+    const auto& keys = g_keys.now(touches::page);
+    static float kw = .030f;
+    const float mid = keys.empty() ? gap : kw + 2 * gap, all = a + mid + b, x = -all / 2;
+    box(x - gap, y - .0170f, all + 2 * gap, .0340f, 0x15151CB8);
+    const bool second = g_wheel.page == 1;
+    fit(left, x + a / 2, y - size * .62f, size, .22f, second ? 0x9A9AA0FF : kWhite, false);
+    fit(right, x + a + mid + b / 2, y - size * .62f, size, .22f, second ? kWhite : 0x9A9AA0FF, false);
+    const float from = second ? x + a + mid : x;
+    box(from, y + .0130f, second ? b : a, .0025f, kTeal);
+    if (!keys.empty()) kw = key(keys[0], x + a + gap, y, true);
+}
 std::string g_title; // le nom de l'arme comme le jeu l'ecrivait au centre
 uint32_t g_name_label = 0;
+// « part » est choisie au coffre : elle, et ce qu'elle entraine dans les autres cases. La ligne sous la roue l'a dit avant ; elle le redit un instant.
+void pick_part(int i, uint32_t part, uint64_t now) {
+    g_wheel.spots[i].want(part); g_plan.update();
+    const std::string also = consequences();
+    std::vector<roue::Wheel::Change> more; uint32_t blame = 0;
+    const uint32_t was = g_wheel.spots[i].kept;
+    const bool good = g_wheel.choose(i, part, more, blame);
+    say("RETENU %s : %08X -> %08X%s", roue::kKindName[g_wheel.spots[i].kind], was, part, good ? "" : ", refuse");
+    for (const auto& c : more) say("RETENU avec, %s : %08X", roue::kKindName[g_wheel.spots[c.spot].kind], c.part);
+    if (!good) say("REFUS %08X, a cause de %08X", part, blame);
+    if (!also.empty()) g_notice = also, g_notice_until = now + 3000;
+}
 void hiddenSheet() {
     using namespace dessin;
     const auto now = effets::total(g_wheel.weapon, with(false));
@@ -599,31 +681,33 @@ void draw_choice(LONG width, LONG height) {
     constexpr float w = .1752f, h = .1120f, t = .0036f;
     for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
         const roue::Spot& m = g_wheel.spots[i];
-        if (active_slots.index[m.kind]!=i) continue;
+        if (active_slots.index[m.cell()]!=i) continue;
         const uint32_t item = pictured(i);
         const bool shown = now_on(i) != 0; // retiree, ou emplacement vide : icone eteinte, la case reste choisissable
         const float px = at[seat(i)][0], py = at[seat(i)][1];
         const bool ours = seat(i) == g_focus; // la carte de l'arme : le jeu la cache, tout est a nous
         if (ours) card(at[seat(i)][0], at[seat(i)][1], lit(i));
         if (i == g_wheel.hover) for (int j = 0; j < 16; ++j) box(px - w / 2, py + .001f - h / 2 + h * .6f * j / 16, w, h * .6f / 16, 0xFFFFFF00u | (uint32_t)(0x70 * (16 - j) / 16));
-        draw_slot(m.kind, px, py, i == g_wheel.hover);
+        draw_slot(m.cell(), px, py, i == g_wheel.hover);
+        if (m.page() && i != g_wheel.hover) fit(capitals(dessin::say(roue::kKindName[m.kind])), px, py + h / 2 - .0200f, .0140f, w - .016f, kWhite); // ces pieces se reconnaissent moins bien a leur image
         if (m.kind == 0 && shown) if (const std::string z = zoom_of(item); !z.empty()) text(z.c_str(), px - w / 2 + .007f + dessin::width(z.c_str(), .023f) / 2, py + h / 2 - .030f, .023f, kWhite);
     }
     if (g_conceal.shown) for (const roue::Spot& m : g_wheel.spots) { // la piece regardee toujours, les autres seulement si elles empechent
         const int i = int(&m - g_wheel.spots.data());
-        if (active_slots.index[m.kind] != i) continue;
-        const int state = i == g_wheel.hover ? g_conceal.seen : g_conceal.fitted[m.kind] == dissimulation::red ? dissimulation::red : 0;
+        if (active_slots.index[m.cell()] != i) continue;
+        const int state = i == g_wheel.hover ? g_conceal.seen : i < (int)g_conceal.fitted.size() && g_conceal.fitted[i] == dissimulation::red ? dissimulation::red : 0;
         // Dehors, contre le haut de la case : visible d'un coup d'oeil, au-dessus des touches de la case choisie (Julien, 31/12)
         const float px = at[seat(i)][0], out = px < 0 ? -1.f : 1.f;
         if (state) eye(px + out * (w / 2 + .0190f), at[seat(i)][1] - h / 2 + .0085f, .0125f, state);
     }
-    for (int kind = 0; kind < roue::kKinds; ++kind) if (locked(kind)) {
-        const float* p = at[kSeat[kind]];
-        if (kSeat[kind] == g_focus) card(p[0], p[1], false);
-        draw_slot(kind,p[0],p[1],false);
+    for (int cell = 0; cell < roue::kKinds; ++cell) if (locked(cell)) {
+        const float* p = at[kSeat[cell]];
+        if (kSeat[cell] == g_focus) card(p[0], p[1], false);
+        draw_slot(cell,p[0],p[1],false);
     }
+    draw_pages();
     if (!g_title.empty()) dessin::fit(capitals(g_title), 0, -.3560f, .0360f, .40f, kTeal);
-    g_conceal.update(g_wheel, kept_of, looked_at);
+    g_conceal.update(g_wheel, shown_in, shown_in);
     if (g_conceal.shown && g_conceal.gun) { // l'arme telle qu'elle est montree, et pourquoi elle ne se cache pas
         const float title = std::min(.40f, dessin::width(capitals(g_title).c_str(), .0360f));
         eye(-title / 2 - .030f, -.3350f, .0170f, g_conceal.gun);
@@ -631,13 +715,14 @@ void draw_choice(LONG width, LONG height) {
     if (!g_panel.open()) {
         std::string why = g_conceal.shown ? g_conceal.reason : "";
         if (g_wheel.unique) why = g_table.say("Unique weapon: its parts cannot be changed") + (why.empty() ? "" : ". ") + why;
+        if (const std::string also = consequences(); !also.empty()) why = also;
         draw_reason(why);
     }
     const roue::Spot& s = g_wheel.spots[g_wheel.hover];
     const float cx = at[seat(g_wheel.hover)][0], cy = at[seat(g_wheel.hover)][1] + .001f, x = cx - w / 2, y = cy - h / 2;
     frame(x - t, y - t, w + 2 * t, h + 2 * t, t, kWhite);
     const int n = (int)s.choices.size(), pick = (int)s.pick;
-    if (n && visuals[s.kind].state!=slot_icons::State::locked && !g_panel.open()) { // sous la case (maquette de DevilFlippy, 27/12) : la touche qui retient la piece regardee, sinon celle de la piece d'avant
+    if (n && visuals[s.cell()].state!=slot_icons::State::locked && !g_panel.open()) { // sous la case (maquette de DevilFlippy, 27/12) : la touche qui retient la piece regardee, sinon celle de la piece d'avant
         const bool other = looked_at(s) != s.kept;
         const auto& keys = g_keys.now(other ? touches::valider : touches::derniere);
         if (!keys.empty() && (other || memoire::can_back(g_memory, g_wheel))) {
@@ -651,13 +736,16 @@ void draw_choice(LONG width, LONG height) {
     }
     { const uint32_t item = looked_at(s); dessin::fit(capitals(item ? g_table.name(item) : g_table.say(g_wheel.unique ? "Unique weapon" : s.nothing() ? "None owned" : "Empty")), cx, y + .004f, .0200f, w - .008f, kWhite); }
     draw_memory();
+    if (s.page() && n < 2) fit(capitals(dessin::say(roue::kKindName[s.kind])), cx, y + h - .0265f, .0165f, w - .010f, kWhite);
     if (n < 2) return;
     if (!g_keys.now(touches::piece_avant).empty()) key(g_keys.now(touches::piece_avant)[0], cx - w / 2 - t - .0128f, cy);
     if (!g_keys.now(touches::piece_apres).empty()) key(g_keys.now(touches::piece_apres)[0], cx + w / 2 + t + .0128f, cy, true);
     char count[24]; snprintf(count, sizeof count, "%d / %d", pick + 1, n);
-    text(count, cx, y + h - .0265f, .021f, kWhite);
+    if (s.page()) fit(capitals(dessin::say(roue::kKindName[s.kind])) + "  " + count, cx, y + h - .0265f, .0190f, w - .010f, kWhite);
+    else text(count, cx, y + h - .0265f, .021f, kWhite);
 }
 int show() { // les cartes telles qu'on les veut ; rend le nombre de champs changes
+    g_plan.update();
     prepare_icons();
     int n = 0;
     for (int i = 0; i < 8; ++i) {
@@ -675,7 +763,7 @@ int show() { // les cartes telles qu'on les veut ; rend le nombre de champs chan
         }
         for (int k = 0; k < (int)g_wheel.spots.size(); ++k) {
             const roue::Spot& s = g_wheel.spots[k];
-            if (seat(k) != i || active_slots.index[s.kind]!=k) continue;
+            if (seat(k) != i || active_slots.index[s.cell()]!=k) continue;
             if (i == g_focus) continue; // celle-la reste cachee, nous la dessinons en entier
             const uint32_t item = pictured(k);
             set<uint8_t>(c, page::kVisible, 1);
@@ -683,11 +771,11 @@ int show() { // les cartes telles qu'on les veut ; rend le nombre de champs chan
             set<uint8_t>(c, page::kOwned, 1);
             set<uint8_t>(c, page::kEmpty, 0);
             set<uint8_t>(c, page::kTeal, lit(k));
-            set<uint64_t>(c, page::kPicture, visuals[s.kind].picture);
+            set<uint64_t>(c, page::kPicture, visuals[s.cell()].picture);
         }
-        for (int kind = 0; kind < roue::kKinds; ++kind) if (kSeat[kind] == i && i != g_focus && locked(kind)) {
+        for (int cell = 0; cell < roue::kKinds; ++cell) if (kSeat[cell] == i && i != g_focus && locked(cell)) {
             set<uint8_t>(c, page::kVisible, 1); set<uint8_t>(c, page::kEnabled, 1); set<uint8_t>(c, page::kOwned, 1); set<uint8_t>(c, page::kEmpty, 0);
-            set<uint8_t>(c, page::kTeal, 0); set<uint64_t>(c, page::kPicture, visuals[kind].picture);
+            set<uint8_t>(c, page::kTeal, 0); set<uint64_t>(c, page::kPicture, visuals[cell].picture);
         }
         n += page::put(g_view.card[i], c, redraw);
         g_last[i] = c;
@@ -773,6 +861,7 @@ bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
     for (const Order& o : g_orders) if (o.gun == g_wheel.gun) for (auto& s : g_wheel.spots) if (s.slot == o.slot && std::find(s.choices.begin(), s.choices.end(), o.part) != s.choices.end()) s.kept = o.part, s.want(o.part); // choisi juste avant, pas encore monte
     for (const auto& s : g_wheel.spots) say("  %s %08X : monte %08X, %u choix", roue::kKindName[s.kind], s.slot, s.on, (unsigned)s.choices.size());
     if (std::find(g_wheel.shop.begin(), g_wheel.shop.end(), item) != g_wheel.shop.end()) say("ADAPTATEUR armurerie");
+    g_wheel.page = !g_wheel.has_page(0) && g_wheel.has_page(1);
     g_wheel.hover = first_open();
     g_stowed = page::peek<uint8_t>(g_view.card[g_focus] + 0x68) && !page::peek<uint8_t>(g_view.card[g_focus] + 0x69);
     g_lamp_touched = false; g_lamp_at = 0;
@@ -951,7 +1040,7 @@ void script() {
             if (page::peek<uint8_t>(g_view.root + page::kTabWeapon)) { // la roue normale, a rendre plus tard
                 const bool shut = page::kept_shut(page::screen_id(), g_trunk_only); // ni icones en memoire, ni invite, ni ouverture par le mod
                 if (!shut) g_warmed = true; // decoded before the page needs them; dropped twenty seconds after the wheel closes
-                if (!shut && slot_icons::warm(3)) icones::ready();
+                if (!shut && slot_icons::warm(3, g_wheel.all_parts && page::screen_id() == page::kTrunkScreen)) icones::ready();
                 g_have = true;
                 for (int i = 0; i < 8; ++i) g_have &= page::copy(g_view.card[i], g_normal[i].b, page::kSize);
                 g_category = page::peek<uint32_t>(g_view.root + page::kCategory);
@@ -1040,7 +1129,7 @@ void script() {
         }
         if (hover != g_wheel.hover && hover >= 0 && hover < (int)g_wheel.spots.size()) g_wheel.spots[hover].want(g_wheel.spots[hover].kept); // seulement regardee : oubliee
         bool taken[touches::kActions] = {}; // nos touches a nous : sinon le jeu les recoit aussi
-        for (const int a : {touches::precedent, touches::suivant, touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3}) taken[a] = keep_from_game(a);
+        for (const int a : {touches::precedent, touches::suivant, touches::valider, touches::derniere, touches::preset1, touches::preset2, touches::preset3, touches::page}) taken[a] = keep_from_game(a);
         static bool linger = false; // tant qu'une touche du panneau est tenue, elle reste hors du jeu, panneau ferme ou non
         const bool writing = g_panel.state == prereglages::naming;
         if (g_panel.open() || linger) {
@@ -1186,6 +1275,12 @@ void script() {
             pointer = {}; // discard the previous mouse direction after a keyboard step
             ours = true;
         }
+        if (hit[touches::page] && g_wheel.full() && !g_panel.open() && g_wheel.has_page(!g_wheel.page)) {
+            if (g_wheel.hover >= 0) { auto& s = g_wheel.spots[g_wheel.hover]; s.want(s.kept); } // seulement regardee : oubliee
+            g_wheel.page = !g_wheel.page; g_wheel.hover = first_open();
+            pointer = {}; ours = true;
+            say("PAGE %d", g_wheel.page + 1);
+        }
         if (hit[touches::piece_avant]) g_wheel.scroll(-1), ours = true;
         if (hit[touches::piece_apres]) g_wheel.scroll(1), ours = true;
         if (hit[touches::valider] && g_wheel.hover >= 0) {
@@ -1193,12 +1288,18 @@ void script() {
             std::string why;
             if (s.pick < s.choices.size() && s.kept != s.choices[s.pick] && g_hiddenSheet && g_conceal.refuses(g_wheel, s, s.choices[s.pick], why))
                 g_notice = why, g_notice_until = now + 3000, say("REFUS arme cachee, %08X : %s", s.choices[s.pick], why.c_str());
+            else if (g_wheel.full()) { if (s.pick < s.choices.size() && s.kept != s.choices[s.pick]) pick_part(g_wheel.hover, s.choices[s.pick], now), ours = true; }
             else if (s.pick < s.choices.size() && s.kept != s.choices[s.pick]) say("RETENU %s : %08X -> %08X", roue::kKindName[s.kind], s.kept, s.choices[s.pick]), s.kept = s.choices[s.pick], g_wheel.agree(s), ours = true;
         }
         if (hit[touches::derniere]) {
             const uint32_t before = g_wheel.hover >= 0 ? g_wheel.spots[g_wheel.hover].kept : 0;
             const bool done = memoire::back(g_memory, g_wheel);
             std::string why;
+            if (done && g_wheel.full()) { // passe par la meme porte qu'un choix : ce qu'il entraine suit
+                roue::Spot& s = g_wheel.spots[g_wheel.hover];
+                const uint32_t part = s.kept; memoire::keep(s, before);
+                pick_part(g_wheel.hover, part, now);
+            }
             if (done && g_hiddenSheet) {
                 roue::Spot& s = g_wheel.spots[g_wheel.hover];
                 if (const uint32_t item = s.kept; g_conceal.refuses(g_wheel, s, item, why)) {
@@ -1227,10 +1328,11 @@ void script() {
         }
         if (!g_wheel.open) { give_back("arme changee", false); refused = true; continue; }
         const int f = page::peek<int>(g_view.root + page::kFocus);
+        g_plan.update();
         const bool stowed = g_stowed = page::peek<uint8_t>(g_view.card[g_focus] + 0x68) && !page::peek<uint8_t>(g_view.card[g_focus] + 0x69); // silencieux range par R : le jeu le tient la
         for (int i = 0; i < (int)g_wheel.spots.size(); ++i) {
             const roue::Spot& s = g_wheel.spots[i];
-            const uint32_t part = i == g_wheel.hover ? looked_at(s) : kept_of(s);
+            const uint32_t part = shown_in(s);
             g_gun3d.choose(s.slot, stowed && s.kind == 2 && part == s.on && g_wheel.is_suppressor(part) ? 0 : part);
         } // la piece regardee, comme les barres de la fiche
         if (g_wheel.workshop) { // et le garde-main qu'elle demande
@@ -1265,11 +1367,11 @@ std::vector<kerosene::Row> menu_rows() { // les armes et leur adaptateur, par or
     }
     return all;
 }
-const kerosene::Host kKerosene = {"devilflippy.quickmountwheel", "Quick Mount Wheel", "1.1.0", g_ini, [](const std::string& t) { return g_table.say(t); }, menu_rows,
+const kerosene::Host kKerosene = {"devilflippy.quickmountwheel", "Quick Mount Wheel", "1.2.0", g_ini, [](const std::string& t) { return g_table.say(t); }, menu_rows,
     [](const char* section, const char*, const std::string& typed) { return touches::known(typed, !strcmp(section, "Controller")); },
     [](const char*, const char*) { if (!g_on && !g_wheel.busy()) load_options(), g_keys.load(g_ini, layout()); }}; // page ouverte : relus a la prochaine ouverture
 } // namespace
-KEROSENE_ADDON_MANIFEST("devilflippy.quickmountwheel", "Quick Mount Wheel", "1.1.0", 1);
+KEROSENE_ADDON_MANIFEST("devilflippy.quickmountwheel", "Quick Mount Wheel", "1.2.0", 1);
 extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* out) { return kerosene::info(out, kKerosene); }
 extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* api) {
     if (!g_init || !g_call) return KEROSENE_ERROR; // le mod lui-meme n'a pas pu demarrer
@@ -1300,7 +1402,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     const auto config = g_files.config();
     BOOL lost = FALSE;
     if (WideCharToMultiByte(CP_ACP, 0, config.c_str(), -1, g_ini, sizeof g_ini, nullptr, &lost) <= 0 || lost) g_ini[0] = 0; // les touches d'origine alors
-    if (g_ini[0] && settings::upgrade(g_ini, config, g_files.model(), L"1.1.0")) say("REGLAGES d'une ancienne version repris, l'ancien fichier est garde a cote");
+    if (g_ini[0] && settings::upgrade(g_ini, config, g_files.model(), L"1.2.0")) say("REGLAGES d'une ancienne version repris, l'ancien fichier est garde a cote");
     g_keys.load(g_ini, GetKeyboardLayout(0));
     load_options();
     FILE* f = _wfopen(g_files.table().c_str(), L"r");
@@ -1309,7 +1411,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.1.0, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.2.0, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
