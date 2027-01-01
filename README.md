@@ -4,17 +4,19 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 [Known issues and planned features](#known-issues-and-planned-features)
 
-**GTA VI · Story Mode · PC · 1.0.3**
+**GTA VI · Story Mode · PC · 1.0.4**
 
-**[Download · Quick-Mount-Wheel-1.0.3-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3-6Mods.sha256)
+**[Download · Quick-Mount-Wheel-1.0.4-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.4/Quick-Mount-Wheel-1.0.4-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.4/Quick-Mount-Wheel-1.0.4-6Mods.sha256)
 
-**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.0.3-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
+**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.0.4-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
 
 [6Mods package guide](docs/edit/6mods/README.md)
 
 **Why keep the .txt files?** The mod loads menu translations from `QuickMountWheel/Languages/QuickMountWheel.<language>.txt`. The wheel also loads its weapon and attachment data from `QuickMountWheel/Data/QuickMountWheel.txt`. Only `plugins/` goes into the game.
 
-### 1.0.3 · Mouse, display and long guns
+### 1.0.4 · Mouse, display and long guns
+
+1.0.4 is the same mod as 1.0.3 on GitHub. Only the version number changed, so that GitHub and the mod page stay in step.
 
 - The mouse now selects slots with the same feel as the game's own wheel. `MouseSensitivity` in `[Options.Controls.Mouse]` adjusts it in percent (default 100).
 - With a Windows display scale above 100%, the mouse no longer sticks to the bottom or right slots.
@@ -38,7 +40,7 @@ VISE could show the 3D weapon with empty attachment slots. The plugin now identi
 
 ### Manual installation
 
-[Download · Quick-Mount-Wheel-1.0.3.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3.sha256)
+[Download · Quick-Mount-Wheel-1.0.4.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.4/Quick-Mount-Wheel-1.0.4.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.4/Quick-Mount-Wheel-1.0.4.sha256)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
@@ -48,9 +50,9 @@ Please check these lists before opening an [issue](https://github.com/devilflipp
 
 ### Known issues
 
-No known issue at the moment.
+- The game is capped at about 60 FPS while the weapon wheel is open. *Fix planned for the next version.* Until then, set `AntiClignotement = 0` in `QuickMountWheel.ini`, and in the Under Cover Carry settings if you use both mods.
 
-### Fixed in 1.0.3
+### Recently fixed
 
 - The wheel could display incorrectly the first time it opened in a session.
 - The mouse could stick to the bottom or right slots when the Windows display scale was above 100%.
@@ -89,7 +91,7 @@ For 6Mods, use the guides in the 6Mods ZIP. Its settings and translations live i
 
 Back up your save. Use an isolated offline Story Mode profile. Close the game before installing, updating or removing files. Disable any earlier combined test modules in the test profile before using these separate builds. Keep a copy of settings and presets.
 
-The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.0.3 was tested in game with VISE 1.2.2. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
+The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. The code in 1.0.4 was tested in game as 1.0.3 with VISE 1.2.2. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
 
 Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMountWheel.asi and the entire QuickMountWheel directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
 

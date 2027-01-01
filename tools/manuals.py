@@ -12,7 +12,7 @@ DOC = Path(__file__).resolve().parents[1] / "docs"
 FONTS = Path(os.environ.get("GUIDE_FONTS", "C:/Windows/Fonts"))
 EAST = {"ja": "YuGothM.ttc", "ko": "malgun.ttf", "zh-cn": "msyh.ttc", "zh-tw": "msjh.ttc"}
 W, H = A4
-VERSION = "1.0.3"
+VERSION = "1.0.4"
 INK, DIM, PAPER, LINE = "#161D30", "#4C586A", "#FFFFFF", "#D9DFE7"
 
 
