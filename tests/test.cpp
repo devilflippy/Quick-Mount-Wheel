@@ -466,6 +466,8 @@ int main() {
             OK(page::screen_id() == id);
             OK(page::workshop(page::screen_id(), true) == (id == 5));
             OK(!page::workshop(page::screen_id(), false));
+            OK(page::kept_shut(page::screen_id(), true) == (id != 5));
+            OK(!page::kept_shut(page::screen_id(), false));
         }
         w(meta + 0x18, page::kRootClass); OK(!page::workshop(page::screen_id(), true));
         w(g + 0x1540FD2, root); OK(v.find() && v.modify());

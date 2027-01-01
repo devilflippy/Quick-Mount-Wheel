@@ -217,6 +217,7 @@ std::array<float, 4> g_off{}; // ce que le jeu compte en plus ou en moins de not
 bool g_notes = false;         // notre calcul redonne bien les chiffres du jeu pour cette arme
 std::array<jauges::Line,4> g_lines{};
 uint64_t g_sheet_root{}, g_sheet_data{};
+bool g_trunk_only = false;     // [Options] CoffreSeulement
 bool g_trunk_screen = false;   // la page est ouverte dans l'inventaire du coffre
 std::vector<uint32_t> with(bool looking) { // les pieces portees, choix de la page compris
     std::vector<uint32_t> all = g_worn;
@@ -391,6 +392,7 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
     g_eyes = touches::option(g_ini, "Options.Display.Icons", "ConcealmentEyes", true);
     g_stats = touches::option(g_ini, "Options", "Statistiques", true);
+    g_trunk_only = touches::option(g_ini, "Options", "CoffreSeulement", false);
     g_controller.configure(touches::option(g_ini, "Manette", "Active", true), g_ini);
 }
 bool g_direct = true; // les pieces changees sur l'arme tenue, sans la ranger ; non : elle est rangee puis reprise
@@ -744,14 +746,16 @@ bool find_gun(montage::Ped p, uint32_t item, montage::Record& gun) {
     return false;
 }
 bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
+    load_options();
+    const int screen = page::screen_id();
+    if (page::kept_shut(screen, g_trunk_only)) { say("REFUS hors du coffre, ecran %d", screen); return false; }
     g_focus = page::peek<int>(g_view.root + page::kFocus);
     if (!g_have || g_focus < 0 || g_focus > 7) { say("REFUS carte %d", g_focus); return false; }
     for (int i = 0; i < 8; ++i) if (!page::copy(g_view.card[i], g_last[i].b, page::kSize)) return false;
     uint64_t shown; memcpy(&shown, g_last[g_focus].b + page::kPicture, 8);
     const uint32_t item = weapon_of(shown);
     say("CARTE %d, image %016llX, arme %08X %s", g_focus, shown, item, item ? g_table.name(item).c_str() : "non reconnue");
-    const int screen = page::screen_id();
-    load_options(); load_mounts(screen);
+    load_mounts(screen);
     say("ECRAN id %d coffre %d atelier %d", screen, g_trunk_screen, g_wheel.workshop);
     say("NOMS des viseurs %s", g_table.true_sights ? "reels" : "du jeu");
     montage::Record gun;
@@ -947,8 +951,9 @@ void script() {
         const bool modify = g_view.modify();
         if (!modify) { give_back("fin de Personnaliser"); refused = seen_modify = false; InterlockedExchange(&g_watch, 0);
             if (page::peek<uint8_t>(g_view.root + page::kTabWeapon)) { // la roue normale, a rendre plus tard
-                g_warmed = true; // decoded before the page needs them; dropped twenty seconds after the wheel closes
-                if (slot_icons::warm(3)) icones::ready();
+                const bool shut = page::kept_shut(page::screen_id(), g_trunk_only); // ni icones en memoire, ni invite, ni ouverture par le mod
+                if (!shut) g_warmed = true; // decoded before the page needs them; dropped twenty seconds after the wheel closes
+                if (!shut && slot_icons::warm(3)) icones::ready();
                 g_have = true;
                 for (int i = 0; i < 8; ++i) g_have &= page::copy(g_view.card[i], g_normal[i].b, page::kSize);
                 g_category = page::peek<uint32_t>(g_view.root + page::kCategory);
@@ -963,7 +968,7 @@ void script() {
                     static int told = 0;
                     if (told++ < 40) say("  roue normale, carte %d, arme %08X, invites %d %d", f, weapon, page::peek<uint8_t>(g_view.root + page::kBackPrompt), page::peek<uint8_t>(g_view.root + page::kModifyPrompt));
                 }
-                const uint8_t want = weapon != 0;
+                const uint8_t want = weapon != 0 && !shut;
                 if (want ? !page::peek<uint8_t>(g_view.root + page::kModifyPrompt) : prompt) page::put(g_view.root + page::kModifyPrompt, &want, 1, tell), prompt = want;
                 VhMouse m{sizeof m}; g_mouse(&m);
                 const bool click = any(touches::ouvrir) || ((m.buttons & 1) && has(touches::ouvrir, VK_LBUTTON));
@@ -971,7 +976,7 @@ void script() {
                 else if (!held) held = now;
                 // The game opens it by itself after about 0.7 s, and changes all its prompts at once. Doing it first left the old prompts beside
                 // the new one for a few frames: only step in when the game clearly has not.
-                else if (weapon && !fired && now - held > 1000) {
+                else if (weapon && !shut && !fired && now - held > 1000) {
                     const uint8_t none = 0;
                     fired = true; page::put(g_view.root + page::kModifyPrompt, &none, 1, tell); prompt = false;
                     mode(1); say("START ouverture par le mod, %llu ms d'appui", (unsigned long long)(now - held));

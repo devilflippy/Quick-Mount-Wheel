@@ -101,6 +101,7 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 ### Workshop and compatibility
 
 - By default the mod offers compatible purchased parts. A restricted mount can require the gun shop for the first optic. Compatible handguard changes require the actual trunk weapon inventory. Standing beside a vehicle is insufficient.
+- Set CoffreSeulement to 1 to customize only from the trunk weapon inventory. In the field, the weapon wheel then stays as the game made it. Off by default.
 - Leave ToutesLesPieces at 0 unless you intend to change ownership of unpurchased parts in a test save.
 - [Under Cover Carry](https://github.com/devilflippy/Under-Cover-Carry) is optional. With both installed, the wheel can show a calculated stat panel for a concealed gun. This mod does not enable concealment by itself.
 - The preview is confined to the customization screen. This build does not adjust first-person aiming or weapon poses. Other wheel replacements and input remappers have not been validated with these separate builds.

@@ -35,6 +35,7 @@ inline constexpr OptionPath kPaths[] = {
     {"Options.Customization.Optics", "Options", "VerrouViseur"},
     {"Options.Customization.Optics", "Options", "RetraitViseur"},
     {"Options.Customization.Workshop", "Options", "AtelierCoffre"},
+    {"Options.Customization.Workshop", "Options", "CoffreSeulement"},
     {"Options.Customization.Shortcuts", "Options", "Prereglages"},
     {"Options.Customization.Shortcuts", "Options", "DernierePiece"},
     {"Options.Customization.Mounting", "Montage", "Direct"},
