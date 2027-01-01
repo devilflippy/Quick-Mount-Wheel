@@ -2,7 +2,7 @@ Quick Mount Wheel
 Polski
 Tryb fabularny • Instrukcja
 Ustawienia
-Podano wartości domyślne. 1 włącza, 0 wyłącza. Po edycji uruchom grę ponownie.
+Podano wartości domyślne. 1 włącza, 0 wyłącza. Zmiany wchodzą w życie przy ponownym otwarciu menu „Dostosuj”. Jeśli masz Kerosene, te same ustawienia znajdziesz w menu Addons. Przy pierwszym uruchomieniu plik starszej wersji zostaje przekonwertowany, a oryginał pozostaje obok nowego pliku.
 mods/QuickMountWheel/Languages/QuickMountWheel.pl.txt
 -
 Instalacja

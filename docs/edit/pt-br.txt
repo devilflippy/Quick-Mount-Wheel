@@ -2,7 +2,7 @@ Quick Mount Wheel
 Português (Brasil)
 Modo História • Guia
 Configurações
-Valores padrão. Use 1 para ativar e 0 para desativar. Reinicie após editar.
+Valores padrão. Use 1 para ativar e 0 para desativar. As mudanças valem ao abrir «Personalizar» de novo. Com Kerosene, as mesmas configurações ficam no menu Addons. Na primeira inicialização, o arquivo da versão anterior é convertido e o original fica ao lado do novo.
 mods/QuickMountWheel/Languages/QuickMountWheel.pt-br.txt
 -
 Instalação

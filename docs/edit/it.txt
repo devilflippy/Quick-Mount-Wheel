@@ -2,7 +2,7 @@ Quick Mount Wheel
 Italiano
 Modalità Storia • Guida
 Impostazioni
-Valori predefiniti. Usa 1 per attivare e 0 per disattivare. Riavvia dopo le modifiche.
+Valori predefiniti. Usa 1 per attivare e 0 per disattivare. Le modifiche si applicano quando riapri «Personalizza». Con Kerosene trovi le stesse impostazioni nel menu Addons. Al primo avvio il file della versione precedente viene convertito e l’originale resta accanto al nuovo.
 mods/QuickMountWheel/Languages/QuickMountWheel.it.txt
 -
 Installazione

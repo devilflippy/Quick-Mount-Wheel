@@ -2,7 +2,7 @@ Quick Mount Wheel
 繁體中文
 故事模式 / 使用指南
 設定
-下方為預設值。1 為開啟，0 為關閉。修改後請重新啟動遊戲。
+下方為預設值。1 為開啟，0 為關閉。下次開啟「自訂」時變更生效。若已安裝 Kerosene，也可在其 Addons 選單找到相同設定。首次啟動時會轉換舊版檔案，並在同一目錄保留原檔。
 mods/QuickMountWheel/Languages/QuickMountWheel.zh-tw.txt
 -
 安裝

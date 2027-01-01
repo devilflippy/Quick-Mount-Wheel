@@ -2,7 +2,7 @@ Quick Mount Wheel
 한국어
 스토리 모드 / 사용 안내서
 설정
-표시된 값은 기본값입니다. 1로 켜고 0으로 끕니다. 변경 후 게임을 다시 시작하세요.
+표시된 값은 기본값입니다. 1로 켜고 0으로 끕니다. 다음에 ‘커스터마이즈’를 열면 변경 사항이 적용됩니다. Kerosene이 설치되어 있으면 Addons 메뉴에도 같은 설정이 있습니다. 처음 실행할 때 이전 버전의 파일이 변환되고 원본은 옆에 보관됩니다.
 mods/QuickMountWheel/Languages/QuickMountWheel.ko.txt
 -
 설치
