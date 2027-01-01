@@ -13,7 +13,7 @@ namespace arme3d {
 using montage::peek;
 struct Setup { bool on = true, mask = true, bare = false; uint32_t sheet = 0; // bare, sheet : essai seulement (aucun effet touche ; creation par la fiche de l'armurier)
     float size = .32f, turn = .20f, up = .085f, far_most = 2.6f; // place() seulement
-    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = true; float glow = 1, glow_day = 1, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
+    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = false; float glow = .25f, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
 constexpr uint64_t kTask = 0x5A67CA801EB43EC7;
 constexpr uint32_t kPin = 0x0381A110, kUnpin = 0x0205D410;
 inline bool g_ok = false;
@@ -198,15 +198,14 @@ struct WheelBlur {
 } inline g_blur;
 
 // Le jeu regle son exposition comme un appareil photo : de jour, une lampe de nuit ne se voit plus, meme dix fois plus forte (captures du 01/01/2027,
-// 3 h 06 a 3 h 08). La force suit donc l'heure du jeu. kDay est une estimation, a caler avec les valeurs choisies en jeu.
-constexpr float kDay = 1000;
+// 3 h 06 a 3 h 08). La force suit donc l'heure du jeu. kDay est cale sur ses choix : 3 la nuit, environ 300 le jour (essai de 3 h 38), soit 25 % dans les deux cas.
+constexpr float kNight = 12, kDay = 100;
 inline float daylight(float hour) { // 0 la nuit, 1 le jour, progressif a l'aube et au crepuscule
     const float t = std::clamp(std::min((hour - 5.5f) / 2, (20.5f - hour) / 2), 0.f, 1.f);
     return t * t * (3 - 2 * t);
 }
-inline float lamp_power(float hour, float night, float day) { const float d = daylight(hour); return std::pow(night, 1 - d) * std::pow(kDay * day, d); }
+inline float lamp_power(float hour, float glow) { return kNight * glow * std::pow(kDay, daylight(hour)); }
 inline float hour_now() { uint64_t h[2] = {}, m[2] = {}; call(0x3D4E6E6637D30DF7, {}, h); call(0x47DC2440B1E9DDCE, {}, m); return (float)(int)(uint32_t)h[0] + (float)(int)(uint32_t)m[0] / 60; }
-inline int (*g_cycle)(uint32_t, float*) = nullptr; // timecycleVarGet de ViceHook, s'il existe : releve seulement
 struct View { Vec eye, look; float fov = 50; };
 struct Preview {
     enum State { none, planned, asked, ready } state = none;
@@ -324,12 +323,7 @@ struct Preview {
         call(0xF52878E69C20597E, {(uint64_t)cam, pair(game.look.x, game.look.y), pair(game.look.z, 0), 2, 0});
         call(0x77262BD6D89991A6, {(uint64_t)cam, f});
     }
-    static void tell_light() { // de quoi regler la lumiere d'apres l'exposition du jeu plutot que l'heure
-        uint64_t a[2] = {}, b[2] = {}; call(0x60C3ABAF41CD75E1, {}, a); call(0xA1522E40CA1C2973, {}, b); // deux nombres sans nom connu, parmi les fonctions graphiques
-        float e = -999; if (g_cycle) g_cycle(0xE23A8279, &e); // postfx_exposure
-        const float hour = hour_now();
-        montage::say("ARME3D eclairage : heure %.2f, nuit %.0f %%, jour %.0f %%, force %.2f ; exposition du cycle %.3f, nombres %.4f et %.4f", hour, g_setup.glow * 100, g_setup.glow_day * 100, lamp_power(hour, g_setup.glow, g_setup.glow_day), e, number(a[0]), number(b[0]));
-    }
+    static void tell_light() { const float hour = hour_now(); montage::say("ARME3D eclairage : heure %.2f, reglage %.0f %%, force %.2f", hour, g_setup.glow * 100, lamp_power(hour, g_setup.glow)); }
     bool idle() const { return state == none; }
     void open(montage::Ped ped, montage::Guid guid, uint32_t gun, const std::vector<uint32_t>& all, const Parts& fitted) {
         if (!g_ok || !g_setup.on || failed || state != none) {
@@ -430,13 +424,13 @@ private:
         const View v = view(); const Vec at = here().at; const auto frame = recul::axes(v.look);
         const float far_ = (at.x - v.eye.x) * frame.ahead.x + (at.y - v.eye.y) * frame.ahead.y + (at.z - v.eye.z) * frame.ahead.z;
         const float side = (at.x - v.eye.x) * frame.right.x + (at.y - v.eye.y) * frame.right.y;
-        const float power_now = lamp_power(hour_now(), g_setup.glow, g_setup.glow_day);
+        const float power_now = lamp_power(hour_now(), g_setup.glow);
         const auto bits = [](float f) { uint32_t u; memcpy(&u, &f, 4); return (uint64_t)u; };
         const auto lamp = [&](Vec by_, float power) {
             const Vec l = recul::along(v.eye, frame, by_);
             call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3), bits(power * power_now)});
         };
-        lamp({side - .30f, far_ * .35f, .35f}, 3); lamp({side + .45f, far_ * .30f, -.15f}, 1.25f); // 3 : la force preferee de DevilFlippy la nuit
+        lamp({side - .30f, far_ * .35f, .35f}, 1); lamp({side + .45f, far_ * .30f, -.15f}, .42f);
     }
     void clear() {
         if (g_setup.bare) return;

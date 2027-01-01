@@ -385,8 +385,8 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     };
     static const arme3d::Setup first = arme3d::g_setup;
     auto& a = arme3d::g_setup;
-    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.back = touches::option(g_ini, "Arme3D", "Recul", true);
-    a.glow = real("EclairageNuit", 100, 1, 100000) / 100; a.glow_day = real("EclairageJour", 100, 1, 100000) / 100;
+    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.back = touches::option(g_ini, "Arme3D", "Recul", false);
+    a.glow = real("Eclairage", 25, 1, 1000) / 100;
     a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
     g_eyes = touches::option(g_ini, "Options.Display.Icons", "ConcealmentEyes", true);
@@ -1160,13 +1160,11 @@ void script() {
             static bool held[2] = {}; const bool now_[2] = {down(VK_ADD), down(VK_SUBTRACT)};
             auto& a = arme3d::g_setup;
             for (int i = 0; i < 2; ++i) if (now_[i] && !held[i] && a.on && a.light && !g_panel.open()) {
-                const bool day = arme3d::daylight(arme3d::hour_now()) >= .5f; // de jour et de nuit, deux reglages
-                float& glow = day ? a.glow_day : a.glow;
-                glow = std::clamp(glow * (i ? 1 / 1.5f : 1.5f), .01f, 1000.f);
-                const int percent = (int)std::lround(glow * 100);
+                const int percent = std::clamp((int)std::lround(a.glow * 100) + (i ? -5 : 5), 5, 1000);
+                a.glow = percent / 100.f;
                 char t[12]; snprintf(t, sizeof t, "%d", percent);
-                WritePrivateProfileStringA("Arme3D", day ? "EclairageJour" : "EclairageNuit", t, g_ini);
-                notice(day ? "Preview light by day, %" : "Preview light at night, %", now, percent); arme3d::Preview::tell_light();
+                WritePrivateProfileStringA("Arme3D", "Eclairage", t, g_ini);
+                notice("Preview light, %", now, percent); arme3d::Preview::tell_light();
             }
             held[0] = now_[0]; held[1] = now_[1];
         }
@@ -1290,7 +1288,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
         !from(dessin::g_poly, "drawPoly") || !from(dessin::g_text, "drawTextFont") || !hote::bindWidth(from, dessin::g_width)) { say("ViceHook absent ou trop ancien : pas de page"); return TRUE; }
-    from(g_read_label, "textLabelGet"); from(arme3d::g_cycle, "timecycleVarGet");
+    from(g_read_label, "textLabelGet");
     tenue::swap(GetModuleHandleW(nullptr), "XInputGetState", (void*)&rejoue::get, (void**)&rejoue::g_get);
     void (*listen)(void (*)(DWORD, WORD, BYTE, BOOL, BOOL, BOOL, BOOL)) = nullptr;
     if (from(g_block, "blockGameKey") && from(listen, "keyboardHandlerRegister")) listen(on_key); else g_block = nullptr;
