@@ -44,7 +44,7 @@ inline constexpr Entry kEntries[] = {
     {"Controller", "Enabled", "1", "Options.Controls.Controller/Active|Manette/Active"},
     {"Controller", "ButtonSymbols", "auto", "Manette/Symboles"},
     {"Controller", "OpenWheel", "LB", "Manette/Tenir"},
-    {"Controller", "OpenCustomize", "RT", "Manette/Ouvrir"},
+    {"Controller", "OpenCustomize", "A", "Manette/Ouvrir"},
     {"Controller", "PreviousPart", "DpadLeft", "Manette/PiecePrecedente"},
     {"Controller", "NextPart", "DpadRight", "Manette/PieceSuivante"},
     {"Controller", "Confirm", "A", "Manette/Valider"},
@@ -66,5 +66,9 @@ inline constexpr Entry kEntries[] = {
     {"Cheats", "UnlockAllParts", "0", "Options.Customization.Cheats/ToutesLesPieces|Options/ToutesLesPieces"},
 };
 inline constexpr const char* kLists[] = {""}; // sections whose lines are the player's own: none here
-inline std::string inherited(const char* ini, const Entry& e, const char* key) { return older(ini, e, key); }
+inline std::string inherited(const char* ini, const Entry& e, const char* key) {
+    std::string v = older(ini, e, key);
+    if (!strcmp(e.section, "Controller") && !strcmp(e.key, "OpenCustomize") && !_stricmp(v.c_str(), "RT")) v.clear(); // the wrong default of 1.0.3, see touches.hpp
+    return v;
+}
 } // namespace settings

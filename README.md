@@ -21,6 +21,7 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 - The game accepts any mix of parts, even impossible ones. The wheel does not: it says under the slots which part a choice would remove or add, before you confirm.
 - Presets remember these parts, and change them only at the trunk.
 - With Under Cover Carry installed, the wheel says which stocks fold or collapse.
+- Fixed: on a controller, Customize did not open at the trunk. The game uses `A/Cross`, the mod was waiting for `RT/R2`. Settings files from older versions work without any change.
 - New settings: `TrunkParts` turns the second page off, and `SwitchPage` changes its key and button.
 
 ### 1.1.0 · Trunk, concealment and in-game settings
@@ -120,7 +121,7 @@ The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.2.0 wa
 
 Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMountWheel.asi and the entire QuickMountWheel directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
 
-1. Hold **Tab** and left-click, or hold **LB/L1** and press **RT/R2**.
+1. Hold **Tab** and left-click, or hold **LB/L1**, then hold **A/Cross**.
 2. Choose a slot with the mouse or right stick. Browse with **Q/E** on QWERTY, **A/E** on AZERTY or left/right on the D-pad.
 3. Confirm each part with **Space**, **A** or **Cross**. Release the wheel to fit your choices. Browsing alone changes the preview.
 4. Hold **1**, **2**, **3** or **Y/Triangle** for presets. Restore the last part with **F** or D-pad down. Keep the generated QuickMountWheel.memoire.txt when updating.

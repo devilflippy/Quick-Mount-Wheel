@@ -861,8 +861,8 @@ void trace_pad(uint64_t now) {
     }
     if (s == last || lines >= 1500) return;
     ++lines;
-    say("MANETTE trace +%llu ms : boutons %04X (LB %d RT %d) source %d, devant %d, ecran %d/%d, roue %d armes %d mode %d invite %d, carte %d arme %08X, page %d",
-        (unsigned long long)(since ? now - since : 0), s.held, g_pad.down(manette::LB), g_pad.down(manette::RT), s.source, s.front, s.control, s.screen,
+    say("MANETTE trace +%llu ms : boutons %04X (roue %d ouvrir %d) source %d, devant %d, ecran %d/%d, roue %d armes %d mode %d invite %d, carte %d arme %08X, page %d",
+        (unsigned long long)(since ? now - since : 0), s.held, pad_holds_wheel(), any(touches::ouvrir), s.source, s.front, s.control, s.screen,
         s.view, s.weapons, s.modify, s.prompt, s.focus, s.weapon, int(g_on));
     last = s; since = now;
 }
