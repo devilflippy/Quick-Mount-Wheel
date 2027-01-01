@@ -385,7 +385,7 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     };
     static const arme3d::Setup first = arme3d::g_setup;
     auto& a = arme3d::g_setup;
-    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.back = touches::option(g_ini, "Arme3D", "Recul", false);
+    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.front = touches::option(g_ini, "Arme3D", "DevantObstacles", true);
     a.glow = real("Eclairage", 25, 1, 1000) / 100;
     a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
@@ -854,6 +854,7 @@ void script() {
     if (!page::start(montage::g_base)) { say("START wheel: incompatible UI code"); return; }
     const bool all = tenue::install_raw();
     say("SOURIS : lecture brute %s", all ? "filtree pour tous" : tenue::install_wheel(GetModuleHandleW(nullptr)) ? "filtree pour Vodka seul" : "introuvable, seul le guet garde la molette");
+    if (!arme3d::scalable()) say("ARME3D : code du jeu different, arme cachee par les obstacles proches");
     if (!arme3d::start()) say("ARME3D : code du jeu different, pas d'arme au centre");
     say("PRET %u armes dans la table", (unsigned)g_table.places.size());
     speak();

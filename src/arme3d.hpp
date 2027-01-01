@@ -7,13 +7,13 @@
 #include <cmath>
 #include <map>
 #include "montage.hpp"
-#include "recul.hpp"
+#include "proche.hpp"
 
 namespace arme3d {
 using montage::peek;
 struct Setup { bool on = true, mask = true, bare = false; uint32_t sheet = 0; // bare, sheet : essai seulement (aucun effet touche ; creation par la fiche de l'armurier)
     float size = .32f, turn = .20f, up = .085f, far_most = 2.6f; // place() seulement
-    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = false; float glow = .25f, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
+    int zone = 4, backdrop = 1, spare = 7; bool light = true, front = true; float near_ = .5f, glow = .25f, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
 constexpr uint64_t kTask = 0x5A67CA801EB43EC7;
 constexpr uint32_t kPin = 0x0381A110, kUnpin = 0x0205D410;
 inline bool g_ok = false;
@@ -206,6 +206,29 @@ inline float daylight(float hour) { // 0 la nuit, 1 le jour, progressif a l'aube
 }
 inline float lamp_power(float hour, float glow) { return kNight * glow * std::pow(kDay, daylight(hour)); }
 inline float hour_now() { uint64_t h[2] = {}, m[2] = {}; call(0x3D4E6E6637D30DF7, {}, h); call(0x47DC2440B1E9DDCE, {}, m); return (float)(int)(uint32_t)h[0] + (float)(int)(uint32_t)m[0] / 60; }
+// L'objet en memoire : 350170 rend l'adresse d'une entite d'apres son identifiant, ou 0. A redemander a chaque image, le jeu peut la deplacer.
+// Sa matrice est en +40 (droite, avant, haut, position) ; le quatrieme nombre des lignes avant et haut (+5C, +6C) est l'echelle du moteur, moins un
+// (lu dans 4FCF820 et 11D0D0). Les fonctions de position et d'angles du jeu la gardent et la transmettent : rien d'autre a appeler.
+constexpr uint32_t kEntity = 0x00350170;
+inline bool g_scalable = false;
+inline bool scalable() {
+    constexpr uint8_t code[] = {0x56, 0x48, 0x83, 0xEC, 0x20, 0xE8, 0x56, 0x71, 0x0E, 0x00, 0x48, 0x85, 0xC0, 0x74, 0x1E, 0x48, 0x89, 0xC6, 0x48, 0x8B, 0x00, 0xBA, 0x14, 0x96, 0x38, 0xB1, 0x48, 0x89, 0xF1, 0xFF, 0x50, 0x08};
+    uint8_t now[sizeof code];
+    return g_scalable = bytes(montage::g_base + kEntity, now, sizeof now) && !memcmp(now, code, sizeof code);
+}
+// Ecrit l'echelle ; was : celle qui y etait. Faux, et rien d'ecrit, si ce n'est pas un objet ou si ces nombres ne ressemblent pas a une echelle.
+inline bool rescale(const uint64_t id[2], float scale, float& was) {
+    __try {
+        alignas(16) uint64_t guid[2] = {id[0], id[1]};
+        uint8_t* const e = ((uint8_t* (*)(const uint64_t*))(montage::g_base + kEntity))(guid);
+        if (!e || e[0x30] != 4) return false; // 4 : objet
+        float* const flat = (float*)(e + 0x5C); float* const tall = (float*)(e + 0x6C);
+        was = *flat + 1;
+        if (!(was > .02f && was <= 1.001f) || std::fabs(*flat - *tall) > .001f) return false;
+        *flat = *tall = scale - 1;
+        return true;
+    } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }
+}
 struct View { Vec eye, look; float fov = 50; };
 struct Preview {
     enum State { none, planned, asked, ready } state = none;
@@ -242,15 +265,8 @@ struct Preview {
         if (body && of(owner) < far_(gun) + .6f && shown_(owner)) show_(owner, false), veiled = true, montage::say("ARME3D corps cache");
         if (boot && of(car) < far_(gun) + 3 && shown_(car)) call(0xE2618458F20896D4, {car.a, car.b, 0, 0}), car_hidden = true, montage::say("ARME3D voiture cachee, a %.1f", of(car)); // transparente et non cachee : cachee, le jeu ferme son coffre et la page avec (essai de 16 h 01) ; l'arriere est a deux metres et demi du milieu
     }
-    // La camera de la page, quand un obstacle est plus proche que l'arme. Elle suit celle du jeu, decalee de by ; rendue avec l'arme.
-    View seen_from, base_view; Vec base_body, by; int cam = 0, cam_age = 0; bool cam_bad = false; uint64_t look_at = 0;
-    static View view_of(uint64_t at, uint64_t turn, uint64_t field) { uint64_t f[2] = {}; View v{vec(at, {}), vec(turn, {2})}; call(field, {}, f); v.fov = number(f[0]); return v; }
-    static View final_view() { return view_of(0x13D4BE90ACAD1FDA, 0x7A22D9359FD97A42, 0xE1AF7095FB508868); }
-    static bool same(const View& a, const View& b, float far_, float turn) {
-        const float yaw = std::remainder(a.look.z - b.look.z, 6.2831853f);
-        return std::hypot(a.eye.x - b.eye.x, a.eye.y - b.eye.y, a.eye.z - b.eye.z) < far_ && std::fabs(yaw) < turn && std::fabs(a.look.x - b.look.x) < turn && std::fabs(a.fov - b.fov) < 2;
-    }
-    View view() const { return cam ? seen_from : final_view(); }
+    static View view() { uint64_t f[2] = {}; View v{vec(0x13D4BE90ACAD1FDA, {}), vec(0x7A22D9359FD97A42, {2})}; call(0xE1AF7095FB508868, {}, f); v.fov = number(f[0]); return v; }
+    float shrunk = 1; bool no_scale = false; uint64_t look_at = 0; // shrunk : la reduction de l'arme, et de sa distance
     // Longueur libre de a vers b ; decor, vehicules, corps et objets, sans le joueur. Une reponse illisible compte comme libre : la camera ne bouge pas.
     float ray(Vec a, Vec b) const {
         const float all = std::hypot(b.x - a.x, b.y - a.y, b.z - a.z);
@@ -265,63 +281,27 @@ struct Preview {
         const float d = std::hypot(end[0] - a.x, end[1] - a.y, end[2] - a.z), rest = std::hypot(b.x - end[0], b.y - end[1], b.z - end[2]);
         return std::fabs(d + rest - all) < .02f ? d : all; // le point doit etre sur le rayon
     }
-    void drop_cam() {
-        if (!cam) return;
-        call(0x1B6BD1B0CCD7EE98, {0, 0, 0, 1, 0, 0}); call(0x9EC7FF3778D6A435, {(uint64_t)cam, 0}); call(0x2802AEBAB1981F49, {(uint64_t)cam, 0});
-        cam = 0; montage::say("ARME3D camera rendue");
-    }
-    void step_back(uint64_t now) {
-        if (!g_setup.back || cam_bad) return;
-        // A la premiere personne, la camera « gameplay » du jeu n'est pas celle qu'il dessine (essai du 01/01/2027, 3 h : jamais de recul).
-        // On part donc de la camera dessinee, relevee avant de prendre la main ; elle ne tourne pas dans la roue et suit ensuite le joueur.
-        const Vec body = vec(0x6C660BB25792A0F9, {owner.a, owner.b, 1});
-        if (!cam) base_view = final_view(), base_body = body;
-        View game = base_view;
-        game.eye = {game.eye.x + body.x - base_body.x, game.eye.y + body.y - base_body.y, game.eye.z + body.z - base_body.z};
-        const auto frame = recul::axes(game.look);
-        if (cam) {
-            if (++cam_age == 5) { // le jeu la montre-t-il vraiment ?
-                const View f = final_view(); const bool good = same(f, seen_from, .4f, .15f);
-                montage::say("ARME3D camera %s : voulue %.2f %.2f %.2f, vue %.2f %.2f %.2f, angles %.3f %.3f et %.3f %.3f, champ %.1f et %.1f", good ? "bonne" : "refusee", seen_from.eye.x, seen_from.eye.y, seen_from.eye.z,
-                    f.eye.x, f.eye.y, f.eye.z, seen_from.look.x, seen_from.look.z, f.look.x, f.look.z, seen_from.fov, f.fov);
-                if (!good) { drop_cam(); cam_bad = true; return; }
-            }
-            aim(game, frame);
+    // Plus pres et plus petite, pour passer devant les obstacles (proche.hpp). Sans effet si le code du jeu a change.
+    void nearer(uint64_t now) {
+        if (!g_setup.front || !g_scalable || no_scale) return;
+        if (now >= look_at) {
+            look_at = now + 250;
+            const View v = view(); const auto frame = proche::axes(v.look);
+            const Zone z = zone_of(g_setup);
+            const float two = 2 * std::tan((v.fov > 3.2f ? v.fov * .0174532925f : v.fov) / 2);
+            const proche::Window w{(z.x - z.w / 2) * two, (z.x + z.w / 2) * two, (z.y - z.h / 2) * two, (z.y + z.h / 2) * two};
+            const Place p = fit(v.eye, v.look, v.fov, now_box.low, now_box.high, z, g_setup.fill, g_setup.turn);
+            const float middle = (p.at.x - v.eye.x) * frame.ahead.x + (p.at.y - v.eye.y) * frame.ahead.y + (p.at.z - v.eye.z) * frame.ahead.z;
+            const float half = std::max(std::fabs(now_box.low.x), std::fabs(now_box.high.x)) * std::fabs(std::sin(p.turn.z - v.look.z)) + .05f;
+            const float free_ = proche::open_depth(v.eye, frame, w, middle + half, [&](Vec a, Vec b) { return ray(a, b); });
+            float clip = peek<float>(montage::g_base + 0xA02CF94); // coupe proche de la camera dessinee
+            if (!(clip > .001f && clip < 1)) clip = .1f;
+            const float goal = proche::shrink(free_, middle - half, middle + half, clip, g_setup.near_, shrunk);
+            if (goal != shrunk) montage::say("ARME3D reduite a %.2f : %.2f libre, arme de %.2f a %.2f, coupe proche %.3f", goal, free_, middle - half, middle + half, clip);
+            shrunk = goal;
         }
-        if (now < look_at) return;
-        look_at = now + 500;
-        uint64_t in[2] = {}; call(0xE2DA35F466854298, {owner.a, owner.b, 0, 0, 0}, in);
-        if (in[0] & 0xFF) { drop_cam(); return; } // en voiture, la camera du jeu reste la bonne
-        const Zone z = zone_of(g_setup);
-        const float two = 2 * std::tan((game.fov > 3.2f ? game.fov * .0174532925f : game.fov) / 2);
-        const recul::Window w{(z.x - z.w / 2) * two, (z.x + z.w / 2) * two, (z.y - z.h / 2) * two, (z.y + z.h / 2) * two};
-        const Place p = fit(game.eye, game.look, game.fov, now_box.low, now_box.high, z, g_setup.fill, g_setup.turn);
-        const float need = (p.at.x - game.eye.x) * frame.ahead.x + (p.at.y - game.eye.y) * frame.ahead.y + (p.at.z - game.eye.z) * frame.ahead.z
-            + std::max(std::fabs(now_box.low.x), std::fabs(now_box.high.x)) * std::fabs(std::sin(p.turn.z - game.look.z)) + .06f;
-        const auto free_ = [&](Vec a, Vec b) { return ray(a, b); };
-        if (cam && recul::open_depth(seen_from.eye, frame, w, need, free_) >= need - .03f) return; // toujours degagee
-        Vec to; float depth;
-        if (!recul::search(game.eye, frame, w, need, free_, to, depth)) {
-            if (depth < need - .01f) { look_at = now + 1500; montage::say("ARME3D a l'etroit : %.2f libre pour %.2f, aucun recul possible", depth, need); }
-            else drop_cam();
-            return;
-        }
-        by = to;
-        montage::say("ARME3D recul droite %.2f avant %.2f haut %.2f : %.2f libre pour %.2f", by.x, by.y, by.z, depth, need);
-        if (!cam) {
-            uint64_t r[2] = {}; call(0x15B993B9A8320786, {0x19286A9, 0}, r); // DEFAULT_SCRIPTED_CAMERA
-            cam = (int)(uint32_t)r[0]; cam_age = 0;
-            if (!cam || cam == -1) { cam = 0; cam_bad = true; montage::say("ARME3D camera non creee"); return; }
-            aim(game, frame);
-            call(0x9EC7FF3778D6A435, {(uint64_t)cam, 1}); call(0x1B6BD1B0CCD7EE98, {1, 0, 0, 1, 0, 0});
-        } else aim(game, frame);
-    }
-    void aim(const View& game, const recul::Axes<Vec>& frame) {
-        seen_from = {recul::along(game.eye, frame, by), game.look, game.fov};
-        uint32_t f; memcpy(&f, &game.fov, 4);
-        call(0x611B6219061182BE, {(uint64_t)cam, pair(seen_from.eye.x, seen_from.eye.y), pair(seen_from.eye.z, 0), 0});
-        call(0xF52878E69C20597E, {(uint64_t)cam, pair(game.look.x, game.look.y), pair(game.look.z, 0), 2, 0});
-        call(0x77262BD6D89991A6, {(uint64_t)cam, f});
+        float was = 1;
+        if (!rescale(object, shrunk, was)) { no_scale = true; shrunk = 1; montage::say("ARME3D echelle refusee, lue %.3f : arme a sa taille", was); }
     }
     static void tell_light() { const float hour = hour_now(); montage::say("ARME3D eclairage : heure %.2f, reglage %.0f %%, force %.2f", hour, g_setup.glow * 100, lamp_power(hour, g_setup.glow)); }
     bool idle() const { return state == none; }
@@ -399,7 +379,7 @@ struct Preview {
         if (measure_at && now >= measure_at) measure_at = 0, measure();
         glide(false);
         if (show_in) --show_in;
-        if (!show_in) step_back(now);
+        if (!show_in) nearer(now);
         move();
         if (!show_in) veil(true); // in the same frame as the gun takes its place
         if (!g_setup.bare) keep_clear(now);
@@ -421,16 +401,16 @@ private:
         if (!g_setup.light) return;
         // Deux lampes du cote de l'oeil, pour cette image seulement : une forte en haut a gauche, une douce en bas a droite. L'ancienne,
         // au-dessus et trois fois plus faible, laissait presque noire la face que l'on regarde (capture du 01/01/2027, 2 h 45).
-        const View v = view(); const Vec at = here().at; const auto frame = recul::axes(v.look);
+        const View v = view(); const Vec at = here().at; const auto frame = proche::axes(v.look);
         const float far_ = (at.x - v.eye.x) * frame.ahead.x + (at.y - v.eye.y) * frame.ahead.y + (at.z - v.eye.z) * frame.ahead.z;
         const float side = (at.x - v.eye.x) * frame.right.x + (at.y - v.eye.y) * frame.right.y;
         const float power_now = lamp_power(hour_now(), g_setup.glow);
         const auto bits = [](float f) { uint32_t u; memcpy(&u, &f, 4); return (uint64_t)u; };
         const auto lamp = [&](Vec by_, float power) {
-            const Vec l = recul::along(v.eye, frame, by_);
-            call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3), bits(power * power_now)});
+            const Vec l = proche::along(v.eye, frame, by_);
+            call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3 * shrunk), bits(power * power_now * shrunk * shrunk)});
         };
-        lamp({side - .30f, far_ * .35f, .35f}, 1); lamp({side + .45f, far_ * .30f, -.15f}, .42f);
+        lamp({side - .30f * shrunk, far_ * .35f, .35f * shrunk}, 1); lamp({side + .45f * shrunk, far_ * .30f, -.15f * shrunk}, .42f); // tout suit la reduction : meme eclairage
     }
     void clear() {
         if (g_setup.bare) return;
@@ -457,6 +437,8 @@ private:
     void measure() { // la boite de l'objet avec ses pieces, dans son propre repere (3C2FEC0 : deux adresses de 16 octets, moindre puis plus grand coin)
         alignas(16) float a[4] = {}, b[4] = {};
         call(0x5BEB396E809C3855, {object[0], object[1], (uint64_t)a, (uint64_t)b});
+        // Mesuree reduite ? Jamais plus courte que le modele nu a sa vraie taille : on la ramene a celle-ci.
+        if (shrunk < .95f && b[0] - a[0] < (model.high.x - model.low.x) * .9f) for (int i = 0; i < 3; ++i) a[i] /= shrunk, b[i] /= shrunk;
         real = {{a[0], a[1], a[2]}, {b[0], b[1], b[2]}};
         const Box w = box_of(model, real, silenced, sighted);
         montage::say("ARME3D mesure x %.3f a %.3f, y %.3f a %.3f, z %.3f a %.3f ; silencieux %d, lunette %d ; boite x %.2f a %.2f, z %.2f a %.2f", a[0], b[0], a[1], b[1], a[2], b[2], silenced, sighted, w.low.x, w.high.x, w.low.z, w.high.z);
@@ -488,7 +470,8 @@ private:
     }
     Place here(bool tell = false) const {
         const auto [eye, look_, fov] = view();
-        const Place p = fit(eye, look_, fov, now_box.low, now_box.high, zone_of(g_setup), g_setup.fill, g_setup.turn);
+        Place p = fit(eye, look_, fov, now_box.low, now_box.high, zone_of(g_setup), g_setup.fill, g_setup.turn);
+        p.at = {eye.x + (p.at.x - eye.x) * shrunk, eye.y + (p.at.y - eye.y) * shrunk, eye.z + (p.at.z - eye.z) * shrunk};
         if (tell) montage::say("ARME3D camera %.2f %.2f %.2f, angles %.3f %.3f %.3f, champ %.2f, arme posee %.2f %.2f %.2f", eye.x, eye.y, eye.z, look_.x, look_.y, look_.z, fov, p.at.x, p.at.y, p.at.z);
         return p;
     }
@@ -501,7 +484,7 @@ private:
         call(0x0121BBE16337CEB2, {object[0], object[1], pair(p.turn.x, p.turn.y), pair(p.turn.z, 0), 2, 1});
     }
     void remove() {
-        veil(false); drop_cam(); look_at = 0;
+        veil(false); shrunk = 1; look_at = 0;
         check = 0;
         const uint64_t left[2] = {object[0], object[1]};
         call(0x78DD3D9C6CE6EBD9, {(uint64_t)object});
