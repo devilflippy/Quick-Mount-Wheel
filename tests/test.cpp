@@ -547,6 +547,8 @@ int main() {
             } else OK(false);
             OK(!strcmp(b.spare(true, 0x1000, 4), "lecture refusee"));
         }
+        OK(near_(arme3d::daylight(2), 0) && near_(arme3d::daylight(13), 1) && near_(arme3d::daylight(23.9f), 0) && near_(arme3d::daylight(6.5f), .5f));
+        OK(near_(arme3d::lamp_power(1, 2, 9), 2) && arme3d::lamp_power(12, 1, 1) > 990 && arme3d::lamp_power(12, 1, 1) < 1010);
         arme3d::Parts shown{{1, 5}, {2, 0}}, want{{1, 6}, {2, 7}}; uint32_t slot, off, on;
         OK(arme3d::next(shown, want, slot, off, on) && slot == 1 && off == 5 && on == 6); shown[1] = 6;
         OK(arme3d::next(shown, want, slot, off, on) && slot == 2 && off == 0 && on == 7); shown[2] = 7;

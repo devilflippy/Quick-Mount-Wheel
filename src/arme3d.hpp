@@ -13,7 +13,7 @@ namespace arme3d {
 using montage::peek;
 struct Setup { bool on = true, mask = true, bare = false; uint32_t sheet = 0; // bare, sheet : essai seulement (aucun effet touche ; creation par la fiche de l'armurier)
     float size = .32f, turn = .20f, up = .085f, far_most = 2.6f; // place() seulement
-    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = true; float glow = 1, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
+    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = true; float glow = 1, glow_day = 1, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
 constexpr uint64_t kTask = 0x5A67CA801EB43EC7;
 constexpr uint32_t kPin = 0x0381A110, kUnpin = 0x0205D410;
 inline bool g_ok = false;
@@ -197,6 +197,16 @@ struct WheelBlur {
     }
 } inline g_blur;
 
+// Le jeu regle son exposition comme un appareil photo : de jour, une lampe de nuit ne se voit plus, meme dix fois plus forte (captures du 01/01/2027,
+// 3 h 06 a 3 h 08). La force suit donc l'heure du jeu. kDay est une estimation, a caler avec les valeurs choisies en jeu.
+constexpr float kDay = 1000;
+inline float daylight(float hour) { // 0 la nuit, 1 le jour, progressif a l'aube et au crepuscule
+    const float t = std::clamp(std::min((hour - 5.5f) / 2, (20.5f - hour) / 2), 0.f, 1.f);
+    return t * t * (3 - 2 * t);
+}
+inline float lamp_power(float hour, float night, float day) { const float d = daylight(hour); return std::pow(night, 1 - d) * std::pow(kDay * day, d); }
+inline float hour_now() { uint64_t h[2] = {}, m[2] = {}; call(0x3D4E6E6637D30DF7, {}, h); call(0x47DC2440B1E9DDCE, {}, m); return (float)(int)(uint32_t)h[0] + (float)(int)(uint32_t)m[0] / 60; }
+inline int (*g_cycle)(uint32_t, float*) = nullptr; // timecycleVarGet de ViceHook, s'il existe : releve seulement
 struct View { Vec eye, look; float fov = 50; };
 struct Preview {
     enum State { none, planned, asked, ready } state = none;
@@ -234,10 +244,9 @@ struct Preview {
         if (boot && of(car) < far_(gun) + 3 && shown_(car)) call(0xE2618458F20896D4, {car.a, car.b, 0, 0}), car_hidden = true, montage::say("ARME3D voiture cachee, a %.1f", of(car)); // transparente et non cachee : cachee, le jeu ferme son coffre et la page avec (essai de 16 h 01) ; l'arriere est a deux metres et demi du milieu
     }
     // La camera de la page, quand un obstacle est plus proche que l'arme. Elle suit celle du jeu, decalee de by ; rendue avec l'arme.
-    View seen_from; Vec by; int cam = 0, cam_age = 0; bool cam_bad = false; uint64_t look_at = 0;
+    View seen_from, base_view; Vec base_body, by; int cam = 0, cam_age = 0; bool cam_bad = false; uint64_t look_at = 0;
     static View view_of(uint64_t at, uint64_t turn, uint64_t field) { uint64_t f[2] = {}; View v{vec(at, {}), vec(turn, {2})}; call(field, {}, f); v.fov = number(f[0]); return v; }
     static View final_view() { return view_of(0x13D4BE90ACAD1FDA, 0x7A22D9359FD97A42, 0xE1AF7095FB508868); }
-    static View game_view() { return view_of(0xF467A691A6ACDFDF, 0xA7D6A859FDAD2D4A, 0x311391AF095691A5); }
     static bool same(const View& a, const View& b, float far_, float turn) {
         const float yaw = std::remainder(a.look.z - b.look.z, 6.2831853f);
         return std::hypot(a.eye.x - b.eye.x, a.eye.y - b.eye.y, a.eye.z - b.eye.z) < far_ && std::fabs(yaw) < turn && std::fabs(a.look.x - b.look.x) < turn && std::fabs(a.fov - b.fov) < 2;
@@ -264,13 +273,19 @@ struct Preview {
     }
     void step_back(uint64_t now) {
         if (!g_setup.back || cam_bad) return;
-        const View game = game_view();
+        // A la premiere personne, la camera « gameplay » du jeu n'est pas celle qu'il dessine (essai du 01/01/2027, 3 h : jamais de recul).
+        // On part donc de la camera dessinee, relevee avant de prendre la main ; elle ne tourne pas dans la roue et suit ensuite le joueur.
+        const Vec body = vec(0x6C660BB25792A0F9, {owner.a, owner.b, 1});
+        if (!cam) base_view = final_view(), base_body = body;
+        View game = base_view;
+        game.eye = {game.eye.x + body.x - base_body.x, game.eye.y + body.y - base_body.y, game.eye.z + body.z - base_body.z};
         const auto frame = recul::axes(game.look);
         if (cam) {
-            if (++cam_age == 5 && !same(final_view(), seen_from, .4f, .15f)) { // le jeu la montre-t-il vraiment ?
-                const View f = final_view();
-                montage::say("ARME3D camera refusee : voulue %.2f %.2f %.2f, vue %.2f %.2f %.2f", seen_from.eye.x, seen_from.eye.y, seen_from.eye.z, f.eye.x, f.eye.y, f.eye.z);
-                drop_cam(); cam_bad = true; return;
+            if (++cam_age == 5) { // le jeu la montre-t-il vraiment ?
+                const View f = final_view(); const bool good = same(f, seen_from, .4f, .15f);
+                montage::say("ARME3D camera %s : voulue %.2f %.2f %.2f, vue %.2f %.2f %.2f, angles %.3f %.3f et %.3f %.3f, champ %.1f et %.1f", good ? "bonne" : "refusee", seen_from.eye.x, seen_from.eye.y, seen_from.eye.z,
+                    f.eye.x, f.eye.y, f.eye.z, seen_from.look.x, seen_from.look.z, f.look.x, f.look.z, seen_from.fov, f.fov);
+                if (!good) { drop_cam(); cam_bad = true; return; }
             }
             aim(game, frame);
         }
@@ -278,7 +293,6 @@ struct Preview {
         look_at = now + 500;
         uint64_t in[2] = {}; call(0xE2DA35F466854298, {owner.a, owner.b, 0, 0, 0}, in);
         if (in[0] & 0xFF) { drop_cam(); return; } // en voiture, la camera du jeu reste la bonne
-        if (!cam && !same(final_view(), game, .08f, .03f)) { montage::say("ARME3D camera du jeu en mouvement, pas de recul"); look_at = now + 100; return; }
         const Zone z = zone_of(g_setup);
         const float two = 2 * std::tan((game.fov > 3.2f ? game.fov * .0174532925f : game.fov) / 2);
         const recul::Window w{(z.x - z.w / 2) * two, (z.x + z.w / 2) * two, (z.y - z.h / 2) * two, (z.y + z.h / 2) * two};
@@ -309,6 +323,12 @@ struct Preview {
         call(0x611B6219061182BE, {(uint64_t)cam, pair(seen_from.eye.x, seen_from.eye.y), pair(seen_from.eye.z, 0), 0});
         call(0xF52878E69C20597E, {(uint64_t)cam, pair(game.look.x, game.look.y), pair(game.look.z, 0), 2, 0});
         call(0x77262BD6D89991A6, {(uint64_t)cam, f});
+    }
+    static void tell_light() { // de quoi regler la lumiere d'apres l'exposition du jeu plutot que l'heure
+        uint64_t a[2] = {}, b[2] = {}; call(0x60C3ABAF41CD75E1, {}, a); call(0xA1522E40CA1C2973, {}, b); // deux nombres sans nom connu, parmi les fonctions graphiques
+        float e = -999; if (g_cycle) g_cycle(0xE23A8279, &e); // postfx_exposure
+        const float hour = hour_now();
+        montage::say("ARME3D eclairage : heure %.2f, nuit %.0f %%, jour %.0f %%, force %.2f ; exposition du cycle %.3f, nombres %.4f et %.4f", hour, g_setup.glow * 100, g_setup.glow_day * 100, lamp_power(hour, g_setup.glow, g_setup.glow_day), e, number(a[0]), number(b[0]));
     }
     bool idle() const { return state == none; }
     void open(montage::Ped ped, montage::Guid guid, uint32_t gun, const std::vector<uint32_t>& all, const Parts& fitted) {
@@ -390,7 +410,7 @@ struct Preview {
         if (!show_in) veil(true); // in the same frame as the gun takes its place
         if (!g_setup.bare) keep_clear(now);
         if (check && now >= check) { // le jeu l'a-t-il vraiment posee et montree ?
-            check = 0;
+            check = 0; tell_light();
             const uint64_t a = object[0], b = object[1];
             const Vec at = vec(0x6C660BB25792A0F9, {a, b, 1}), turn = vec(0x3CD34B701F635079, {a, b, 2});
             const auto ask_ = [&](uint64_t id) { uint64_t r[2] = {}; call(id, {a, b}, r); return (int)(uint32_t)r[0]; };
@@ -410,12 +430,13 @@ private:
         const View v = view(); const Vec at = here().at; const auto frame = recul::axes(v.look);
         const float far_ = (at.x - v.eye.x) * frame.ahead.x + (at.y - v.eye.y) * frame.ahead.y + (at.z - v.eye.z) * frame.ahead.z;
         const float side = (at.x - v.eye.x) * frame.right.x + (at.y - v.eye.y) * frame.right.y;
+        const float power_now = lamp_power(hour_now(), g_setup.glow, g_setup.glow_day);
         const auto bits = [](float f) { uint32_t u; memcpy(&u, &f, 4); return (uint64_t)u; };
         const auto lamp = [&](Vec by_, float power) {
             const Vec l = recul::along(v.eye, frame, by_);
-            call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3), bits(power * g_setup.glow)});
+            call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3), bits(power * power_now)});
         };
-        lamp({side - .30f, far_ * .35f, .35f}, 12); lamp({side + .45f, far_ * .30f, -.15f}, 5);
+        lamp({side - .30f, far_ * .35f, .35f}, 3); lamp({side + .45f, far_ * .30f, -.15f}, 1.25f); // 3 : la force preferee de DevilFlippy la nuit
     }
     void clear() {
         if (g_setup.bare) return;
