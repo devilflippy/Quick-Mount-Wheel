@@ -8,7 +8,7 @@ mods/QuickMountWheel/Languages/QuickMountWheel.pl.txt
 Instalacja
 Zrób kopię zapisu i zamknij grę. Po instalacji VISE i ViceHook skopiuj mods + plugins ze skompilowanego pakietu (ZIP) obok vodka.exe. Sam plik ZIP ze źródłami nie wystarczy. Uruchom grę, aby utworzyć plik INI. Przed aktualizacją zrób kopię.
 Sterowanie
-Przytrzymaj Tab i kliknij lewym przyciskiem myszy albo przytrzymaj LB/L1 i naciśnij RT/R2. Wybierz pole myszą lub prawą gałką. Przeglądaj za pomocą Q/E (A/E na AZERTY) lub lewo/prawo. Zatwierdź spacją, A lub krzyżykiem. Puść koło, aby założyć części. Przytrzymaj 1, 2, 3 lub Y/trójkąt, aby otworzyć zestawy. F lub dół przywraca ostatnią część. R lub X/kwadrat steruje tłumikiem, góra latarką. Warsztat wymaga ekwipunku broni w bagażniku. Zachowaj plik .memoire.txt. Przy bagażniku klawisz nad nazwą broni otwiera drugą stronę: lufa, kolba, chwyt pistoletowy i pozostałe posiadane części.
+Przytrzymaj Tab i kliknij lewym przyciskiem myszy albo przytrzymaj LB/L1 i naciśnij A/krzyżyk. Wybierz pole myszą lub prawą gałką. Przeglądaj za pomocą Q/E (A/E na AZERTY) lub lewo/prawo. Zatwierdź spacją, A lub krzyżykiem. Puść koło, aby założyć części. Przytrzymaj 1, 2, 3 lub Y/trójkąt, aby otworzyć zestawy. F lub dół przywraca ostatnią część. R lub X/kwadrat steruje tłumikiem, góra latarką. Warsztat wymaga ekwipunku broni w bagażniku. Zachowaj plik .memoire.txt. Przy bagażniku klawisz nad nazwą broni otwiera drugą stronę: lufa, kolba, chwyt pistoletowy i pozostałe posiadane części.
 Język
 W QuickMountWheel.ini zostaw Language = auto dla języka gry lub ustaw Language = pl. W podanym pliku UTF-8 zmieniaj tylko tekst na prawo od znaku równości. Uruchom grę ponownie.
 Usuwanie moda
