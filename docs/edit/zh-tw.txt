@@ -10,22 +10,6 @@ mods/QuickMountWheel/Languages/QuickMountWheel.zh-tw.txt
 操作
 按住 Tab 並按滑鼠左鍵，或按住 LB/L1 再按 RT/R2。以滑鼠或右搖桿選擇欄位。用 Q/E（AZERTY 鍵盤為 A/E）或方向鍵左右瀏覽。按空白鍵、A 或叉鍵確認。放開武器輪盤按鈕安裝配件。 長按 1、2、3 或 Y/三角鍵開啟預設組合。按 F 或下鍵還原上個配件。按 R 或 X/方塊鍵切換滅音器，按上鍵切換手電筒。工作室需要開啟後車廂武器清單。請保留 .memoire.txt 檔案。
 語言
-在 QuickMountWheel.ini 中保留 Langue = auto 即可跟隨遊戲語言，也可指定 Langue = zh-tw。請在下方 UTF-8 檔案中只編輯等號右側的文字，再重新啟動遊戲。
+在 QuickMountWheel.ini 中保留 Language = auto 即可跟隨遊戲語言，也可指定 Language = zh-tw。請在下方 UTF-8 檔案中只編輯等號右側的文字，再重新啟動遊戲。
 解除安裝
 關閉遊戲並備份設定，僅移除此模組的檔案。請保留共用資料夾。
-VerrouViseur|1|在工作室外限制專用支架上第一個瞄具的安裝。
-RetraitViseur|0|允許移除此類支架上的最後一個瞄具。
-AtelierCoffre|1|僅允許在後車廂武器清單更換相容的護木。
-Prereglages|1|每把武器可使用三套預設組合。
-DernierePiece|1|啟用還原上個配件的快速鍵。
-Direct|1|嘗試直接安裝，不必收起武器。
-ToutesLesPieces|0|安裝時取得未購買的配件。可能變更存檔。
-StateIcons|1|已安裝的配件以彩色顯示，可選配件為灰色，鎖定的欄位為黑色。
-Statistiques|1|顯示屬性條、變化及圖示。
-FicheDissimulee|1|顯示隱藏武器的計算屬性。需要 Under Cover Carry 和 Statistiques。
-Afficher|1|顯示立體預覽。
-Nette|1|保持預覽清晰。
-Lampe|1|照亮預覽模型。
-Souris|1|使用滑鼠選擇欄位。
-LimiteRoue60|0|以約 60 Hz 減少輪盤閃爍，可能使其他指令碼變慢。
-Active|1|允許此模組使用控制器。

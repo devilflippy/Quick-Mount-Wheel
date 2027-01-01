@@ -10,22 +10,6 @@ mods/QuickMountWheel/Languages/QuickMountWheel.zh-cn.txt
 操作
 按住 Tab 并单击鼠标左键，或按住 LB/L1 再按 RT/R2。用鼠标或右摇杆选择栏位。用 Q/E（AZERTY 键盘为 A/E）或方向键左右浏览。按空格、A 或叉键确认。松开武器轮按钮安装配件。 长按 1、2、3 或 Y/三角键打开预设。按 F 或下键恢复上个配件。按 R 或 X/方块键切换消音器，按上键切换手电筒。工坊需要打开后备箱武器物品栏。请保留 .memoire.txt 文件。
 语言
-在 QuickMountWheel.ini 中保留 Langue = auto 即可跟随游戏语言，也可指定 Langue = zh-cn。请在下方 UTF-8 文件中仅编辑等号右边的文字，然后重启游戏。
+在 QuickMountWheel.ini 中保留 Language = auto 即可跟随游戏语言，也可指定 Language = zh-cn。请在下方 UTF-8 文件中仅编辑等号右边的文字，然后重启游戏。
 卸载
 关闭游戏并备份设置，只移除此模组的文件。请保留共享文件夹。
-VerrouViseur|1|在工坊外限制专用支架上首个瞄具的安装。
-RetraitViseur|0|允许移除此类支架上的最后一个瞄具。
-AtelierCoffre|1|仅允许在后备箱武器栏更换兼容的护木。
-Prereglages|1|为每把武器启用三套预设。
-DernierePiece|1|启用恢复上个配件的快捷键。
-Direct|1|尝试直接安装，无需收起武器。
-ToutesLesPieces|0|安装时获得未购买的配件。可能改变存档。
-StateIcons|1|已安装的配件显示为彩色，可选配件为灰色，锁定的栏位为黑色。
-Statistiques|1|显示属性条、变化和图标。
-FicheDissimulee|1|显示隐藏武器的计算属性。需要 Under Cover Carry 和 Statistiques。
-Afficher|1|显示三维预览。
-Nette|1|保持预览清晰。
-Lampe|1|照亮预览模型。
-Souris|1|使用鼠标选择栏位。
-LimiteRoue60|0|以约 60 Hz 减少武器轮闪烁，可能使其他脚本变慢。
-Active|1|允许此模组使用手柄。

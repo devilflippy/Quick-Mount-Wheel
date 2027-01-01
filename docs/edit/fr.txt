@@ -2,7 +2,7 @@ Quick Mount Wheel
 Français
 Mode histoire • Guide d’utilisation
 Réglages
-Valeurs par défaut. Mets 1 pour activer ou 0 pour désactiver. Redémarre après modification.
+Valeurs par défaut. 1 = activé, 0 = désactivé. Les changements s’appliquent à la prochaine ouverture de Personnaliser. Avec Kerosene, les mêmes réglages sont dans son menu Addons. Le fichier d’une ancienne version est converti au premier lancement. L’ancien reste à côté.
 mods/QuickMountWheel/Languages/QuickMountWheel.fr.txt
 -
 Installation
@@ -10,22 +10,6 @@ Sauvegarde ta partie et ferme le jeu. Une fois VISE et ViceHook installés, copi
 Commandes
 Maintiens Tab et fais un clic gauche, ou maintiens LB/L1 et appuie sur RT/R2. Choisis une case à la souris ou au stick droit. Fais défiler avec A/E (Q/E sur QWERTY) ou gauche/droite. Valide avec Espace, A ou Croix. Relâche la roue pour monter les pièces. Maintiens 1, 2, 3 ou Y/Triangle pour les préréglages. F ou Bas reprend la dernière pièce. R ou X/Carré agit sur le silencieux, Haut sur la lampe. L’atelier exige l’inventaire d’armes du coffre. Garde le fichier .memoire.txt.
 Langue
-Dans QuickMountWheel.ini, garde Langue = auto pour suivre le jeu ou indique Langue = fr. Dans le fichier UTF-8 ci-dessous, modifie uniquement le texte à droite du signe égal. Relance le jeu.
+Dans QuickMountWheel.ini, garde Language = auto pour suivre le jeu ou indique Language = fr. Dans le fichier UTF-8 ci-dessous, modifie uniquement le texte à droite du signe égal. Relance le jeu.
 Désinstallation
 Jeu fermé, conserve une copie de tes réglages et retire uniquement les fichiers du mod. Garde les dossiers partagés.
-VerrouViseur|1|Bloquer la première optique sur les montages réservés à l’armurerie hors atelier.
-RetraitViseur|0|Autoriser le retrait de la dernière optique sur ces montages.
-AtelierCoffre|1|Permettre un changement de garde-main compatible dans l’inventaire du coffre uniquement.
-Prereglages|1|Activer trois préréglages par arme.
-DernierePiece|1|Activer le rappel de la dernière pièce.
-Direct|1|Tenter le montage sans ranger l’arme.
-ToutesLesPieces|0|Accorder les pièces non achetées au montage. Cela peut modifier la sauvegarde.
-StateIcons|1|Couleur pour les pièces montées ou validées, gris pour les disponibles, noir pour les cases verrouillées.
-Statistiques|1|Afficher les barres, les différences et les pastilles.
-FicheDissimulee|1|Afficher les statistiques calculées d’une arme cachée. Nécessite Under Cover Carry et Statistiques.
-Afficher|1|Afficher l’arme en 3D.
-Nette|1|Garder l’aperçu net.
-Lampe|1|Éclairer le modèle de l’aperçu.
-Souris|1|Sélectionner les cases à la souris.
-LimiteRoue60|0|Limiter le jeu à environ 60 FPS dans la roue, seulement si le mod y scintille.
-Active|1|Activer les commandes à la manette pour ce mod.

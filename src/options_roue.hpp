@@ -4,8 +4,8 @@ namespace qmw {
 struct Options {
     bool fiche, stabiliser;
     static Options depuisIni(const char* ini) {
-        return {touches::option(ini,"Options","FicheDissimulee",true),
-                touches::option(ini,"Options","LimiteRoue60",false)};
+        return {settings::flag(ini,"Display","HiddenGunStats"),
+                settings::flag(ini,"Advanced","LimitWheelTo60FPS")};
     }
 };
 }

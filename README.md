@@ -4,23 +4,40 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 [Known issues and planned features](#known-issues-and-planned-features)
 
-**GTA VI · Story Mode · PC · 1.0.3**
+**GTA VI · Story Mode · PC · 1.1.0**
 
-**[Download · Quick-Mount-Wheel-1.0.3-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3-6Mods.sha256)
+**[Download · Quick-Mount-Wheel-1.1.0-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods.sha256)
 
-**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.0.3-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
+**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.1.0-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
 
 [6Mods package guide](docs/edit/6mods/README.md)
 
 **Why keep the .txt files?** The mod loads menu translations from `QuickMountWheel/Languages/QuickMountWheel.<language>.txt`. The wheel also loads its weapon and attachment data from `QuickMountWheel/Data/QuickMountWheel.txt`. Only `plugins/` goes into the game.
 
+### 1.1.0 · Trunk, concealment and in-game settings
+
+- New `TrunkOnly` setting: Customize only opens in the trunk weapon inventory. Off by default.
+- With Under Cover Carry 1.2.0 and its size limit, an eye shows whether the gun can be concealed, and which parts prevent it. The reason is written under the wheel.
+- The 3D weapon stays visible next to walls and objects, and it is lit at night. Numpad + and - change the light in Customize.
+- The game no longer runs at 60 FPS while the wheel is open.
+- The parts of unique weapons can no longer be changed.
+- Settings are in English, sorted by topic, and have a page in the Kerosene menu.
+
+### In-game settings with Kerosene
+
+With [Kerosene](https://github.com/ACDevkit/Kerosene) loaded from the same folder as the mod, its menu shows a **Quick Mount Wheel** page under **Addons** with the same settings, in the mod's language. Kerosene is optional. Without it, edit the INI file. Both change the same file.
+
+### Updating from 1.0.3 or older
+
+Settings names are now in English. On first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.1.0.ini`.
+
 ### 1.0.3 · Mouse, display and long guns
 
-- The mouse now selects slots with the same feel as the game's own wheel. `MouseSensitivity` in `[Options.Controls.Mouse]` adjusts it in percent (default 100).
+- The mouse now selects slots with the same feel as the game's own wheel. `MouseSensitivity` in `[Mouse]` adjusts it in percent (default 100).
 - With a Windows display scale above 100%, the mouse no longer sticks to the bottom or right slots.
 - The slot no longer changes while you scroll through parts.
 - The slots, prompts and 3D weapon no longer flicker when customization opens. Use an up-to-date VISE: the fix was confirmed in game with 1.2.2.
-- `Souris = 0` now really turns mouse selection off. The optional `Precedent` and `Suivant` keys under `[Touches]` change slot without it.
+- Turning mouse selection off now really works (`MouseSelection = 0`). The optional `PreviousSlot` and `NextSlot` keys under `[Keyboard]` change slot without it.
 - The wheel reads the second long gun you carry directly.
 - From this version on, the license is GPL-3.0-only.
 
@@ -38,7 +55,7 @@ VISE could show the 3D weapon with empty attachment slots. The plugin now identi
 
 ### Manual installation
 
-[Download · Quick-Mount-Wheel-1.0.3.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.0.3/Quick-Mount-Wheel-1.0.3.sha256)
+[Download · Quick-Mount-Wheel-1.1.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0.sha256)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
@@ -59,9 +76,8 @@ No known issue at the moment.
 
 No release date yet.
 
-- An in-game settings page, so you no longer need to edit the INI file.
 - Support for reticles from other sight mods.
-- With Under Cover Carry: an icon that warns you when an attachment would make the weapon impossible to conceal.
+- Every attachment slot at the trunk: barrels, stocks, grips, triggers and handguards you own.
 
 ### Bugs and ideas
 
@@ -101,18 +117,17 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 ### Workshop and compatibility
 
 - By default the mod offers compatible purchased parts. A restricted mount can require the gun shop for the first optic. Compatible handguard changes require the actual trunk weapon inventory. Standing beside a vehicle is insufficient.
-- Set CoffreSeulement to 1 to customize only from the trunk weapon inventory. In the field, the weapon wheel then stays as the game made it. Off by default.
-- Leave ToutesLesPieces at 0 unless you intend to change ownership of unpurchased parts in a test save.
+- Set TrunkOnly to 1 to customize only from the trunk weapon inventory. In the field, the weapon wheel then stays as the game made it. Off by default.
+- Leave UnlockAllParts at 0 unless you intend to change ownership of unpurchased parts in a test save.
 - [Under Cover Carry](https://github.com/devilflippy/Under-Cover-Carry) is optional. With both installed, the wheel can show a calculated stat panel for a concealed gun. This mod does not enable concealment by itself.
 - The preview is confined to the customization screen. This build does not adjust first-person aiming or weapon poses. Other wheel replacements and input remappers have not been validated with these separate builds.
 
 ## Editing and rebuilding
 
 - To package the current build, run `python tools/package_release.py` after **build.cmd**. It needs Python 3.10+, ReportLab and the guide fonts, and writes both ZIPs and their checksums to `out/`.
-- To reproduce the MIT-licensed v1.0.2 6Mods ZIP with the same binaries, run `python tools/package_6mods.py path/to/Quick-Mount-Wheel-1.0.2.zip` using the verified manual release ZIP, Python 3.10+, ReportLab and the guide fonts. The script checks the original SHA-256 and writes the ZIP and its checksum to `out/`. Edit the translated installation paragraphs in [install.txt](docs/edit/6mods/install.txt).
-- [Settings template](mods/QuickMountWheel/QuickMountWheel.default.ini) groups options by feature and includes English explanations. The second page of each guide explains the switches in that language. Keep the original key names. Restart after edits.
-- In [Languages](mods/QuickMountWheel/Languages), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. Keep each line under 398 bytes. Set **Langue = auto** or choose a code such as **fr** or **es-mx**.
-- The [editable guides](docs/edit) use one line per field. Rows below the text use **key|default|description**. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.
+- [Settings template](mods/QuickMountWheel/QuickMountWheel.default.ini) groups the settings by topic, with an explanation for each. The guides explain them in every language. Changes apply the next time you open Customize.
+- In [Languages](mods/QuickMountWheel/Languages), edit the right side of each **English key = translation** line in **QuickMountWheel.xx.txt**. Keep the spaces around the equals sign and save as UTF-8. Missing entries fall back to English. The same lines are used in the mod, in the Kerosene menu and in the guides. Keep each line under 1,190 bytes. Set **Language = auto** or choose a code such as **fr** or **es-mx**.
+- The [editable guides](docs/edit) use one line per field. The settings tables come from the Languages files and the settings template. Run **python tools/manuals.py** with Python 3 and ReportLab to regenerate the PDFs. The script uses Windows fonts. Set GUIDE_FONTS to override the font directory.
 - Use an **x64 Native Tools Command Prompt for VS 2022** with C++20 and the Windows SDK. Set **VISE_SDK** to the SDK include directory containing **vise.hpp**. Run **test.cmd** for offline tests, then **build.cmd**. The build writes to **out**. Neither command starts the game.
 - To uninstall, close the game and remove only the files supplied by this mod. Leave shared folders and dependencies in place.
 

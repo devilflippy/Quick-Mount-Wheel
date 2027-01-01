@@ -1,0 +1,77 @@
+// The Kerosene page of Quick Mount Wheel, row by row. English texts; the translations are in Languages.
+#pragma once
+#include "kerosene_page.hpp"
+
+namespace menu {
+using kerosene::Kind;
+using kerosene::Row;
+constexpr const char* kKeys = "Several keys: separate them with commas. None removes the key. Match the game's own bindings.";
+constexpr const char* kButtons = "Xbox or PlayStation button name. Match the game's own bindings.";
+inline constexpr Row kRows[] = {
+    {Kind::list, "General", "Language", "Language", "Language of the mod. This menu follows the next time the game starts.", kerosene::kLanguages},
+    {Kind::head, "", "", "Customize", ""},
+    {Kind::onoff, "Customize", "TrunkOnly", "Only at the trunk", "Customize only opens in the trunk weapon inventory. The game's own wheel stays the same elsewhere."},
+    {Kind::onoff, "Customize", "TrunkWorkshop", "Workshop at the trunk", "Allows workshop changes, such as handguards, at the trunk. Off: the trunk follows the same limits as the field."},
+    {Kind::onoff, "Customize", "LockFirstOptic", "First optic at the gun shop", "Some guns get their first optic at the gun shop. Choose which ones under Optics per gun. Off: fitted anywhere."},
+    {Kind::onoff, "Customize", "RemoveLastOptic", "Remove the last optic", "Lets you remove the last optic of those guns in the field."},
+    {Kind::onoff, "Customize", "Presets", "Presets", "Three attachment presets per weapon. Off: hidden, but not deleted."},
+    {Kind::onoff, "Customize", "RestorePart", "Restore the previous part", "A shortcut puts back the previous part of the selected slot."},
+    {Kind::head, "", "", "Display", ""},
+    {Kind::onoff, "Display", "StateIcons", "State icons", "Color: fitted. Gray: available. Black: locked. Off: the game's pictures."},
+    {Kind::onoff, "Display", "StatBars", "Stat bars", "Stat bars and differences follow the part you are looking at."},
+    {Kind::onoff, "Display", "HiddenGunStats", "Stats of a concealed gun", "Needs Under Cover Carry, and Stat bars turned on."},
+    {Kind::onoff, "Display", "ConcealmentEyes", "Concealment eyes", "Shows whether the gun can be concealed with each part. Needs Under Cover Carry 1.2.0 and its size limit."},
+    {Kind::head, "", "", "More settings", ""},
+    {Kind::page, "", "", "Mouse", "Slot selection and sensitivity."},
+    {Kind::onoff, "Mouse", "MouseSelection", "Select slots with the mouse", "Off: set the previous and next slot keys under Keyboard."},
+    {Kind::whole, "Mouse", "MouseSensitivity", "Sensitivity", "Compared with the game's own wheel.", "", 25, 1000, 5, "%d%%"},
+    {Kind::page, "", "", "3D preview", "Place, size, light and background of the weapon shown in Customize."},
+    {Kind::onoff, "Preview", "Show", "Show the weapon", "Off: the other settings of this page do nothing."},
+    {Kind::list, "Preview", "Position", "Position", "", "1=Right|2=Left|3=Top right|4=Large, on the left"},
+    {Kind::real, "Preview", "Size", "Size", "", "", .3f, 1, .02f, "%.2f"},
+    {Kind::real, "Preview", "Angle", "Angle", "Rotation of the weapon.", "", -1.2f, 1.2f, .05f, "%.2f"},
+    {Kind::list, "Preview", "Background", "Background", "", "0=No blur|1=Wheel blur|2=Dark"},
+    {Kind::onoff, "Preview", "Sharp", "Sharp weapon", "Keeps the weapon sharp in front of the blur."},
+    {Kind::onoff, "Preview", "Light", "Lighting", "Lights the weapon. This is not its flashlight."},
+    {Kind::whole, "Preview", "LightStrength", "Light strength", "From 1 to 1000%. Numpad + and - also change it in Customize.", "", 1, 1000, 5, "%d%%"},
+    {Kind::onoff, "Preview", "AvoidObstacles", "Avoid obstacles", "Walls and objects do not hide the weapon."},
+    {Kind::page, "", "", "Keyboard", "Keys of the mod."},
+    {Kind::typed, "Keyboard", "OpenWheel", "Open the wheel", kKeys},
+    {Kind::typed, "Keyboard", "OpenCustomize", "Open Customize", kKeys},
+    {Kind::typed, "Keyboard", "PreviousPart", "Previous part", "auto: Q on QWERTY, A on AZERTY."},
+    {Kind::typed, "Keyboard", "NextPart", "Next part", "auto: the E key."},
+    {Kind::typed, "Keyboard", "Confirm", "Confirm", kKeys},
+    {Kind::typed, "Keyboard", "RestorePart", "Restore the previous part", kKeys},
+    {Kind::typed, "Keyboard", "Preset1", "Preset 1", kKeys},
+    {Kind::typed, "Keyboard", "Preset2", "Preset 2", kKeys},
+    {Kind::typed, "Keyboard", "Preset3", "Preset 3", kKeys},
+    {Kind::typed, "Keyboard", "PreviousSlot", "Previous slot", kKeys},
+    {Kind::typed, "Keyboard", "NextSlot", "Next slot", kKeys},
+    {Kind::typed, "Keyboard", "Suppressor", "Suppressor", kKeys},
+    {Kind::typed, "Keyboard", "Flashlight", "Flashlight", kKeys},
+    {Kind::typed, "Keyboard", "Items", "Items tab", kKeys},
+    {Kind::typed, "Keyboard", "Close", "Close", kKeys},
+    {Kind::page, "", "", "Controller", "Buttons of the mod."},
+    {Kind::onoff, "Controller", "Enabled", "Controller", "Off: the mod ignores the controller. The game's own controls do not change."},
+    {Kind::list, "Controller", "ButtonSymbols", "Button symbols", "", "auto=Auto|xbox=Xbox|ps=PlayStation"},
+    {Kind::typed, "Controller", "OpenWheel", "Open the wheel", kButtons},
+    {Kind::typed, "Controller", "OpenCustomize", "Open Customize", kButtons},
+    {Kind::typed, "Controller", "PreviousPart", "Previous part", kButtons},
+    {Kind::typed, "Controller", "NextPart", "Next part", kButtons},
+    {Kind::typed, "Controller", "Confirm", "Confirm", kButtons},
+    {Kind::typed, "Controller", "RestorePart", "Restore the previous part", kButtons},
+    {Kind::typed, "Controller", "Preset1", "Presets", kButtons},
+    {Kind::typed, "Controller", "Suppressor", "Suppressor", kButtons},
+    {Kind::typed, "Controller", "Flashlight", "Flashlight", kButtons},
+    {Kind::typed, "Controller", "Items", "Items tab", kButtons},
+    {Kind::typed, "Controller", "Close", "Close", kButtons},
+    {Kind::page, "", "", "Optics per gun", "Where each gun gets its first optic. Used when First optic at the gun shop is on."},
+    // the guns go here
+    {Kind::page, "", "", "Advanced", "Leave these alone unless you have a problem."},
+    {Kind::onoff, "Advanced", "DirectMounting", "Direct mounting", "Changes parts on the gun in hand. Off: the gun is always put away and drawn again."},
+    {Kind::onoff, "Advanced", "LimitWheelTo60FPS", "Limit the wheel to 60 FPS", "Holds the whole game at about 60 FPS while the wheel is open. Only try it if the mod's drawings flicker."},
+    {Kind::page, "", "", "Cheats", "Warning: this can change your save."},
+    {Kind::onoff, "Cheats", "UnlockAllParts", "Unlock all parts", "Warning: offers parts you did not buy and adds them for free when fitted. This can change your save."},
+};
+constexpr const char* kWhere = "field=Field|shop=Gun shop";
+} // namespace menu

@@ -10,22 +10,6 @@ Zrób kopię zapisu i zamknij grę. Po instalacji VISE i ViceHook skopiuj mods +
 Sterowanie
 Przytrzymaj Tab i kliknij lewym przyciskiem myszy albo przytrzymaj LB/L1 i naciśnij RT/R2. Wybierz pole myszą lub prawą gałką. Przeglądaj za pomocą Q/E (A/E na AZERTY) lub lewo/prawo. Zatwierdź spacją, A lub krzyżykiem. Puść koło, aby założyć części. Przytrzymaj 1, 2, 3 lub Y/trójkąt, aby otworzyć zestawy. F lub dół przywraca ostatnią część. R lub X/kwadrat steruje tłumikiem, góra latarką. Warsztat wymaga ekwipunku broni w bagażniku. Zachowaj plik .memoire.txt.
 Język
-W QuickMountWheel.ini zostaw Langue = auto dla języka gry lub ustaw Langue = pl. W podanym pliku UTF-8 zmieniaj tylko tekst na prawo od znaku równości. Uruchom grę ponownie.
+W QuickMountWheel.ini zostaw Language = auto dla języka gry lub ustaw Language = pl. W podanym pliku UTF-8 zmieniaj tylko tekst na prawo od znaku równości. Uruchom grę ponownie.
 Usuwanie moda
 Zamknij grę, zachowaj kopię ustawień i usuń tylko pliki moda. Zostaw wspólne foldery.
-VerrouViseur|1|Blokada pierwszego celownika na specjalnych mocowaniach poza warsztatem.
-RetraitViseur|0|Zezwolenie na zdjęcie ostatniego celownika z tych mocowań.
-AtelierCoffre|1|Zmiana pasującego łoża tylko w ekwipunku w bagażniku.
-Prereglages|1|Trzy zestawy na broń.
-DernierePiece|1|Skrót do ostatniej części.
-Direct|1|Próba montażu bez chowania broni.
-ToutesLesPieces|0|Przyznanie niekupionych części przy montażu. Może zmienić zapis gry.
-StateIcons|1|Kolor dla założonych części, szarość dla dostępnych, czerń dla zablokowanych.
-Statistiques|1|Paski, różnice i ikony części.
-FicheDissimulee|1|Obliczone statystyki ukrytej broni. Wymaga Under Cover Carry i Statistiques.
-Afficher|1|Podgląd 3D.
-Nette|1|Ostry obraz podglądu.
-Lampe|1|Oświetlenie modelu w podglądzie.
-Souris|1|Wybór pola myszą.
-LimiteRoue60|0|Ograniczenie migotania koła przy około 60 Hz. Inne skrypty mogą zwolnić.
-Active|1|Obsługa kontrolera w modzie.

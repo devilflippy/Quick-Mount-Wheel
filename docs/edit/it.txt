@@ -10,22 +10,6 @@ Fai una copia del salvataggio e chiudi il gioco. Dopo aver installato VISE e Vic
 Comandi
 Tieni Tab e fai clic sinistro oppure tieni LB/L1 e premi RT/R2. Scegli uno spazio con il mouse o la levetta destra. Scorri con Q/E (A/E su AZERTY) o sinistra/destra. Conferma con Spazio, A o Croce. Rilascia la ruota per montare i pezzi. Tieni premuto 1, 2, 3 o Y/Triangolo per le configurazioni. F o giù ripristina l’ultimo pezzo. R o X/Quadrato controlla il silenziatore, su la torcia. L’officina richiede l’inventario delle armi nel bagagliaio. Conserva il file .memoire.txt.
 Lingua
-In QuickMountWheel.ini lascia Langue = auto per seguire la lingua del gioco oppure imposta Langue = it. Nel file UTF-8 indicato sotto modifica solo il testo a destra del segno di uguale. Riavvia il gioco.
+In QuickMountWheel.ini lascia Language = auto per seguire la lingua del gioco oppure imposta Language = it. Nel file UTF-8 indicato sotto modifica solo il testo a destra del segno di uguale. Riavvia il gioco.
 Disinstallazione
 A gioco chiuso salva le impostazioni e rimuovi solo i file della mod. Conserva le cartelle condivise.
-VerrouViseur|1|Blocca la prima ottica sui supporti riservati all’armeria fuori dall’officina.
-RetraitViseur|0|Consenti di togliere l’ultima ottica da questi supporti.
-AtelierCoffre|1|Cambia l’astina compatibile solo nell’inventario del bagagliaio.
-Prereglages|1|Attiva tre configurazioni per arma.
-DernierePiece|1|Attiva il comando dell’ultimo pezzo.
-Direct|1|Prova il montaggio senza riporre l’arma.
-ToutesLesPieces|0|Concedi pezzi non acquistati al montaggio. Può cambiare il salvataggio.
-StateIcons|1|Colore per le parti montate, grigio per quelle disponibili, nero per quelle bloccate.
-Statistiques|1|Mostra statistiche, variazioni e simboli.
-FicheDissimulee|1|Mostra i valori calcolati per l’arma nascosta. Richiede Under Cover Carry e Statistiques.
-Afficher|1|Mostra l’anteprima 3D.
-Nette|1|Mantieni nitida l’anteprima.
-Lampe|1|Illumina il modello in anteprima.
-Souris|1|Seleziona lo spazio con il mouse.
-LimiteRoue60|0|Riduci lo sfarfallio della ruota a circa 60 Hz. Altri script possono rallentare.
-Active|1|Attiva il controller per questa mod.

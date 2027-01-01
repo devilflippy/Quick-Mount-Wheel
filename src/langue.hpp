@@ -1,4 +1,4 @@
-// QuickMountWheel : la langue de la page. QuickMountWheel.ini, [Langue] : « auto » suit le jeu, sinon le code d'un fichier QuickMountWheel.<code>.txt.
+// QuickMountWheel : la langue de la page. QuickMountWheel.ini, [General] Language : « auto » suit le jeu, sinon le code d'un fichier QuickMountWheel.<code>.txt.
 // Un fichier absent, ou un texte absent du fichier : l'anglais.
 #pragma once
 #include <windows.h>

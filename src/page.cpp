@@ -18,6 +18,7 @@
 #include "page.hpp"
 #include "dessin.hpp"
 #include "prereglages.hpp"
+#include "menu_rows.hpp"
 #include "tenue.hpp"
 #include "arme3d.hpp"
 #include "effets.hpp"
@@ -217,7 +218,7 @@ std::array<float, 4> g_off{}; // ce que le jeu compte en plus ou en moins de not
 bool g_notes = false;         // notre calcul redonne bien les chiffres du jeu pour cette arme
 std::array<jauges::Line,4> g_lines{};
 uint64_t g_sheet_root{}, g_sheet_data{};
-bool g_trunk_only = false;     // [Options] CoffreSeulement
+bool g_trunk_only = false;     // [Customize] TrunkOnly
 bool g_trunk_screen = false;   // la page est ouverte dans l'inventaire du coffre
 std::vector<uint32_t> with(bool looking) { // les pieces portees, choix de la page compris
     std::vector<uint32_t> all = g_worn;
@@ -367,35 +368,33 @@ montage::Ped open_trunk_near(montage::Ped p, arme3d::Vec at, bool any = false) {
 void load_mounts(int screen = 0) { // hors de Personnaliser, aucun acces atelier
     g_wheel.shop.clear();
     g_trunk_screen = screen == page::kTrunkScreen;
-    g_wheel.workshop = page::workshop(screen, touches::option(g_ini, "Options", "AtelierCoffre", true));
-    g_wheel.everything = touches::option(g_ini, "Options", "ToutesLesPieces", false);
-    g_wheel.can_remove = touches::option(g_ini, "Options", "RetraitViseur", false);
-    if (!touches::option(g_ini, "Options", "VerrouViseur", true)) return; // aucun verrou : chaque arme comme « terrain »
+    g_wheel.workshop = page::workshop(screen, settings::flag(g_ini, "Customize", "TrunkWorkshop"));
+    g_wheel.everything = settings::flag(g_ini, "Cheats", "UnlockAllParts");
+    g_wheel.can_remove = settings::flag(g_ini, "Customize", "RemoveLastOptic");
+    if (!settings::flag(g_ini, "Customize", "LockFirstOptic")) return; // aucun verrou : chaque arme comme « field »
     for (const auto& m : regles::kMounts) {
         const auto it = g_table.names.find(m.gun); const char* const key = it == g_table.names.end() ? "?" : it->second.c_str();
-        char t[24]; GetPrivateProfileStringA("Adaptateurs", key, m.shop ? "armurerie" : "terrain", t, sizeof t, g_ini);
-        if (_strnicmp(t, "armurerie", 9) == 0) g_wheel.shop.push_back(m.gun);
+        const std::string where = settings::text(g_ini, "OpticMounts", key);
+        if (where.empty() ? m.shop : !_stricmp(where.c_str(), "shop")) g_wheel.shop.push_back(m.gun);
     }
 }
-void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le reglage d'origine
-    const auto real = [](const char* name, float usual, float low, float high) {
-        char t[24]; GetPrivateProfileStringA("Arme3D", name, "", t, sizeof t, g_ini);
-        char* end = t; const float v = strtof(t, &end);
-        while (*end == ' ') ++end;
-        return end == t || (*end && *end != ';') || !(v >= low && v <= high) ? usual : v;
-    };
-    static const arme3d::Setup first = arme3d::g_setup;
-    auto& a = arme3d::g_setup;
-    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.front = touches::option(g_ini, "Arme3D", "DevantObstacles", true);
-    a.glow = real("Eclairage", 25, 1, 1000) / 100;
-    a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
-    slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
-    g_eyes = touches::option(g_ini, "Options.Display.Icons", "ConcealmentEyes", true);
-    g_stats = touches::option(g_ini, "Options", "Statistiques", true);
-    g_trunk_only = touches::option(g_ini, "Options", "CoffreSeulement", false);
-    g_controller.configure(touches::option(g_ini, "Manette", "Active", true), g_ini);
-}
 bool g_direct = true; // les pieces changees sur l'arme tenue, sans la ranger ; non : elle est rangee puis reprise
+void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le reglage d'origine
+    const auto on = [](const char* section, const char* key) { return settings::flag(g_ini, section, key); };
+    const auto real = [](const char* key, float low, float high) { return settings::number(g_ini, "Preview", key, low, high); };
+    auto& a = arme3d::g_setup;
+    a.on = on("Preview", "Show"); a.mask = on("Preview", "Sharp"); a.light = on("Preview", "Light"); a.front = on("Preview", "AvoidObstacles");
+    a.glow = real("LightStrength", 1, 1000) / 100;
+    a.zone = (int)real("Position", 1, 4); a.backdrop = (int)real("Background", 0, 2); a.fill = real("Size", .3f, 1); a.turn = real("Angle", -1.2f, 1.2f);
+    slot_icons::enabled = on("Display", "StateIcons");
+    g_eyes = on("Display", "ConcealmentEyes");
+    g_stats = on("Display", "StatBars");
+    g_trunk_only = on("Customize", "TrunkOnly");
+    g_direct = on("Advanced", "DirectMounting");
+    g_optionsRoue = qmw::Options::depuisIni(g_ini);
+    icones::g_photos = on("Advanced", "PhotoIcons");
+    g_controller.configure(on("Controller", "Enabled"), g_ini);
+}
 montage::Ped gun_object(montage::Ped p, montage::Guid gun);
 bool dress_held(montage::Ped p, const montage::Record& gun) { // comme l'arme de l'apercu : enlever l'ancienne piece, ajouter la nouvelle
     const montage::Ped o = gun_object(p, gun.guid());
@@ -806,10 +805,9 @@ bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
 modfiles::Files g_files;
 void speak() {
     static std::string told;
-    char set[24]; GetPrivateProfileStringA("Langue", "Langue", "auto", set, sizeof set, g_ini);
-    std::string code = set;
+    std::string code = settings::text(g_ini, "General", "Language");
     uint32_t number = 0;
-    if (!langue::plain(code) || !_stricmp(set, "auto")) {
+    if (!langue::plain(code) || !_stricmp(code.c_str(), "auto")) {
         uint64_t out[2] = {};
         if (native(langue::kGame, nullptr, 0, out)) number = (uint32_t)out[0];
         code = langue::of_game(number, langue::of_windows(GetUserDefaultUILanguage()));
@@ -849,11 +847,10 @@ struct Layer {
         g_wait(0);
     }
 };
-// LimiteRoue60 (off by default): the wait runs on the game's script thread, so it holds the whole game at about 60 FPS while the wheel is
+// LimitWheelTo60FPS (off by default): the wait runs on the game's script thread, so it holds the whole game at about 60 FPS while the wheel is
 // open. It hid the flicker of older hosts; the Layer above, with a current VISE, removes its cause.
 void script() {
     g_wait(2000);
-    g_optionsRoue = qmw::Options::depuisIni(g_ini);
     if (!montage::start(native, [](const char* t) { say("START %s", t); }, g_image)) return;
     if (!page::start(montage::g_base)) { say("START wheel: incompatible UI code"); return; }
     const bool all = tenue::install_raw();
@@ -1169,7 +1166,7 @@ void script() {
                 const int percent = std::clamp((int)std::lround(a.glow * 100) + (i ? -5 : 5), 5, 1000);
                 a.glow = percent / 100.f;
                 char t[12]; snprintf(t, sizeof t, "%d", percent);
-                WritePrivateProfileStringA("Arme3D", "Eclairage", t, g_ini);
+                settings::set(g_ini, "Preview", "LightStrength", t); kerosene::refresh("Preview", "LightStrength");
                 notice("Preview light, %", now, percent); arme3d::Preview::tell_light();
             }
             held[0] = now_[0]; held[1] = now_[1];
@@ -1255,7 +1252,30 @@ void script() {
             (unsigned)g_wheel.spots[g_wheel.hover].pick + 1, (unsigned)g_wheel.spots[g_wheel.hover].choices.size(), n);
     }
 }
+// ---- la page de Kerosene (kerosene_page.hpp)
+std::vector<kerosene::Row> menu_rows() { // les armes et leur adaptateur, par ordre alphabetique, dans la page « Optics per gun »
+    std::vector<kerosene::Row> all, guns;
+    for (const auto& m : regles::kMounts) if (const auto it = g_table.names.find(m.gun); it != g_table.names.end())
+        guns.push_back({kerosene::Kind::list, "OpticMounts", it->second.c_str(), it->second.c_str(), "", menu::kWhere, 0, 1, 1, "%d", m.shop ? "shop" : "field"});
+    std::sort(guns.begin(), guns.end(), [](const auto& a, const auto& b) { return _stricmp(a.label, b.label) < 0; });
+    for (const auto& r : menu::kRows) {
+        all.push_back(r);
+        if (r.kind == kerosene::Kind::page && !strcmp(r.label, "Optics per gun")) all.insert(all.end(), guns.begin(), guns.end());
+    }
+    return all;
+}
+const kerosene::Host kKerosene = {"devilflippy.quickmountwheel", "Quick Mount Wheel", "1.1.0", g_ini, [](const std::string& t) { return g_table.say(t); }, menu_rows,
+    [](const char* section, const char*, const std::string& typed) { return touches::known(typed, !strcmp(section, "Controller")); },
+    [](const char*, const char*) { if (!g_on && !g_wheel.busy()) load_options(), g_keys.load(g_ini, layout()); }}; // page ouverte : relus a la prochaine ouverture
 } // namespace
+KEROSENE_ADDON_MANIFEST("devilflippy.quickmountwheel", "Quick Mount Wheel", "1.1.0", 1);
+extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_info(KeroseneAddonInfoV1* out) { return kerosene::info(out, kKerosene); }
+extern "C" KEROSENE_EXPORT int32_t KEROSENE_CALL kerosene_addon_init(const KeroseneApiV1* api) {
+    if (!g_init || !g_call) return KEROSENE_ERROR; // le mod lui-meme n'a pas pu demarrer
+    speak();
+    return kerosene::start(api, kKerosene);
+}
+extern "C" KEROSENE_EXPORT void KEROSENE_CALL kerosene_addon_shutdown(void) { kerosene::stop(); }
 
 // VISE detects dynamically bound ViceHook HUD clients by this optional
 // callback (cf54652c). DllMain still registers the script once for loaders
@@ -1279,17 +1299,16 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     const auto config = g_files.config();
     BOOL lost = FALSE;
     if (WideCharToMultiByte(CP_ACP, 0, config.c_str(), -1, g_ini, sizeof g_ini, nullptr, &lost) <= 0 || lost) g_ini[0] = 0; // les touches d'origine alors
+    if (g_ini[0] && settings::upgrade(g_ini, config, g_files.model(), L"1.1.0")) say("REGLAGES d'une ancienne version repris, l'ancien fichier est garde a cote");
     g_keys.load(g_ini, GetKeyboardLayout(0));
     load_options();
-    g_direct = touches::option(g_ini, "Montage", "Direct", true);
-    icones::g_photos = touches::option(g_ini, "Icones", "Photos", false);
     FILE* f = _wfopen(g_files.table().c_str(), L"r");
     const bool ok = f && g_table.load(f);
     if (f) fclose(f);
     if (!ok) { say("table des emplacements absente : pas de roue"); return TRUE; }
     const hote::Api from(path);
     g_image.bind(from, from.provider == hote::Provider::bridge);
-    say("ViceHook : %s, QuickMountWheel 1.1.0-dev, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
+    say("ViceHook : %s, QuickMountWheel 1.1.0, getGameBase=%s", from.name(), g_image.getBase ? "available" : "missing");
     void (*add)(HMODULE, void (*)()) = nullptr;
     if (!from(add, "scriptRegister") || !from(g_wait, "scriptWait") || !from(g_init, "nativeInit") || !from(g_push, "nativePush64") ||
         !from(g_call, "nativeCall") || !from(g_mouse, "getMouseState") || !from(g_label, "textLabelSet") ||
@@ -1312,7 +1331,7 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
 }
 
 // Under Cover Carry 1.1.0 and older hold the game at 60 FPS in the wheel unless this says that the wheel takes care of the pace. Always
-// true, so that LimiteRoue60 alone decides, here, when both mods are installed.
+// true, so that LimitWheelTo60FPS alone decides, here, when both mods are installed.
 extern "C" __declspec(dllexport) BOOL QmwPacesWheel() {
     return g_ready;
 }

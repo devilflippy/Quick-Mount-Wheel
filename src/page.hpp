@@ -99,7 +99,7 @@ inline int screen_id() { const uint64_t c = control(); return c ? peek<int>(c + 
 // The wheel's data stays readable while it is closed. True only when the game says that no wheel screen is up; unknown is not closed.
 inline bool closed() { const uint64_t c = control(); return c && !peek<int>(c + kScreenAt); }
 constexpr bool workshop(int screen, bool enabled) { return enabled && screen == kTrunkScreen; }
-// [Options] CoffreSeulement : hors de l'inventaire du coffre, la page reste fermee et la roue du jeu n'est pas touchee
+// [Customize] TrunkOnly : hors de l'inventaire du coffre, la page reste fermee et la roue du jeu n'est pas touchee
 constexpr bool kept_shut(int screen, bool trunk_only) { return trunk_only && screen != kTrunkScreen; }
 inline bool write(uint64_t at, const void* what, size_t n) {
     __try { memcpy((void*)at, what, n); return true; } __except (EXCEPTION_EXECUTE_HANDLER) { return false; }

@@ -13,6 +13,8 @@ cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /D_CRT_SECURE_NO_WARNINGS /DNOMIN
 build\dissimulation_test.exe || exit /b 1
 cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /DNOMINMAX /Isrc tests\proche_test.cpp /Fo:build\proche_test.obj /Fe:build\proche_test.exe || exit /b 1
 build\proche_test.exe || exit /b 1
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /D_CRT_SECURE_NO_WARNINGS /DNOMINMAX /Isrc tests\settings_test.cpp /Fo:build\settings_test.obj /Fe:build\settings_test.exe /link user32.lib || exit /b 1
+build\settings_test.exe || exit /b 1
 cd build
 tests.exe || exit /b 1
 exit /b 0
