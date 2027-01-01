@@ -837,6 +837,36 @@ bool find_gun(montage::Ped p, uint32_t item, montage::Record& gun) {
     }
     return false;
 }
+#ifdef QMW_TRACE_PAD
+// Trial builds only: every gate between the controller and Customize, one line per change while a button is held.
+void trace_pad(uint64_t now) {
+    struct Seen {
+        uint32_t held; int source, screen, control, view, weapons, modify, prompt, focus, front; uint32_t weapon;
+        bool operator==(const Seen&) const = default;
+    };
+    static Seen last{};
+    static uint64_t since = 0;
+    static int lines = 0;
+    Seen s{};
+    s.held = g_pad.held; s.source = g_controller.state.source;
+    if (s.held) {
+        HWND w = nullptr;
+        page::View v;
+        s.front = front(w); s.control = page::control() != 0; s.screen = page::screen_id(); s.view = v.find(); s.focus = -1;
+        if (s.view) {
+            s.weapons = page::peek<uint8_t>(v.root + page::kTabWeapon); s.modify = page::peek<uint8_t>(v.root + page::kModify);
+            s.prompt = page::peek<uint8_t>(v.root + page::kModifyPrompt); s.focus = page::peek<int>(v.root + page::kFocus);
+            if (s.focus >= 0 && s.focus < 8) s.weapon = weapon_of(page::peek<uint64_t>(v.card[s.focus] + page::kPicture));
+        }
+    }
+    if (s == last || lines >= 1500) return;
+    ++lines;
+    say("MANETTE trace +%llu ms : boutons %04X (LB %d RT %d) source %d, devant %d, ecran %d/%d, roue %d armes %d mode %d invite %d, carte %d arme %08X, page %d",
+        (unsigned long long)(since ? now - since : 0), s.held, g_pad.down(manette::LB), g_pad.down(manette::RT), s.source, s.front, s.control, s.screen,
+        s.view, s.weapons, s.modify, s.prompt, s.focus, s.weapon, int(g_on));
+    last = s; since = now;
+}
+#endif
 bool take(montage::Ped p) { // le joueur vient d'entrer dans Personnaliser
     load_options();
     const int screen = page::screen_id();
@@ -983,6 +1013,9 @@ void script() {
         }
         HWND window;
         const uint64_t now = GetTickCount64();
+#ifdef QMW_TRACE_PAD
+        trace_pad(now);
+#endif
         g_gun3d.step(now);
         const montage::Ped p = g_wheel.busy() || g_on || any(touches::tenir) ? me() : montage::Ped{};
         if (g_on && (!(p.a | p.b) || montage::native_true(0x7736AFC7CCE82124, p, true))) { give_back("joueur mort ou absent"); continue; }
