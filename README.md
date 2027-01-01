@@ -18,8 +18,9 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 - New `TrunkOnly` setting: Customize only opens in the trunk weapon inventory. Off by default.
 - With Under Cover Carry 1.2.0 and its size limit, an eye shows whether the gun can be concealed, and which parts prevent it. The reason is written under the wheel.
-- The 3D weapon stays visible next to walls and objects, and it is lit at night. Numpad + and - change the light in Customize.
-- The game no longer runs at 60 FPS while the wheel is open.
+- At the trunk, Customize opens as soon as the ring is full. You had to hold the button longer before.
+- The 3D weapon stays visible next to walls and objects, and it is lit day and night. Numpad + and - change the light in Customize.
+- The wheel no longer holds the game at 60 FPS while it is open.
 - The parts of unique weapons can no longer be changed.
 - Settings are in English, sorted by topic, and have a page in the Kerosene menu.
 
@@ -107,7 +108,7 @@ For 6Mods, use the guides in the 6Mods ZIP. Its settings and translations live i
 
 Back up your save. Use an isolated offline Story Mode profile. Close the game before installing, updating or removing files. Disable any earlier combined test modules in the test profile before using these separate builds. Keep a copy of settings and presets.
 
-The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.0.3 was tested in game with VISE 1.2.2. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
+The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.1.0 was tested in game with VISE 1.2.6. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
 
 Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMountWheel.asi and the entire QuickMountWheel directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
 
