@@ -17,9 +17,9 @@ struct Default { const char* key; const char* value; };
 constexpr Default kDefaults[kActions] = {
     {"OpenWheel", "Tab"}, {"OpenCustomize", "Mouse1"}, {"PreviousSlot", "None"}, {"NextSlot", "None"}, {"PreviousPart", "auto"},
     {"NextPart", "auto"}, {"Confirm", "Space"}, {"Suppressor", "R"}, {"Flashlight", "Up"}, {"Close", "Ctrl, Esc"},
-    {"RestorePart", "F"}, {"Preset1", "1"}, {"Preset2", "2"}, {"Preset3", "3"}, {"Items", "Mouse2"}, {"SwitchPage", "C"}};
+    {"RestorePart", "F"}, {"Preset1", "1"}, {"Preset2", "2"}, {"Preset3", "3"}, {"Items", "Mouse2"}, {"SwitchPage", "Mouse2"}};
 // La manette, [Controller]. OpenWheel, OpenCustomize, Suppressor, Flashlight et Close sont ceux du jeu : les changer ici ne les change pas dans le jeu.
-constexpr const char* kPad[kActions] = {"LB", "RT", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB", "RS"};
+constexpr const char* kPad[kActions] = {"LB", "RT", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB", "RB"}; // SwitchPage and Items share a key: at the trunk it turns the pages, elsewhere it opens the items
 struct Name { const char* name; int vk; const char* shown; };
 constexpr Name kNames[] = { // plusieurs noms pour une touche : le premier sert a l'affichage
     {"Mouse1", VK_LBUTTON, "Left click"}, {"Mouse2", VK_RBUTTON, "Right click"}, {"Mouse3", VK_MBUTTON, "Middle click"}, {"Mouse4", VK_XBUTTON1, "Mouse 4"},

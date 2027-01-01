@@ -4,15 +4,24 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 [Known issues and planned features](#known-issues-and-planned-features)
 
-**GTA VI · Story Mode · PC · 1.1.0**
+**GTA VI · Story Mode · PC · 1.2.0**
 
-**[Download · Quick-Mount-Wheel-1.1.0-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods.sha256)
+**[Download · Quick-Mount-Wheel-1.2.0-6Mods.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.2.0/Quick-Mount-Wheel-1.2.0-6Mods.zip)** · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.2.0/Quick-Mount-Wheel-1.2.0-6Mods.sha256)
 
-**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.1.0-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **71 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
+**6Mods + VISE** — Choose the matching Quick-Mount-Wheel-1.2.0-6Mods.zip in **My Mods → Install an archive from this PC**. Confirm that all **113 files** target **VISE plugins**. The 13 guides, README and license notices stay in `docs/` inside the ZIP. Use VISE's included ViceHook bridge. Keep one installation only. Back up your INI and presets before removing a previous copy.
 
 [6Mods package guide](docs/edit/6mods/README.md)
 
 **Why keep the .txt files?** The mod loads menu translations from `QuickMountWheel/Languages/QuickMountWheel.<language>.txt`. The wheel also loads its weapon and attachment data from `QuickMountWheel/Data/QuickMountWheel.txt`. Only `plugins/` goes into the game.
+
+### 1.2.0 · Every part at the trunk
+
+- At the trunk, Customize has a second page: barrel, stock, grip, handguard, forend, receiver, frame, slide, trigger, handle, furniture and engraving. 51 weapons have at least one of these parts. Right-click, or press `RB/R1`, to switch page.
+- Only the parts you own are offered. Unique weapons stay locked.
+- The game accepts any mix of parts, even impossible ones. The wheel does not: it says under the slots which part a choice would remove or add, before you confirm.
+- Presets remember these parts, and change them only at the trunk.
+- With Under Cover Carry installed, the wheel says which stocks fold or collapse.
+- New settings: `TrunkParts` turns the second page off, and `SwitchPage` changes its key and button.
 
 ### 1.1.0 · Trunk, concealment and in-game settings
 
@@ -28,11 +37,11 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 With [Kerosene](https://github.com/ACDevkit/Kerosene) loaded from the same folder as the mod, its menu shows a **Quick Mount Wheel** page under **Addons** with the same settings, in the mod's language. Kerosene is optional. Without it, edit the INI file. Both change the same file.
 
-**With 6Mods**, Kerosene goes to `mods/` and this mod to `plugins/`, so Kerosene cannot see it. Also install [Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip), a small link file for Kerosene's folder. You do not need it with the manual ZIP.
+**With 6Mods**, Kerosene goes to `mods/` and this mod to `plugins/`, so Kerosene cannot see it. Also install [Quick-Mount-Wheel-1.2.0-6Mods-Kerosene.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.2.0/Quick-Mount-Wheel-1.2.0-6Mods-Kerosene.zip), a small link file for Kerosene's folder. You do not need it with the manual ZIP.
 
-### Updating from 1.0.3 or older
+### Updating
 
-Settings names are now in English. On first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.1.0.ini`.
+Since 1.1.0, settings names are in English. On first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.2.0.ini`.
 
 ### 1.0.3 · Mouse, display and long guns
 
@@ -54,11 +63,11 @@ Also back up QuickMountWheel.memoire.txt if present. Back up QuickMountWheel.ini
 
 ### 1.0.1 · VISE HUD fix
 
-VISE could show the 3D weapon with empty attachment slots. The plugin now identifies itself to VISE so it can draw the wheel overlay. With `StateIcons = 1`, fitted or confirmed parts appear in color, available parts in grayscale and locked slots in solid black. Keep the 42 images in `QuickMountWheel/Icons/states/`.
+VISE could show the 3D weapon with empty attachment slots. The plugin now identifies itself to VISE so it can draw the wheel overlay. With `StateIcons = 1`, fitted or confirmed parts appear in color, available parts in grayscale and locked slots in solid black. Keep the 84 images in `QuickMountWheel/Icons/states/`.
 
 ### Manual installation
 
-[Download · Quick-Mount-Wheel-1.1.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0.sha256)
+[Download · Quick-Mount-Wheel-1.2.0.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.2.0/Quick-Mount-Wheel-1.2.0.zip) · [SHA-256](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.2.0/Quick-Mount-Wheel-1.2.0.sha256)
 
 Use the mod ZIP in Releases. GitHub source archives do not include playable modules.
 
@@ -80,7 +89,6 @@ No known issue at the moment.
 No release date yet.
 
 - Support for reticles from other sight mods.
-- Every attachment slot at the trunk: barrels, stocks, grips, triggers and handguards you own.
 
 ### Bugs and ideas
 
@@ -108,7 +116,7 @@ For 6Mods, use the guides in the 6Mods ZIP. Its settings and translations live i
 
 Back up your save. Use an isolated offline Story Mode profile. Close the game before installing, updating or removing files. Disable any earlier combined test modules in the test profile before using these separate builds. Keep a copy of settings and presets.
 
-The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.1.0 was tested in game with VISE 1.2.6. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
+The target is GTA VI 1.0.2.1 with VISE and its ViceHook on Windows x64. 1.2.0 was tested in game with VISE 1.2.6. Keep VISE up to date. Other builds can change the inventory or UI layout. The game, launcher, VISE and ViceHook are not bundled.
 
 Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMountWheel.asi and the entire QuickMountWheel directory in **mods**. QuickMountWheelCircle.asi belongs in **plugins**.
 
@@ -120,6 +128,7 @@ Copy **mods** and **plugins** from the release beside vodka.exe. Keep QuickMount
 ### Workshop and compatibility
 
 - By default the mod offers compatible purchased parts. A restricted mount can require the gun shop for the first optic. Compatible handguard changes require the actual trunk weapon inventory. Standing beside a vehicle is insufficient.
+- At the trunk, a right click or `RB/R1` opens the second page with the other parts you own. Set TrunkParts to 0 to remove it.
 - Set TrunkOnly to 1 to customize only from the trunk weapon inventory. In the field, the weapon wheel then stays as the game made it. Off by default.
 - Leave UnlockAllParts at 0 unless you intend to change ownership of unpurchased parts in a test save.
 - [Under Cover Carry](https://github.com/devilflippy/Under-Cover-Carry) is optional. With both installed, the wheel can show a calculated stat panel for a concealed gun. This mod does not enable concealment by itself.

@@ -7,7 +7,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 import manuals
 
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 NAME = "Quick-Mount-Wheel-" + VERSION
 ROOT = Path(__file__).resolve().parents[1]
 EDIT = ROOT / "docs" / "edit"
@@ -24,7 +24,7 @@ Jeu fermé, sauvegarde QuickMountWheel.ini et, s’il existe, QuickMountWheel.me
 
 Au premier lancement, le mod crée mods/QuickMountWheel/QuickMountWheel.ini depuis l’ancien fichier encore présent ou depuis le modèle QuickMountWheel.default.ini. Un fichier personnel déjà présent dans le nouveau dossier est prioritaire. Ne supprime jamais les dossiers partagés.
 
-Les noms des réglages sont maintenant en anglais. Un fichier d’une ancienne version est converti au premier lancement, et l’ancien reste à côté sous le nom QuickMountWheel.before-1.1.0.ini. Avec Kerosene, les réglages sont aussi dans son menu Addons. Consulte docs/fr.pdf pour les commandes et les autres réglages.
+Les noms des réglages sont maintenant en anglais. Un fichier d’une ancienne version est converti au premier lancement, et l’ancien reste à côté sous le nom QuickMountWheel.before-1.2.0.ini. Avec Kerosene, les réglages sont aussi dans son menu Addons. Consulte docs/fr.pdf pour les commandes et les autres réglages.
 
 ## Manual installation
 
@@ -32,7 +32,7 @@ With the game closed, back up QuickMountWheel.ini and any QuickMountWheel.memoir
 
 On first launch the mod creates mods/QuickMountWheel/QuickMountWheel.ini from a remaining legacy file or the QuickMountWheel.default.ini template. An existing personal file in the new location always takes priority. Never remove shared folders.
 
-Settings names are now in English. A file from an older version is converted on first launch, and the old one stays beside it as QuickMountWheel.before-1.1.0.ini. With Kerosene, the settings are also in its Addons menu. See docs/en.pdf for controls and other settings.
+Settings names are now in English. A file from an older version is converted on first launch, and the old one stays beside it as QuickMountWheel.before-1.2.0.ini. With Kerosene, the settings are also in its Addons menu. See docs/en.pdf for controls and other settings.
 """
 
 def link_readme():

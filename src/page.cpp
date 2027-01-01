@@ -1278,7 +1278,7 @@ void script() {
             }
             held[0] = now_[0]; held[1] = now_[1];
         }
-        if (hit[touches::objets]) { // clic droit : l'onglet OBJETS du jeu, par sa propre touche, une fois la page rendue
+        if (hit[touches::objets] && !(hit[touches::page] && g_wheel.full())) { // clic droit : l'onglet OBJETS du jeu, par sa propre touche, une fois la page rendue
             if (!g_mine) mode(0);
             give_back("onglet OBJETS"); refused = true; g_items_at = now + 200; g_items_pad = g_keys.on_pad; g_items_new = true; continue;
         }
