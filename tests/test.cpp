@@ -468,6 +468,7 @@ int main() {
             OK(!page::workshop(page::screen_id(), false));
             OK(page::kept_shut(page::screen_id(), true) == (id != 5));
             OK(!page::kept_shut(page::screen_id(), false));
+            OK(page::hold_to_open(page::screen_id()) == (id == 5 ? 700u : 1000u));
         }
         w(meta + 0x18, page::kRootClass); OK(!page::workshop(page::screen_id(), true));
         w(g + 0x1540FD2, root); OK(v.find() && v.modify());

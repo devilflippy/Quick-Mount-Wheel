@@ -973,7 +973,7 @@ void script() {
                 else if (!held) held = now;
                 // The game opens it by itself after about 0.7 s, and changes all its prompts at once. Doing it first left the old prompts beside
                 // the new one for a few frames: only step in when the game clearly has not.
-                else if (weapon && !shut && !fired && now - held > 1000) {
+                else if (weapon && !shut && !fired && now - held > page::hold_to_open(page::screen_id())) {
                     const uint8_t none = 0;
                     fired = true; page::put(g_view.root + page::kModifyPrompt, &none, 1, tell); prompt = false;
                     mode(1); say("START ouverture par le mod, %llu ms d'appui", (unsigned long long)(now - held));
