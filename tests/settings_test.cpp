@@ -121,6 +121,10 @@ int main(){
     write(g_ini,"[General]\n[Customize]\nPresets = maybe\n[Mouse]\nMouseSensitivity = 5000\n[Preview]\nSize = 0,5\n");
     assert(settings::flag(g_ini.c_str(),"Customize","Presets")&&settings::number(g_ini.c_str(),"Mouse","MouseSensitivity",25,1000)==100&&settings::number(g_ini.c_str(),"Preview","Size",.3f,1)==.5f);
     touches::Keys k;k.load(g_ini.c_str(),nullptr);assert(k.refused.empty()&&k.of[touches::fermer].size()==2&&k.pad[touches::preset1].size()==1);
+    // the game opens Customize with A / Cross; files written up to 1.1.0 still say RT
+    assert(k.pad[touches::ouvrir]==std::vector<int>{manette::A});
+    write(g_ini,"[General]\n[Controller]\nOpenCustomize = RT\n");k.load(g_ini.c_str(),nullptr);assert(k.pad[touches::ouvrir].size()==2&&k.pad[touches::ouvrir][0]==manette::A);
+    write(g_ini,"[General]\n[Controller]\nOpenCustomize = X\n");k.load(g_ini.c_str(),nullptr);assert(k.pad[touches::ouvrir]==std::vector<int>{manette::X});
     // the page
     write(g_ini,model);
     page([]{return std::vector<kerosene::Row>(std::begin(menu::kRows),std::end(menu::kRows));});

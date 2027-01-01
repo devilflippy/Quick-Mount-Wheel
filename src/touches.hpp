@@ -19,7 +19,7 @@ constexpr Default kDefaults[kActions] = {
     {"NextPart", "auto"}, {"Confirm", "Space"}, {"Suppressor", "R"}, {"Flashlight", "Up"}, {"Close", "Ctrl, Esc"},
     {"RestorePart", "F"}, {"Preset1", "1"}, {"Preset2", "2"}, {"Preset3", "3"}, {"Items", "Mouse2"}, {"SwitchPage", "Mouse2"}};
 // La manette, [Controller]. OpenWheel, OpenCustomize, Suppressor, Flashlight et Close sont ceux du jeu : les changer ici ne les change pas dans le jeu.
-constexpr const char* kPad[kActions] = {"LB", "RT", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB", "RB"}; // SwitchPage and Items share a key: at the trunk it turns the pages, elsewhere it opens the items
+constexpr const char* kPad[kActions] = {"LB", "A", "None", "None", "DpadLeft", "DpadRight", "A", "X", "DpadUp", "B", "DpadDown", "Y", "None", "None", "RB", "RB"}; // SwitchPage and Items share a key: at the trunk it turns the pages, elsewhere it opens the items
 struct Name { const char* name; int vk; const char* shown; };
 constexpr Name kNames[] = { // plusieurs noms pour une touche : le premier sert a l'affichage
     {"Mouse1", VK_LBUTTON, "Left click"}, {"Mouse2", VK_RBUTTON, "Right click"}, {"Mouse3", VK_MBUTTON, "Middle click"}, {"Mouse4", VK_XBUTTON1, "Mouse 4"},
@@ -96,7 +96,10 @@ struct Keys {
                 return v.empty() ? std::string(usual) : v;
             };
             set(i, read("Keyboard", kDefaults[i].value).c_str(), layout);
-            set_pad(i, read("Controller", kPad[i]).c_str());
+            std::string button = read("Controller", kPad[i]);
+            // The game opens Customize with A / Cross. Up to 1.1.0 our own files said RT, so the trunk, where the mod opens it, never answered.
+            if (i == ouvrir && !_stricmp(button.c_str(), "RT")) button = "A, RT";
+            set_pad(i, button.c_str());
         }
         mouse = settings::flag(ini, "Mouse", "MouseSelection");
         mouseSensitivity = (int)settings::number(ini, "Mouse", "MouseSensitivity", 25, 1000);
