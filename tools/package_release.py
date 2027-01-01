@@ -35,6 +35,14 @@ On first launch the mod creates mods/QuickMountWheel/QuickMountWheel.ini from a 
 Settings names are now in English. A file from an older version is converted on first launch, and the old one stays beside it as QuickMountWheel.before-1.1.0.ini. With Kerosene, the settings are also in its Addons menu. See docs/en.pdf for controls and other settings.
 """
 
+def link_readme():
+    return """# Quick Mount Wheel: link for Kerosene, 6Mods only
+
+FR : ce fichier va dans mods, à côté de Kerosene.asi. Il affiche les réglages de Quick Mount Wheel dans le menu Addons de Kerosene. Installe aussi Quick Mount Wheel avec son ZIP 6Mods. Inutile avec le ZIP manuel.
+
+EN: this file goes to mods, next to Kerosene.asi. It shows the settings of Quick Mount Wheel in the Addons menu of Kerosene. Also install Quick Mount Wheel with its 6Mods ZIP. Not needed with the manual ZIP.
+"""
+
 
 def guides(installation):
     with TemporaryDirectory() as work:
@@ -81,6 +89,11 @@ def build(output):
         **{"mods/" + n: data for n, data in assets.items()},
         **{f"{folder}/{n}": modules[n] for n, folder in MODULES.items()},
         **legal, **guides({}), "README.md": MANUAL_README.encode("utf-8")})
+    link = "QuickMountWheelKerosene.asi"
+    write(output / (NAME + "-6Mods-Kerosene.zip"), {
+        "mods/" + link: (ROOT / "out" / "6mods" / link).read_bytes(),
+        "docs/LICENSE": legal["LICENSE"], "docs/licenses/kerosene.txt": legal["licenses/kerosene.txt"],
+        "docs/README.md": link_readme().encode("utf-8")})
 
 
 if __name__ == "__main__":

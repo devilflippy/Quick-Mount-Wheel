@@ -10,6 +10,8 @@ if not exist out\plugins mkdir out\plugins
 cl %F% src\page.cpp /Fo:build\page.obj /link /OUT:out\mods\QuickMountWheel.asi /IMPLIB:build\wheel.lib user32.lib || exit /b 1
 dumpbin /nologo /exports "out\mods\QuickMountWheel.asi" | findstr /R /C:" ViceHookOnLoad$" >nul || (echo Missing ViceHookOnLoad export & exit /b 1)
 cl %F% /I"%VISE_SDK%" src\cercle.cpp /Fo:build\circle.obj /link /OUT:out\plugins\QuickMountWheelCircle.asi /IMPLIB:build\circle.lib user32.lib || exit /b 1
+if not exist out\6mods mkdir out\6mods
+cl %F% /DMOD_MODULE=L\"QuickMountWheel.asi\" src\kerosene_link.cpp /Fo:build\link.obj /link /OUT:out\6mods\QuickMountWheelKerosene.asi /IMPLIB:build\link.lib || exit /b 1
 xcopy "mods" "out\mods" /I /E /Y /Q >nul || exit /b 1
 echo Ready in out
 exit /b 0
