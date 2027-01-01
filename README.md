@@ -27,6 +27,8 @@ Change attachments from the weapon wheel, compare stats on a 3D preview and save
 
 With [Kerosene](https://github.com/ACDevkit/Kerosene) loaded from the same folder as the mod, its menu shows a **Quick Mount Wheel** page under **Addons** with the same settings, in the mod's language. Kerosene is optional. Without it, edit the INI file. Both change the same file.
 
+**With 6Mods**, Kerosene goes to `mods/` and this mod to `plugins/`, so Kerosene cannot see it. Also install [Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip](https://github.com/devilflippy/Quick-Mount-Wheel/releases/download/v1.1.0/Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip), a small link file for Kerosene's folder. You do not need it with the manual ZIP.
+
 ### Updating from 1.0.3 or older
 
 Settings names are now in English. On first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.1.0.ini`.

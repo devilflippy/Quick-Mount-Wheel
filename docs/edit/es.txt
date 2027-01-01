@@ -2,7 +2,7 @@ Quick Mount Wheel
 Español (España)
 Modo Historia • Guía
 Ajustes
-Valores predeterminados. Usa 1 para activar y 0 para desactivar. Reinicia tras los cambios.
+Valores predeterminados. Usa 1 para activar y 0 para desactivar. Los cambios se aplican al volver a abrir «Personalizar». Con Kerosene, estos ajustes también están en su menú Addons. Al iniciar por primera vez se convierte el archivo de la versión anterior y se conserva el original a su lado.
 mods/QuickMountWheel/Languages/QuickMountWheel.es.txt
 -
 Instalación

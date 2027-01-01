@@ -10,6 +10,8 @@ Jeu fermé, sauvegarde QuickMountWheel.ini et, s’il existe, QuickMountWheel.me
 
 Au premier lancement, le mod crée `plugins/QuickMountWheel/QuickMountWheel.ini` depuis l’ancien fichier s’il existe encore ou depuis `QuickMountWheel.default.ini`. Un fichier personnel déjà présent dans le nouveau dossier est prioritaire. S’il vient d’une ancienne version, ses réglages passent aux nouveaux noms anglais et l’ancien fichier reste à côté, sous le nom `QuickMountWheel.before-1.1.0.ini`. Modifie le fichier personnel, le modèle est remplacé lors des mises à jour. Si nécessaire, restaure tes fichiers personnels dans `plugins/QuickMountWheel/` avec le jeu fermé. Le mod ne supprime aucun ancien fichier.
 
+Avec Kerosene, installe aussi Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip. Ce petit fichier va dans `mods`, à côté de Kerosene.asi, et affiche les réglages du mod dans le menu Addons de Kerosene.
+
 Pour les commandes, consulte docs/fr.pdf dans le ZIP.
 
 ## English
@@ -21,5 +23,7 @@ Close the game and back up QuickMountWheel.ini and any QuickMountWheel.memoire.t
 3. Verify that all 71 files target VISE plugins with subfolders intact. Keep QuickMountWheel.asi and QuickMountWheelCircle.asi in plugins. Keep the Data, Icons and Languages folders under QuickMountWheel. Do not replace the loader.
 
 On first launch the mod creates `plugins/QuickMountWheel/QuickMountWheel.ini` from a remaining legacy INI or from `QuickMountWheel.default.ini`. An existing personal INI in the new location always wins. If it comes from an older version, its settings move to the new English names and the old file stays beside it as `QuickMountWheel.before-1.1.0.ini`. Edit the personal file. Updates replace the template. If needed, restore your personal files to `plugins/QuickMountWheel/` while the game is closed. The mod never deletes legacy files.
+
+With Kerosene, also install Quick-Mount-Wheel-1.1.0-6Mods-Kerosene.zip. This small file goes to `mods`, next to Kerosene.asi, and shows the settings of the mod in the Addons menu of Kerosene.
 
 See docs/en.pdf inside the ZIP for controls.
