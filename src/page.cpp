@@ -51,7 +51,7 @@ montage::GameImage g_image;
 constexpr bool g_detail = false;
 bool useful(const char* t) {
     for (const char* k : {"START", "ViceHook", "version", "table", "PRET", "LANGUE", "ICONES", "MANETTE", "MEMOIRE", "REFUS", "DIRECT", "PREREGLAGE", "COFFRE",
-        "ROUE DISPARUE"}) if (!strncmp(t, k, strlen(k))) return true;
+        "ROUE DISPARUE", "PAGE", "COUT", "MONTAGE", "RETENU"}) if (!strncmp(t, k, strlen(k))) return true;
     return false;
 }
 void say(const char* text, ...) {
@@ -614,6 +614,10 @@ void draw_reason(const std::string& s) {
     fit(u, 0, y - size * .62f, size, most, kWhite, false);
 }
 // Au coffre, au-dessus du nom de l'arme : les deux pages, et la touche qui passe de l'une a l'autre
+std::string family(const roue::Spot& s, uint32_t part) { // le nom de la case ; une crosse qui se raccourcit le dit, car elle compte pour cacher l'arme
+    const auto how = g_conceal.linked ? regles::stock_of(part) : regles::Stock::fixed;
+    return dessin::capitals(dessin::say(how == regles::Stock::folding ? "Folding stock" : how == regles::Stock::collapsible ? "Collapsible stock" : roue::kKindName[s.kind]));
+}
 void draw_pages() {
     using namespace dessin;
     if (!g_wheel.full() || !g_wheel.has_page(1) || g_panel.open()) return;
@@ -689,7 +693,7 @@ void draw_choice(LONG width, LONG height) {
         if (ours) card(at[seat(i)][0], at[seat(i)][1], lit(i));
         if (i == g_wheel.hover) for (int j = 0; j < 16; ++j) box(px - w / 2, py + .001f - h / 2 + h * .6f * j / 16, w, h * .6f / 16, 0xFFFFFF00u | (uint32_t)(0x70 * (16 - j) / 16));
         draw_slot(m.cell(), px, py, i == g_wheel.hover);
-        if (m.page() && i != g_wheel.hover) fit(capitals(dessin::say(roue::kKindName[m.kind])), px, py + h / 2 - .0200f, .0140f, w - .016f, kWhite); // ces pieces se reconnaissent moins bien a leur image
+        if (m.page() && i != g_wheel.hover) fit(family(m, shown ? item : 0), px, py + h / 2 - .0200f, .0140f, w - .016f, kWhite); // ces pieces se reconnaissent moins bien a leur image
         if (m.kind == 0 && shown) if (const std::string z = zoom_of(item); !z.empty()) text(z.c_str(), px - w / 2 + .007f + dessin::width(z.c_str(), .023f) / 2, py + h / 2 - .030f, .023f, kWhite);
     }
     if (g_conceal.shown) for (const roue::Spot& m : g_wheel.spots) { // la piece regardee toujours, les autres seulement si elles empechent
@@ -736,12 +740,12 @@ void draw_choice(LONG width, LONG height) {
     }
     { const uint32_t item = looked_at(s); dessin::fit(capitals(item ? g_table.name(item) : g_table.say(g_wheel.unique ? "Unique weapon" : s.nothing() ? "None owned" : "Empty")), cx, y + .004f, .0200f, w - .008f, kWhite); }
     draw_memory();
-    if (s.page() && n < 2) fit(capitals(dessin::say(roue::kKindName[s.kind])), cx, y + h - .0265f, .0165f, w - .010f, kWhite);
+    if (s.page() && n < 2) fit(family(s, looked_at(s)), cx, y + h - .0265f, .0165f, w - .010f, kWhite);
     if (n < 2) return;
     if (!g_keys.now(touches::piece_avant).empty()) key(g_keys.now(touches::piece_avant)[0], cx - w / 2 - t - .0128f, cy);
     if (!g_keys.now(touches::piece_apres).empty()) key(g_keys.now(touches::piece_apres)[0], cx + w / 2 + t + .0128f, cy, true);
     char count[24]; snprintf(count, sizeof count, "%d / %d", pick + 1, n);
-    if (s.page()) fit(capitals(dessin::say(roue::kKindName[s.kind])) + "  " + count, cx, y + h - .0265f, .0190f, w - .010f, kWhite);
+    if (s.page()) fit(family(s, looked_at(s)) + "  " + count, cx, y + h - .0265f, .0190f, w - .010f, kWhite);
     else text(count, cx, y + h - .0265f, .021f, kWhite);
 }
 int show() { // les cartes telles qu'on les veut ; rend le nombre de champs changes
@@ -920,7 +924,17 @@ void speak() {
 struct Layer {
     LONG width = 0, height = 0; bool drawn = false; const char* why = ""; int told = 0;
     uint64_t last = 0, opened = 0;
-    void draw(LONG w, LONG h) { width = w; height = h; draw_choice(w, h); drawn = true; }
+    int page = -1; uint32_t ticks = 0; double spent = 0, drawing = 0; // the mod's own time per frame, told once per page shown
+    static double clock() { // microseconds
+        static const double unit = [] { LARGE_INTEGER f; QueryPerformanceFrequency(&f); return 1e6 / (double)f.QuadPart; }();
+        LARGE_INTEGER t; QueryPerformanceCounter(&t); return (double)t.QuadPart * unit;
+    }
+    double woke = clock();
+    void tell() {
+        if (ticks > 30) say("COUT page %d : %.0f us par image, dont dessin %.0f, sur %u images", page + 1, spent / ticks, drawing / ticks, ticks);
+        ticks = 0; spent = drawing = 0;
+    }
+    void draw(LONG w, LONG h) { width = w; height = h; const double from = clock(); draw_choice(w, h); drawing += clock() - from; drawn = true; }
     void wait() {
         const uint64_t now = GetTickCount64();
         if (!g_on) last = opened = 0;
@@ -934,7 +948,10 @@ struct Layer {
             last = now;
         }
         drawn = false; why = "";
+        if (const int shown = g_on ? g_wheel.page : -1; shown != page) { tell(); page = shown; }
+        else if (page >= 0) spent += clock() - woke, ++ticks;
         g_wait(0);
+        woke = clock();
     }
 };
 // LimitWheelTo60FPS (off by default): the wait runs on the game's script thread, so it holds the whole game at about 60 FPS while the wheel is

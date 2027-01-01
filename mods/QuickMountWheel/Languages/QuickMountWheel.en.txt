@@ -303,3 +303,5 @@ The settings file could not be written = The settings file could not be written
 All parts at the trunk = All parts at the trunk
 Adds a second page at the trunk: barrel, stock, grip and the other parts you own. Needs Workshop at the trunk. = Adds a second page at the trunk: barrel, stock, grip and the other parts you own. Needs Workshop at the trunk.
 Switch page = Switch page
+Folding stock = Folding stock
+Collapsible stock = Collapsible stock

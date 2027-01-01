@@ -303,3 +303,5 @@ The settings file could not be written = Impossible d'écrire le fichier de rég
 All parts at the trunk = Toutes les pièces au coffre
 Adds a second page at the trunk: barrel, stock, grip and the other parts you own. Needs Workshop at the trunk. = Ajoute une deuxième page au coffre : canon, crosse, poignée et les autres pièces que tu possèdes. Nécessite l'atelier au coffre.
 Switch page = Changer de page
+Folding stock = Crosse repliable
+Collapsible stock = Crosse rétractable

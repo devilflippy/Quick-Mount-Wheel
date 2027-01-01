@@ -12,6 +12,7 @@ struct Link {
     int (*weapon_)(uint32_t, const uint32_t*, int, char*, int) = nullptr;
     int (*part_)(uint32_t, const uint32_t*, int, uint32_t, uint32_t) = nullptr;
     bool active = false, shown = false;
+    bool linked = false;            // Under Cover Carry est la : la page dit alors quelles crosses se raccourcissent
     std::vector<uint32_t> last;     // l'assemblage du dernier calcul
     Eye gun = none, seen = none;    // l'arme telle que la page la montre ; la piece regardee
     std::vector<Eye> fitted;        // les pieces retenues des autres cases, dans l'ordre de la roue
@@ -21,6 +22,7 @@ struct Link {
         *this = {};
         const auto carry = GetModuleHandleW(L"UnderCoverCarry.asi");
         if (!carry) return;
+        linked = true;
         open_ = (decltype(open_))GetProcAddress(carry, "UccConcealOpen");
         weapon_ = (decltype(weapon_))GetProcAddress(carry, "UccConcealWeapon");
         part_ = (decltype(part_))GetProcAddress(carry, "UccConcealPart");

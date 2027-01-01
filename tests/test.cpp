@@ -431,6 +431,12 @@ void test_workshop() {
             if(w.conflict(w.spots[a].slot,w.spots[a].kept,w.spots[b].slot,w.spots[b].kept))return true;
         return false;
     };
+    for(const auto& s:regles::kShort){ // every one of them is a stock of the table
+        bool found=false;
+        for(const auto& [gun,places]:table.places)for(const auto& p:places)if(!strcmp(roue::kKindName[p.kind],"Stock"))found|=std::count(p.order.begin(),p.order.end(),s.part)>0;
+        OK(found);
+    }
+    OK(regles::stock_of(0x0ACBC3F4)==regles::Stock::fixed && regles::stock_of(0x456F700D)==regles::Stock::collapsible && regles::stock_of(0)==regles::Stock::fixed);
     int guns=0,slots=0,tried=0,pulled=0;
     std::map<uint32_t,int> used;
     for(const auto& [gun,places]:table.places){

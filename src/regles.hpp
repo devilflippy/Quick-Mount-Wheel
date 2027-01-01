@@ -147,6 +147,26 @@ inline constexpr Clash kAll[] = {
 // Deuxieme page, au coffre : « part » ne va pas quand l'emplacement « slot » porte « other » ; 0 : quand il est vide. Vaut dans les deux sens.
 struct Pair { uint32_t gun, part, slot, other; };
 #include "regles_pieces.inc"
+// Crosses qui se raccourcissent, classees par DevilFlippy sur photo (31/12/2026). Une piece garde son code d'une arme a l'autre.
+enum class Stock { fixed, folding, collapsible };
+struct Short { uint32_t part; Stock how; };
+inline constexpr Short kShort[] = {
+    {0x83105DA7, Stock::folding}, {0x66380051, Stock::folding}, {0x2D73099B, Stock::folding}, {0xF336A913, Stock::folding}, // KVGA-12
+    {0xD14D7BEA, Stock::folding}, {0x327F35E0, Stock::folding}, {0xDA2FC475, Stock::folding}, // KZ-59
+    {0x7EECC10B, Stock::folding}, {0x7B031D14, Stock::folding}, // FRA
+    {0x4A0639B1, Stock::folding}, {0x604F6643, Stock::folding}, // VF-G1, fusil de l'histoire
+    {0x61691D5A, Stock::folding}, {0x7DE6435A, Stock::folding}, // DW-9
+    {0x63D01389, Stock::folding}, // Vatra
+    {0x74567EBF, Stock::folding}, // Comshot 12, fusil a pompe de l'histoire
+    {0xBB150CD0, Stock::folding}, // VF5, VF5C
+    {0x3CFF68A3, Stock::collapsible}, {0xB1907884, Stock::collapsible}, // DW-9, VF5 et VF5C : la Standard
+    {0x456F700D, Stock::collapsible}, {0x0D4E3DF8, Stock::collapsible}, // Duke 556
+    {0xD86FF228, Stock::collapsible}, // M350
+};
+constexpr Stock stock_of(uint32_t part) {
+    for (const Short& s : kShort) if (s.part == part) return s.how;
+    return Stock::fixed;
+}
 // Viseur pose avec un adaptateur : `shop`, il faut l'armurier, sauf si `rail` est montee. QuickMountWheel.ini, [OpticMounts], decide.
 struct Mount { uint32_t gun, rail; bool shop; constexpr Mount(uint32_t g, uint32_t r, bool s, const char*) : gun(g), rail(r), shop(s) {} };
 inline constexpr Mount kMounts[] = {
