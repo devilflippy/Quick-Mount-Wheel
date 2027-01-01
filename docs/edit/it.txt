@@ -27,5 +27,5 @@ Afficher|1|Mostra l’anteprima 3D.
 Nette|1|Mantieni nitida l’anteprima.
 Lampe|1|Illumina il modello in anteprima.
 Souris|1|Seleziona lo spazio con il mouse.
-AntiClignotement|1|Riduci lo sfarfallio della ruota a circa 60 Hz. Altri script possono rallentare.
+LimiteRoue60|0|Riduci lo sfarfallio della ruota a circa 60 Hz. Altri script possono rallentare.
 Active|1|Attiva il controller per questa mod.

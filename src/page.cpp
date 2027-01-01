@@ -845,8 +845,8 @@ struct Layer {
         g_wait(0);
     }
 };
-// Stabilisation du HUD ViceHook sur le Bench RDNA. Limiter uniquement
-// pendant la roue, sans rattrapage, attente active ni thread supplementaire.
+// LimiteRoue60 (off by default): the wait runs on the game's script thread, so it holds the whole game at about 60 FPS while the wheel is
+// open. It hid the flicker of older hosts; the Layer above, with a current VISE, removes its cause.
 void script() {
     g_wait(2000);
     g_optionsRoue = qmw::Options::depuisIni(g_ini);
@@ -1307,9 +1307,10 @@ BOOL WINAPI DllMain(HINSTANCE self, DWORD reason, LPVOID) {
     return TRUE;
 }
 
-// Optional coordination with Under Cover Carry. No dependency at load time.
+// Under Cover Carry 1.1.0 and older hold the game at 60 FPS in the wheel unless this says that the wheel takes care of the pace. Always
+// true, so that LimiteRoue60 alone decides, here, when both mods are installed.
 extern "C" __declspec(dllexport) BOOL QmwPacesWheel() {
-    return g_ready && g_optionsRoue.stabiliser;
+    return g_ready;
 }
 
 // The parts chosen for this gun and not fitted yet, as { slot, part } pairs: Under Cover Carry judges the gun with them.

@@ -27,5 +27,5 @@ Afficher|1|Show the 3D preview.
 Nette|1|Keep the preview sharp.
 Lampe|1|Light the preview model.
 Souris|1|Select a slot with the mouse.
-AntiClignotement|1|Reduce wheel flicker at about 60 Hz. Other scripts may slow down.
+LimiteRoue60|0|Hold the game at about 60 FPS in the wheel, only if the mod flickers there.
 Active|1|Enable controller input for this mod.

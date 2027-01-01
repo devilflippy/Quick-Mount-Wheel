@@ -27,5 +27,5 @@ Afficher|1|Mostrar la vista 3D.
 Nette|1|Mantener nítida la vista previa.
 Lampe|1|Iluminar el modelo de la vista previa.
 Souris|1|Elegir casilla con el ratón.
-AntiClignotement|1|Reducir el parpadeo de la rueda a unos 60 Hz. Otros scripts pueden ralentizarse.
+LimiteRoue60|0|Reducir el parpadeo de la rueda a unos 60 Hz. Otros scripts pueden ralentizarse.
 Active|1|Activar el mando para este mod.

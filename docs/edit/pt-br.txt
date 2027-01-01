@@ -27,5 +27,5 @@ Afficher|1|Exibir a prévia em 3D.
 Nette|1|Manter a prévia nítida.
 Lampe|1|Iluminar o modelo da prévia.
 Souris|1|Escolher o espaço com o mouse.
-AntiClignotement|1|Reduzir a cintilação da roda a cerca de 60 Hz. Outros scripts podem ficar lentos.
+LimiteRoue60|0|Reduzir a cintilação da roda a cerca de 60 Hz. Outros scripts podem ficar lentos.
 Active|1|Ativar o controle para este mod.

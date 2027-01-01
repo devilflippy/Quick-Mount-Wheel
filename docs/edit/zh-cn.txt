@@ -27,5 +27,5 @@ Afficher|1|显示三维预览。
 Nette|1|保持预览清晰。
 Lampe|1|照亮预览模型。
 Souris|1|使用鼠标选择栏位。
-AntiClignotement|1|以约 60 Hz 减少武器轮闪烁，可能使其他脚本变慢。
+LimiteRoue60|0|以约 60 Hz 减少武器轮闪烁，可能使其他脚本变慢。
 Active|1|允许此模组使用手柄。

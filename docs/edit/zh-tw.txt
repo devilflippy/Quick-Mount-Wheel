@@ -27,5 +27,5 @@ Afficher|1|顯示立體預覽。
 Nette|1|保持預覽清晰。
 Lampe|1|照亮預覽模型。
 Souris|1|使用滑鼠選擇欄位。
-AntiClignotement|1|以約 60 Hz 減少輪盤閃爍，可能使其他指令碼變慢。
+LimiteRoue60|0|以約 60 Hz 減少輪盤閃爍，可能使其他指令碼變慢。
 Active|1|允許此模組使用控制器。

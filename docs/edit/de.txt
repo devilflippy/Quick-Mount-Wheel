@@ -27,5 +27,5 @@ Afficher|1|3D-Vorschau anzeigen.
 Nette|1|Vorschau scharf halten.
 Lampe|1|Vorschaumodell beleuchten.
 Souris|1|Feld mit der Maus wählen.
-AntiClignotement|1|Flackern im Rad bei etwa 60 Hz mindern. Andere Skripte können langsamer werden.
+LimiteRoue60|0|Flackern im Rad bei etwa 60 Hz mindern. Andere Skripte können langsamer werden.
 Active|1|Controller für diese Mod aktivieren.

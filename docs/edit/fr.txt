@@ -27,5 +27,5 @@ Afficher|1|Afficher l’arme en 3D.
 Nette|1|Garder l’aperçu net.
 Lampe|1|Éclairer le modèle de l’aperçu.
 Souris|1|Sélectionner les cases à la souris.
-AntiClignotement|1|Réduire le scintillement de la roue à environ 60 Hz. D’autres scripts peuvent ralentir.
+LimiteRoue60|0|Limiter le jeu à environ 60 FPS dans la roue, seulement si le mod y scintille.
 Active|1|Activer les commandes à la manette pour ce mod.

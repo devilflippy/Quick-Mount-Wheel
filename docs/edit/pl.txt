@@ -27,5 +27,5 @@ Afficher|1|Podgląd 3D.
 Nette|1|Ostry obraz podglądu.
 Lampe|1|Oświetlenie modelu w podglądzie.
 Souris|1|Wybór pola myszą.
-AntiClignotement|1|Ograniczenie migotania koła przy około 60 Hz. Inne skrypty mogą zwolnić.
+LimiteRoue60|0|Ograniczenie migotania koła przy około 60 Hz. Inne skrypty mogą zwolnić.
 Active|1|Obsługa kontrolera w modzie.

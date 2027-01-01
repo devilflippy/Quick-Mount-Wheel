@@ -45,7 +45,7 @@ inline constexpr OptionPath kPaths[] = {
     {"Options.Display.WeaponPreview", "Arme3D", "Nette"},
     {"Options.Display.WeaponPreview", "Arme3D", "Lampe"},
     {"Options.Display.WeaponPreview", "Arme3D", "Recul"},
-    {"Options.Display.FramePacing", "Options", "AntiClignotement"},
+    {"Options.Display.FramePacing", "Options", "LimiteRoue60"},
     {"Options.Controls.Mouse", "Touches", "Souris"},
     {"Options.Controls.Controller", "Manette", "Active"},
 };
