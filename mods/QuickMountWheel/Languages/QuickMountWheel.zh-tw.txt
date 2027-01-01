@@ -25,6 +25,7 @@ Remove = 拆除
 Choose = 選擇
 Last part used = 上次使用的配件
 No previous part = 無先前使用的配件
+Preview light, % = 武器預覽亮度，%
 Presets = 預設組合
 Hold = 按住
 Load = 載入

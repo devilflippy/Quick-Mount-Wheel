@@ -385,7 +385,8 @@ void load_options() { // relus a chaque ouverture ; une valeur fausse laisse le 
     };
     static const arme3d::Setup first = arme3d::g_setup;
     auto& a = arme3d::g_setup;
-    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true);
+    a.on = touches::option(g_ini, "Arme3D", "Afficher", true); a.mask = touches::option(g_ini, "Arme3D", "Nette", true); a.light = touches::option(g_ini, "Arme3D", "Lampe", true); a.back = touches::option(g_ini, "Arme3D", "Recul", true);
+    a.glow = real("Eclairage", 100, 25, 1000) / 100;
     a.zone = (int)real("Zone", 4, 1, 4); a.backdrop = (int)real("Fond", 1, 0, 2); a.fill = real("Remplissage", first.fill, .3f, 1); a.turn = real("Angle", first.turn, -1.2f, 1.2f);
     slot_icons::enabled = touches::option(g_ini,"Options.Display.Icons","StateIcons",true);
     g_eyes = touches::option(g_ini, "Options.Display.Icons", "ConcealmentEyes", true);
@@ -1155,6 +1156,18 @@ void script() {
                 page::peek<int>(g_view.root + page::kFocus), b[0], b[1], b[2], b[3], b[4], b[5], b[6], b[7]);
         }
         if (hit[touches::lampe]) g_lamp_touched = true;
+        { // + et - du pave numerique : la force de l'eclairage de l'arme 3D, gardee dans les reglages
+            static bool held[2] = {}; const bool now_[2] = {down(VK_ADD), down(VK_SUBTRACT)};
+            auto& a = arme3d::g_setup;
+            for (int i = 0; i < 2; ++i) if (now_[i] && !held[i] && a.on && a.light && !g_panel.open()) {
+                a.glow = std::clamp(a.glow * (i ? 1 / 1.25f : 1.25f), .25f, 10.f);
+                const int percent = (int)std::lround(a.glow * 100);
+                char t[12]; snprintf(t, sizeof t, "%d", percent);
+                WritePrivateProfileStringA("Arme3D", "Eclairage", t, g_ini);
+                notice("Preview light, %", now, percent); say("ARME3D eclairage %d %%", percent);
+            }
+            held[0] = now_[0]; held[1] = now_[1];
+        }
         if (hit[touches::objets]) { // clic droit : l'onglet OBJETS du jeu, par sa propre touche, une fois la page rendue
             if (!g_mine) mode(0);
             give_back("onglet OBJETS"); refused = true; g_items_at = now + 200; g_items_pad = g_keys.on_pad; g_items_new = true; continue;

@@ -25,6 +25,7 @@ Remove = Quitar
 Choose = Elegir
 Last part used = Última pieza usada
 No previous part = Sin pieza anterior
+Preview light, % = Luz del arma, %
 Presets = Conjuntos
 Hold = Mantener
 Load = Cargar

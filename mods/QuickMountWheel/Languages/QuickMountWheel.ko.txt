@@ -25,6 +25,7 @@ Remove = 제거
 Choose = 선택
 Last part used = 최근 사용 부품
 No previous part = 이전 부품 없음
+Preview light, % = 무기 미리보기 조명, %
 Presets = 프리셋
 Hold = 길게 누르기
 Load = 불러오기

@@ -25,6 +25,7 @@ Remove = 外す
 Choose = 選択
 Last part used = 前回のパーツ
 No previous part = 前回のパーツなし
+Preview light, % = 武器プレビューの明るさ、%
 Presets = プリセット
 Hold = 長押し
 Load = 読込

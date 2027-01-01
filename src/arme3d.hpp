@@ -7,12 +7,13 @@
 #include <cmath>
 #include <map>
 #include "montage.hpp"
+#include "recul.hpp"
 
 namespace arme3d {
 using montage::peek;
 struct Setup { bool on = true, mask = true, bare = false; uint32_t sheet = 0; // bare, sheet : essai seulement (aucun effet touche ; creation par la fiche de l'armurier)
     float size = .32f, turn = .20f, up = .085f, far_most = 2.6f; // place() seulement
-    int zone = 4, backdrop = 1, spare = 7; bool light = true; float fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
+    int zone = 4, backdrop = 1, spare = 7; bool light = true, back = true; float glow = 1, fill = .98f, ratio = 16 / 9.f; } g_setup; // zone 1 : a droite, au-dessus de la fiche ; 2 : a gauche ; 3 : tout le haut a droite, du E de la carte du haut au bord ; 4 : a gauche, en grand, sous la carte des mires. backdrop 1 : flou d'origine de la roue, 2 : fond sombre de l'armurier, 0 : sans effet
 constexpr uint64_t kTask = 0x5A67CA801EB43EC7;
 constexpr uint32_t kPin = 0x0381A110, kUnpin = 0x0205D410;
 inline bool g_ok = false;
@@ -196,6 +197,7 @@ struct WheelBlur {
     }
 } inline g_blur;
 
+struct View { Vec eye, look; float fov = 50; };
 struct Preview {
     enum State { none, planned, asked, ready } state = none;
     int ask_in = 0, show_in = 0; // en images : la creation et l'apparition, retardees pour ne pas se voir
@@ -225,11 +227,88 @@ struct Preview {
         }
         const bool body = !veiled && (owner.a | owner.b), boot = !car_hidden && (car.a | car.b);
         if (!body && !boot) return;
-        const Vec eye = vec(0x13D4BE90ACAD1FDA, {}), gun = here().at;
+        const Vec eye = view().eye, gun = here().at;
         const auto far_ = [&](Vec v) { return std::sqrt((v.x - eye.x) * (v.x - eye.x) + (v.y - eye.y) * (v.y - eye.y)); };
         const auto of = [&](montage::Ped e) { return far_(vec(0x6C660BB25792A0F9, {e.a, e.b, 1})); };
         if (body && of(owner) < far_(gun) + .6f && shown_(owner)) show_(owner, false), veiled = true, montage::say("ARME3D corps cache");
         if (boot && of(car) < far_(gun) + 3 && shown_(car)) call(0xE2618458F20896D4, {car.a, car.b, 0, 0}), car_hidden = true, montage::say("ARME3D voiture cachee, a %.1f", of(car)); // transparente et non cachee : cachee, le jeu ferme son coffre et la page avec (essai de 16 h 01) ; l'arriere est a deux metres et demi du milieu
+    }
+    // La camera de la page, quand un obstacle est plus proche que l'arme. Elle suit celle du jeu, decalee de by ; rendue avec l'arme.
+    View seen_from; Vec by; int cam = 0, cam_age = 0; bool cam_bad = false; uint64_t look_at = 0;
+    static View view_of(uint64_t at, uint64_t turn, uint64_t field) { uint64_t f[2] = {}; View v{vec(at, {}), vec(turn, {2})}; call(field, {}, f); v.fov = number(f[0]); return v; }
+    static View final_view() { return view_of(0x13D4BE90ACAD1FDA, 0x7A22D9359FD97A42, 0xE1AF7095FB508868); }
+    static View game_view() { return view_of(0xF467A691A6ACDFDF, 0xA7D6A859FDAD2D4A, 0x311391AF095691A5); }
+    static bool same(const View& a, const View& b, float far_, float turn) {
+        const float yaw = std::remainder(a.look.z - b.look.z, 6.2831853f);
+        return std::hypot(a.eye.x - b.eye.x, a.eye.y - b.eye.y, a.eye.z - b.eye.z) < far_ && std::fabs(yaw) < turn && std::fabs(a.look.x - b.look.x) < turn && std::fabs(a.fov - b.fov) < 2;
+    }
+    View view() const { return cam ? seen_from : final_view(); }
+    // Longueur libre de a vers b ; decor, vehicules, corps et objets, sans le joueur. Une reponse illisible compte comme libre : la camera ne bouge pas.
+    float ray(Vec a, Vec b) const {
+        const float all = std::hypot(b.x - a.x, b.y - a.y, b.z - a.z);
+        uint64_t h[2] = {}, done[2] = {};
+        alignas(16) uint64_t hit[2] = {}, what[2] = {}; alignas(16) float end[4] = {}, normal[4] = {};
+        call(0x5CE1AA79C886F927, {pair(a.x, a.y), pair(a.z, 0), pair(b.x, b.y), pair(b.z, 0), 1 | 2 | 4 | 8 | 16 | 256, owner.a, owner.b, 7}, h);
+        if (!(uint32_t)h[0]) return all;
+        call(0xAEF704E212175383, {(uint32_t)h[0], (uint64_t)hit, (uint64_t)end, (uint64_t)normal, (uint64_t)what, 0}, done);
+        static bool told = false;
+        if (!told && (hit[0] & 0xFF)) told = true, montage::say("ARME3D premier rayon : reponse %08X, point a %.2f sur %.2f", (uint32_t)done[0], std::hypot(end[0] - a.x, end[1] - a.y, end[2] - a.z), all);
+        if (!(hit[0] & 0xFF)) return all;
+        const float d = std::hypot(end[0] - a.x, end[1] - a.y, end[2] - a.z), rest = std::hypot(b.x - end[0], b.y - end[1], b.z - end[2]);
+        return std::fabs(d + rest - all) < .02f ? d : all; // le point doit etre sur le rayon
+    }
+    void drop_cam() {
+        if (!cam) return;
+        call(0x1B6BD1B0CCD7EE98, {0, 0, 0, 1, 0, 0}); call(0x9EC7FF3778D6A435, {(uint64_t)cam, 0}); call(0x2802AEBAB1981F49, {(uint64_t)cam, 0});
+        cam = 0; montage::say("ARME3D camera rendue");
+    }
+    void step_back(uint64_t now) {
+        if (!g_setup.back || cam_bad) return;
+        const View game = game_view();
+        const auto frame = recul::axes(game.look);
+        if (cam) {
+            if (++cam_age == 5 && !same(final_view(), seen_from, .4f, .15f)) { // le jeu la montre-t-il vraiment ?
+                const View f = final_view();
+                montage::say("ARME3D camera refusee : voulue %.2f %.2f %.2f, vue %.2f %.2f %.2f", seen_from.eye.x, seen_from.eye.y, seen_from.eye.z, f.eye.x, f.eye.y, f.eye.z);
+                drop_cam(); cam_bad = true; return;
+            }
+            aim(game, frame);
+        }
+        if (now < look_at) return;
+        look_at = now + 500;
+        uint64_t in[2] = {}; call(0xE2DA35F466854298, {owner.a, owner.b, 0, 0, 0}, in);
+        if (in[0] & 0xFF) { drop_cam(); return; } // en voiture, la camera du jeu reste la bonne
+        if (!cam && !same(final_view(), game, .08f, .03f)) { montage::say("ARME3D camera du jeu en mouvement, pas de recul"); look_at = now + 100; return; }
+        const Zone z = zone_of(g_setup);
+        const float two = 2 * std::tan((game.fov > 3.2f ? game.fov * .0174532925f : game.fov) / 2);
+        const recul::Window w{(z.x - z.w / 2) * two, (z.x + z.w / 2) * two, (z.y - z.h / 2) * two, (z.y + z.h / 2) * two};
+        const Place p = fit(game.eye, game.look, game.fov, now_box.low, now_box.high, z, g_setup.fill, g_setup.turn);
+        const float need = (p.at.x - game.eye.x) * frame.ahead.x + (p.at.y - game.eye.y) * frame.ahead.y + (p.at.z - game.eye.z) * frame.ahead.z
+            + std::max(std::fabs(now_box.low.x), std::fabs(now_box.high.x)) * std::fabs(std::sin(p.turn.z - game.look.z)) + .06f;
+        const auto free_ = [&](Vec a, Vec b) { return ray(a, b); };
+        if (cam && recul::open_depth(seen_from.eye, frame, w, need, free_) >= need - .03f) return; // toujours degagee
+        Vec to; float depth;
+        if (!recul::search(game.eye, frame, w, need, free_, to, depth)) {
+            if (depth < need - .01f) { look_at = now + 1500; montage::say("ARME3D a l'etroit : %.2f libre pour %.2f, aucun recul possible", depth, need); }
+            else drop_cam();
+            return;
+        }
+        by = to;
+        montage::say("ARME3D recul droite %.2f avant %.2f haut %.2f : %.2f libre pour %.2f", by.x, by.y, by.z, depth, need);
+        if (!cam) {
+            uint64_t r[2] = {}; call(0x15B993B9A8320786, {0x19286A9, 0}, r); // DEFAULT_SCRIPTED_CAMERA
+            cam = (int)(uint32_t)r[0]; cam_age = 0;
+            if (!cam || cam == -1) { cam = 0; cam_bad = true; montage::say("ARME3D camera non creee"); return; }
+            aim(game, frame);
+            call(0x9EC7FF3778D6A435, {(uint64_t)cam, 1}); call(0x1B6BD1B0CCD7EE98, {1, 0, 0, 1, 0, 0});
+        } else aim(game, frame);
+    }
+    void aim(const View& game, const recul::Axes<Vec>& frame) {
+        seen_from = {recul::along(game.eye, frame, by), game.look, game.fov};
+        uint32_t f; memcpy(&f, &game.fov, 4);
+        call(0x611B6219061182BE, {(uint64_t)cam, pair(seen_from.eye.x, seen_from.eye.y), pair(seen_from.eye.z, 0), 0});
+        call(0xF52878E69C20597E, {(uint64_t)cam, pair(game.look.x, game.look.y), pair(game.look.z, 0), 2, 0});
+        call(0x77262BD6D89991A6, {(uint64_t)cam, f});
     }
     bool idle() const { return state == none; }
     void open(montage::Ped ped, montage::Guid guid, uint32_t gun, const std::vector<uint32_t>& all, const Parts& fitted) {
@@ -306,6 +385,7 @@ struct Preview {
         if (measure_at && now >= measure_at) measure_at = 0, measure();
         glide(false);
         if (show_in) --show_in;
+        if (!show_in) step_back(now);
         move();
         if (!show_in) veil(true); // in the same frame as the gun takes its place
         if (!g_setup.bare) keep_clear(now);
@@ -324,10 +404,18 @@ private:
     static constexpr uint32_t kWheelBlur = 0x9BE663D3, kShop = 0x6F9D18D6;
     void keep_clear(uint64_t) {
         if (g_setup.mask) call(0xCAC3F6CA6A721426, {object[0], object[1], 5, 0x3F800000}); // une seule fois, a la creation, ne prenait pas (essais du 26/12)
-        if (!g_setup.light) return; // une lampe entre l'oeil et l'arme, pour cette image seulement
-        const Vec eye = vec(0x13D4BE90ACAD1FDA, {}), at = here().at;
+        if (!g_setup.light) return;
+        // Deux lampes du cote de l'oeil, pour cette image seulement : une forte en haut a gauche, une douce en bas a droite. L'ancienne,
+        // au-dessus et trois fois plus faible, laissait presque noire la face que l'on regarde (capture du 01/01/2027, 2 h 45).
+        const View v = view(); const Vec at = here().at; const auto frame = recul::axes(v.look);
+        const float far_ = (at.x - v.eye.x) * frame.ahead.x + (at.y - v.eye.y) * frame.ahead.y + (at.z - v.eye.z) * frame.ahead.z;
+        const float side = (at.x - v.eye.x) * frame.right.x + (at.y - v.eye.y) * frame.right.y;
         const auto bits = [](float f) { uint32_t u; memcpy(&u, &f, 4); return (uint64_t)u; };
-        call(0xF206D80B2D261FB3, {pair(eye.x + (at.x - eye.x) * .5f, eye.y + (at.y - eye.y) * .5f), pair(eye.z + (at.z - eye.z) * .5f + .35f, 0), 255, 250, 240, bits(5), bits(3)});
+        const auto lamp = [&](Vec by_, float power) {
+            const Vec l = recul::along(v.eye, frame, by_);
+            call(0xF206D80B2D261FB3, {pair(l.x, l.y), pair(l.z, 0), 255, 250, 240, bits(3), bits(power * g_setup.glow)});
+        };
+        lamp({side - .30f, far_ * .35f, .35f}, 12); lamp({side + .45f, far_ * .30f, -.15f}, 5);
     }
     void clear() {
         if (g_setup.bare) return;
@@ -384,10 +472,9 @@ private:
         move(true);
     }
     Place here(bool tell = false) const {
-        const Vec eye = vec(0x13D4BE90ACAD1FDA, {}), look_ = vec(0x7A22D9359FD97A42, {2});
-        uint64_t f[2] = {}; call(0xE1AF7095FB508868, {}, f);
-        const Place p = fit(eye, look_, number(f[0]), now_box.low, now_box.high, zone_of(g_setup), g_setup.fill, g_setup.turn);
-        if (tell) montage::say("ARME3D camera %.2f %.2f %.2f, angles %.3f %.3f %.3f, champ %.2f, arme posee %.2f %.2f %.2f", eye.x, eye.y, eye.z, look_.x, look_.y, look_.z, number(f[0]), p.at.x, p.at.y, p.at.z);
+        const auto [eye, look_, fov] = view();
+        const Place p = fit(eye, look_, fov, now_box.low, now_box.high, zone_of(g_setup), g_setup.fill, g_setup.turn);
+        if (tell) montage::say("ARME3D camera %.2f %.2f %.2f, angles %.3f %.3f %.3f, champ %.2f, arme posee %.2f %.2f %.2f", eye.x, eye.y, eye.z, look_.x, look_.y, look_.z, fov, p.at.x, p.at.y, p.at.z);
         return p;
     }
     // The blur spares an object only a few frames after it is first drawn (rc6 test: a hidden gun stayed blurred for three frames once shown).
@@ -399,7 +486,7 @@ private:
         call(0x0121BBE16337CEB2, {object[0], object[1], pair(p.turn.x, p.turn.y), pair(p.turn.z, 0), 2, 1});
     }
     void remove() {
-        veil(false);
+        veil(false); drop_cam(); look_at = 0;
         check = 0;
         const uint64_t left[2] = {object[0], object[1]};
         call(0x78DD3D9C6CE6EBD9, {(uint64_t)object});

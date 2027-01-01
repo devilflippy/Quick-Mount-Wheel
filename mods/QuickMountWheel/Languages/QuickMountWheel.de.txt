@@ -25,6 +25,7 @@ Remove = Abbauen
 Choose = Wählen
 Last part used = Zuletzt verwendetes Teil
 No previous part = Kein vorheriges Teil
+Preview light, % = Licht der Waffenvorschau, %
 Presets = Vorlagen
 Hold = Halten
 Load = Laden

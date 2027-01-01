@@ -25,6 +25,7 @@ Remove = Zdejmij
 Choose = Wybierz
 Last part used = Ostatnio użyta część
 No previous part = Brak poprzedniej części
+Preview light, % = Oświetlenie broni, %
 Presets = Zestawy
 Hold = Przytrzymaj
 Load = Wczytaj

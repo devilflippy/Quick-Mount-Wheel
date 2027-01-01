@@ -11,6 +11,8 @@ cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /DNOMINMAX /Isrc tests\modfil
 build\modfiles_test.exe || exit /b 1
 cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /D_CRT_SECURE_NO_WARNINGS /DNOMINMAX /DPUBLIE /Isrc tests\dissimulation_test.cpp /Fo:build\dissimulation_test.obj /Fe:build\dissimulation_test.exe /link user32.lib || exit /b 1
 build\dissimulation_test.exe || exit /b 1
+cl /nologo /utf-8 /std:c++20 /EHsc /O2 /MT /W4 /WX /DNOMINMAX /Isrc tests\recul_test.cpp /Fo:build\recul_test.obj /Fe:build\recul_test.exe || exit /b 1
+build\recul_test.exe || exit /b 1
 cd build
 tests.exe || exit /b 1
 exit /b 0
