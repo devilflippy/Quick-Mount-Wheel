@@ -41,7 +41,7 @@ With [Kerosene](https://github.com/ACDevkit/Kerosene) loaded from the same folde
 
 ### Updating
 
-Since 1.1.0, settings names are in English. On first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.2.0.ini`.
+From 1.1.0, nothing to convert: your file is kept and the new settings use their defaults. Coming from 1.0.3 or older, settings names changed to English: on first launch the mod rewrites your settings file with the new names and keeps your values. Your old file stays beside it as `QuickMountWheel.before-1.2.0.ini`.
 
 ### 1.0.3 · Mouse, display and long guns
 
