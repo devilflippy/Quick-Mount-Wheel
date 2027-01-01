@@ -175,7 +175,7 @@ inline void draw(const Panel& p, const memoire::Memory& m, const roue::Wheel& w,
         line(typed + (GetTickCount64() / 400 % 2 ? "_" : " "), in, y, size, room - .008f, kWhite);
         y += .030f;
         float at = in;
-        at += key(VK_RETURN, at, y, true) + .005f; line(say("Save"), at, y, .017f, .1f, kWhite); at += width(capitals(say("Save")).c_str(), .017f) + .016f;
+        at += key(VK_RETURN, at, y, true) + .005f; line(say("Save"), at, y, .017f, .1f, kWhite); at += std::min(.1f, width(capitals(say("Save")).c_str(), .017f)) + .016f;
         at += key(VK_ESCAPE, at, y, true) + .005f; line(say("Cancel"), at, y, .017f, .1f, kWhite);
         if (p.free) line(say("The wheel key can be released"), in, y + .028f, .0165f, room, 0xC8C8CCFF);
         return;

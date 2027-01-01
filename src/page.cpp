@@ -546,7 +546,7 @@ void notice(const char* what, uint64_t now, int number = 0) { g_notice = dessin:
 void draw_memory() {
     using namespace dessin;
     constexpr float y = .395f, size = .017f;
-    if (!g_panel.open() && GetTickCount64() < g_notice_until) { text(capitals(g_notice).c_str(), 0, y - .0105f, size + .003f, kWhite); return; }
+    if (!g_panel.open() && GetTickCount64() < g_notice_until) { fit(capitals(g_notice), 0, y - .0105f, size + .003f, .80f, kWhite); return; }
     if (g_panel.open()) { prereglages::draw(g_panel, g_memory, g_wheel, g_table, g_keys); return; }
     if (!g_wheel.unique) prereglages::list(g_memory, g_wheel, g_table, g_keys, g_hold, g_hold_part); // ranges par modele : une unique n'en a pas
 }
@@ -554,7 +554,8 @@ void draw_memory() {
 void draw_reason(const std::string& s) {
     using namespace dessin;
     if (s.empty()) return;
-    constexpr float y = .3680f, size = .0185f, most = .80f;
+    constexpr float y = .3680f, size = .0185f;
+    const float most = std::min(.80f, g_ratio - .90f); // la fiche de l'arme commence a .43 du bord droit
     const std::string u = capitals(s);
     const float wide = std::min(most, width(u.c_str(), size)) + .020f;
     box(-wide / 2, y - .0130f, wide, .026f, 0x15151CA0);
@@ -642,10 +643,10 @@ void draw_choice(LONG width, LONG height) {
         if (!keys.empty() && (other || memoire::can_back(g_memory, g_wheel))) {
             static float kw = .045f;
             const std::string word = capitals(dessin::say(!other ? "Last part used" : looked_at(s) ? "Choose" : "Remove"));
-            const float tw = dessin::width(word.c_str(), .017f), all = kw + .006f + tw, left = cx - all / 2, ky = y + h + t + .018f;
+            const float tw = std::min(dessin::width(word.c_str(), .017f), .170f), all = kw + .006f + tw, left = cx - all / 2, ky = y + h + t + .018f;
             box(left - .006f, ky - .0150f, all + .012f, .0300f, 0x15151CB8);
             kw = key(keys[0], left, ky, true);
-            text(word.c_str(), left + kw + .006f + tw / 2, ky - .0105f, .017f, kWhite);
+            fit(word, left + kw + .006f + tw / 2, ky - .0105f, .017f, .170f, kWhite);
         }
     }
     { const uint32_t item = looked_at(s); dessin::fit(capitals(item ? g_table.name(item) : g_table.say(g_wheel.unique ? "Unique weapon" : s.nothing() ? "None owned" : "Empty")), cx, y + .004f, .0200f, w - .008f, kWhite); }
